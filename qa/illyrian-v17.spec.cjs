@@ -88,6 +88,9 @@ test('Messages reference layout keeps search, chips, stories and five-tab naviga
  await expect(view.locator('.v17-story-tile')).toHaveCount(6);
  await expect(view.locator('.v17-message-filter')).toHaveCount(4);
  await expect(view.locator('.v17-inbox-bottom .v12-tab')).toHaveCount(5);
+ await expect(view.locator('.v17-inbox-bottom .v12-tab.active')).toHaveCount(1);
+ await expect(view.locator('.v17-inbox-bottom [data-val="inbox"]')).toHaveAttribute('aria-current','page');
+ await expect(view.locator('.v17-inbox-bottom [data-val="home"]')).not.toHaveAttribute('aria-current','page');
  await expect(view.locator('#v6-inbox-list .v17-inbox-item')).toHaveCount(8);
  await expect(view.locator('#v6-inbox-list [data-id="leon"]')).toBeVisible();
  await expect(view.locator('#v6-inbox-list [data-id="elira"]')).toBeVisible();

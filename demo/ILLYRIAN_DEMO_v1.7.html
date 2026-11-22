@@ -1717,7 +1717,8 @@ const v12Icon=(name)=>{
 };
 nav=function(){
  return [['home','Kryefaqja','home'],['reels','Reels','reels'],['messages','Mesazhe','messages'],['explore','Zbulo','search'],['profile','Profili','avatar']].map(([id,label,ico])=>{
-  const selected=id==='reels'?Boolean(state.reelOpen):id==='messages'?state.modal?.type==='inbox':state.tab===id&&!state.reelOpen;
+  const inboxActive=state.modal?.type==='inbox';
+  const selected=id==='messages'?inboxActive:id==='reels'?Boolean(state.reelOpen)&&!inboxActive:!inboxActive&&state.tab===id&&!state.reelOpen;
   const action=id==='reels'?'open-reels':id==='messages'?'modal':'tab';
   const value=id==='messages'?'inbox':id;
   const avatar=ico==='avatar'?`<span class="v12-profile-ring ${selected?'selected':''}"><img src="${v12AvatarSrc()}" alt="" /></span>`:v12Icon(ico);
