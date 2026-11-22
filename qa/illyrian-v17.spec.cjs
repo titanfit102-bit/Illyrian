@@ -142,6 +142,22 @@ test('Messages reference sq/en/it switches preserve search and focus without cor
  expect(await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'))).toBe(before);
 });
 
+test('Bundled Story scenes load full photographic assets without writing core state',async({page})=>{
+ await openDemo(page,390,844);
+ const before=await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'));
+ for(const [index,photo] of [['1','sample-coast'],['2','sample-coffee'],['3','sample-cafe'],['4','sample-mountains']]){
+  await page.locator('#screen [data-act="story"][data-val="'+index+'"]').click();
+  const scene=page.locator('#layer .story-main .v17-story-photo img');
+  await expect(scene).toBeVisible();
+  await expect(scene).toHaveAttribute('src','./assets/profiles/'+photo+'.webp');
+  await expect.poll(()=>scene.evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true);
+  if(index!=='1')await expect(page.locator('#layer .story-main .v17-story-caption')).toBeVisible();
+  await page.locator('#layer [data-act="closeStory"]').click();
+  await expect(page.locator('#layer .story-overlay')).toHaveCount(0);
+ }
+ expect(await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'))).toBe(before);
+});
+
 test('Messages reference uses existing Story, group and Shop entry paths',async({page})=>{
  await openDemo(page,390,844);
  await page.locator('#navbar [data-act="modal"][data-val="inbox"]').click();
