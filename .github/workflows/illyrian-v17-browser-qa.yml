@@ -1,5 +1,5 @@
 name: ILLYRIAN v1.7 Chromium QA
-# Runner outage resolved: Playwright passed 10/10 on real ubuntu-latest runner.
+# Pin supported Ubuntu runner: current locked Playwright rejects ubuntu26.04-x64.
 # Feature-branch commits are covered by the open PR's required-check candidates.
 # Avoid duplicate Chromium runs for a single PR update; preserve integration push QA.
 on:
@@ -35,7 +35,7 @@ concurrency:
 
 jobs:
   browser-scope:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 3
     outputs:
       docs_only: ${{ steps.scope.outputs.docs_only }}
@@ -56,7 +56,7 @@ jobs:
     name: browser-smoke-${{ github.event_name }}
     needs: browser-scope
     if: always() && github.repository == 'titanfit102-bit/Illyrian'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 18
     env:
       NODE_PATH: ${{ github.workspace }}/security/node_modules
@@ -121,7 +121,7 @@ jobs:
     name: webkit-smoke-${{ github.event_name }}
     if: always() && github.repository == 'titanfit102-bit/Illyrian' && github.event_name == 'pull_request' && needs.browser-smoke.result == 'success'
     needs: [browser-scope, browser-smoke]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 16
     env:
       NODE_PATH: ${{ github.workspace }}/security/node_modules
