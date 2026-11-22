@@ -415,6 +415,18 @@ window.ILLYRIAN_LOCALES.sq={
     "storyReplySaved": "Përgjigjja u ruajt vetëm në bisedë në këtë pajisje"
   },
   "messages": {
+    "subtitle": "Biseda, miqësi dhe mundësi të reja.",
+    "newGroup": "Grup i ri",
+    "newMessage": "Mesazh i ri",
+    "searchContacts": "Kërko biseda, njerëz ose grupe...",
+    "requests": "Kërkesat",
+    "addStory": "Shto story",
+    "selectPerson": "Zgjidh personin",
+    "noRequests": "Nuk ka kërkesa për mesazhe.",
+    "emptyQuery": "Nuk ka biseda për këtë kërkim.",
+    "sortUnreadFirst": "Të palexuarat të parat",
+    "openStoryPrefix": "Shiko Story e ",
+    "openChatPrefix": "Hap bisedën me ",
     "older": "Ngarko mesazhet më të vjetra",
     "storageConflict": "Të dhënat lokale ndryshuan ose nuk lexohen. Kopjo draftin dhe rifresko faqen para riprovimit.",
     "title": "Mesazhet",

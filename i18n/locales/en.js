@@ -415,6 +415,18 @@ window.ILLYRIAN_LOCALES.en={
     "storyReplySaved": "Reply saved only in the conversation on this device"
   },
   "messages": {
+    "subtitle": "Conversations, friendships and new opportunities.",
+    "newGroup": "New group",
+    "newMessage": "New message",
+    "searchContacts": "Search chats, people or groups...",
+    "requests": "Requests",
+    "addStory": "Add story",
+    "selectPerson": "Select a person",
+    "noRequests": "No message requests yet.",
+    "emptyQuery": "No conversations match your search.",
+    "sortUnreadFirst": "Unread first",
+    "openStoryPrefix": "View the Story of ",
+    "openChatPrefix": "Open chat with ",
     "older": "Load older messages",
     "storageConflict": "Local data changed or cannot be read. Copy your draft and reload before retrying.",
     "title": "Messages",
