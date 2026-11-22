@@ -176,6 +176,71 @@
 @media(max-width:420px){.v6-segment button{font-size:10px}.v6-inbox-item .avatar{width:42px;height:42px}}
 @media(prefers-reduced-motion:reduce){.v6-story-progress span.current>i{animation:none;width:100%}}
 
+
+/* ILLYRIAN — owner's 22 Nov Messages reference: self-contained, reversible Preview view */
+#layer .v17-messages-layer{position:absolute;inset:0;display:block;background:#07080d;color:#f9f9fc;--ink:#f9f9fc;--muted:#a3a4b2;--border:#20222c;--card:#11131d;--card2:#151722;z-index:24;animation:none}
+#layer .v17-messages-modal{display:flex;flex-direction:column;max-height:100%;height:100%;width:100%;border-radius:0;padding:0;background:#08090f;color:#f9f9fc;box-shadow:none;overflow:hidden;animation:none;color-scheme:dark}
+.v17-messages-top{height:58px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:8px 13px;border-bottom:1px solid #171922}
+.v17-messages-brand{font-size:18px;font-weight:900;letter-spacing:.115em;color:#fff;white-space:nowrap}
+.v17-messages-brand b{color:#ff1455;font-size:21px;letter-spacing:0;margin-left:3px}
+.v17-messages-tools{display:flex;align-items:center;gap:5px}
+.v17-messages-tools button{display:grid;place-items:center;width:43px;height:43px;border:0;border-radius:12px;color:#f7f7fb;background:transparent;padding:0}
+.v17-messages-tools .v12-vector{width:21px;height:21px}
+.v17-messages-tools button:focus-visible,.v17-message-actions button:focus-visible,.v17-message-sort:focus-visible,.v17-message-filter:focus-visible,.v17-story-rail button:focus-visible{outline:2px solid #ff305f;outline-offset:2px}
+.v17-messages-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:0 8px 12px}
+.v17-messages-body::-webkit-scrollbar{display:none}
+.v17-message-titlebar{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:17px 0 12px}
+.v17-message-titlebar h1{font-size:25px;line-height:1.07;margin:0 0 5px;font-weight:850;letter-spacing:-.04em;color:#fff}
+.v17-message-titlebar p{font-size:13px;margin:0;color:#aaa8b8;line-height:1.4}
+.v17-message-actions{display:flex;gap:15px;align-items:flex-start;flex:none}
+.v17-message-actions button{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;color:white;font-size:9px;font-weight:650;white-space:nowrap}
+.v17-message-actions i{display:grid;place-items:center;width:39px;height:39px;border-radius:50%;background:#11131d;font-size:19px;font-style:normal}
+.v17-message-searchrow{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.v17-message-search{display:flex;align-items:center;gap:11px;min-height:43px;flex:1;min-width:0;padding:0 12px;border:1px solid #252631;background:linear-gradient(95deg,#1a1c26,#15151e);border-radius:14px;color:#cfd0da}
+.v17-message-search input{flex:1;min-width:0;background:none;border:0;outline:0!important;color:#fff;font-size:12px;letter-spacing:0}
+.v17-message-search input::placeholder{color:#9293a1;opacity:1}
+.v17-message-sort{flex:none;width:41px;height:43px;border:0;border-radius:13px;background:#151722;color:#c5c7d1;display:grid;place-items:center}
+.v17-message-sort[aria-pressed="true"]{color:#ff235a}
+.v17-story-rail{display:flex;gap:11px;align-items:flex-start;overflow-x:auto;scrollbar-width:none;padding:0 0 15px}
+.v17-story-rail::-webkit-scrollbar{display:none}
+.v17-story-tile{flex:0 0 62px;width:62px;min-width:0;background:none;border:0;color:#f9f9fb;padding:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;white-space:nowrap}
+.v17-story-face{position:relative;width:60px;height:60px;border:2px solid #ff0050;border-radius:50%;padding:3px;display:grid;place-items:center;flex:none}
+.v17-story-face img{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#191824}
+.v17-story-self{display:grid;place-items:center;color:#cdd0db;font-size:27px;font-weight:350}
+.v17-story-face .v17-online,.v17-thread-avatar .v17-online{position:absolute;right:-2px;bottom:2px;width:13px;height:13px;border:2px solid #090a11;border-radius:50%;background:#13d45c}
+.v17-message-filters{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:0 0 10px}
+.v17-message-filters::-webkit-scrollbar{display:none}
+.v17-message-filter{flex:none;min-height:39px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;background:#171922;color:#d2d2dd;border:1px solid #1b1c25;border-radius:14px;font-size:11px;white-space:nowrap;font-weight:650}
+.v17-message-filter.active{background:linear-gradient(105deg,#ff064d,#ed073c);border-color:#ff0750;color:#fff;box-shadow:0 2px 11px #ed07502b}
+.v17-message-filter b{display:grid;place-items:center;min-width:18px;height:18px;border-radius:50%;background:#fb0d4d;color:white;font-size:9px}
+.v17-message-filter.active b{background:#f8e7ee;color:#ec074c}
+.v17-message-filter svg{width:15px;height:15px;flex:none}
+.v17-message-picker{border:1px solid #272935;border-radius:13px;background:#12141d;margin:3px 0 9px;padding:10px}
+.v17-message-picker h3{margin:0 0 7px;font-size:12px}.v17-message-picker button{background:none;color:#fff;border:0;display:inline-flex;align-items:center;gap:6px;padding:7px;font-size:11px}.v17-message-picker img{width:27px;height:27px;border-radius:50%}
+#layer .v17-inbox-item{width:100%;min-height:63px;border-bottom:1px solid #1b1d25;padding:7px 2px;display:flex;align-items:center;gap:9px;position:relative;background:transparent;color:#f8f8fb;text-align:left}
+#layer .v17-inbox-item[hidden]{display:none!important}
+#layer .v17-inbox-item .v17-thread-avatar{position:relative;width:52px;height:52px;min-width:52px;display:grid;place-items:center;border-radius:50%;border:2px solid #f9054a;padding:2px;background:#15121e}
+#layer .v17-inbox-item .v17-thread-avatar img{height:100%;width:100%;border-radius:50%;object-fit:cover}
+#layer .v17-inbox-item .v17-thread-avatar .v17-group-art{height:100%;width:100%;border-radius:50%;background:linear-gradient(135deg,#1d1230,#a52667,#2a0d27);display:grid;place-items:center;font-size:23px}
+#layer .v17-inbox-item .v17-thread-avatar .v17-shop-art{height:100%;width:100%;border-radius:50%;background:linear-gradient(120deg,#160312,#88062e);display:grid;place-items:center;font-size:20px;color:#ff1c5b}
+#layer .v17-inbox-item .v6-inbox-body{flex:1;min-width:0}
+#layer .v17-inbox-item .v6-inbox-body strong{font-size:12px;color:#fff;line-height:1.2;font-weight:750}
+#layer .v17-inbox-item .v6-inbox-body p{font-size:11px;color:#9093a5;margin-top:5px}
+#layer .v17-inbox-item .v6-inbox-meta{gap:6px;color:#9193a6;font-size:10px;min-width:32px}
+#layer .v17-inbox-item .v6-inbox-meta small{font-size:9px}
+#layer .v17-inbox-item .v6-inbox-meta .v6-unread{background:#ff0a4d;color:#fff;width:19px;height:19px}
+#layer .v17-inbox-item .v6-inbox-meta .v17-group-count{background:#2d303d;color:#e8e8f1;width:auto;min-width:19px;padding:0 5px}
+.v17-message-pin{color:#cbd0db;font-size:15px;flex:0 0 11px}
+.v17-inbox-bottom{display:flex;align-items:center;flex:none;height:72px!important;background:#0a0b12!important;border-top:1px solid #22232e!important;padding:6px 3px 6px!important;position:relative!important;bottom:auto!important;color:#a3a6b8}
+.v17-inbox-bottom .v12-tab{color:#a2a5b6!important}
+.v17-inbox-bottom .v12-tab.active{color:#ff0a50!important}
+.v17-inbox-bottom .v12-unread-dot{background:#ff0a50}
+.v17-inbox-empty{padding:25px 10px;color:#a2a4b2;text-align:center;font-size:12px;line-height:1.6}
+.v17-message-homebar{height:10px;flex:none;background:#0a0b12;display:grid;place-items:center}
+.v17-message-homebar::after{content:"";display:block;width:105px;height:3px;border-radius:9px;background:#ebedf4}
+@media(max-width:365px){.v17-message-titlebar h1{font-size:22px}.v17-message-actions{gap:7px}.v17-story-rail{gap:6px}.v17-story-tile{flex-basis:55px;width:55px}.v17-story-face{width:54px;height:54px}.v17-message-filter{padding:0 9px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){#layer .v17-messages-layer{animation:none}}
+
 /* ILLYRIAN v0.7 — first-run experience, deliberately local-only */
 .v7-auth{position:absolute;inset:0;z-index:35;background:var(--bg);color:var(--ink);display:none;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;font-size:13px}
 .v7-auth.visible{display:flex;flex-direction:column}.v7-auth[hidden]{display:none!important}
@@ -771,7 +836,9 @@ function v6Notifications(){const now=new Date();return [...state.activityLog.fil
 function v6UnreadAlerts(){return v6Notifications().filter(x=>!state.v6ReadAlerts.includes(x.id)).length}
 function v6RenderBadge(){const badge=document.querySelector('.head [data-val="notifications"] .dot');if(badge){const n=v6UnreadAlerts();badge.textContent=n?String(n):'',badge.style.display=n?'grid':'none'}}
 const v6OldModal=modalContent;
-const v6ThreadSeed=[{id:'leon',avatar:'a3',name:'Leon M.',last:'Përshëndetje! Si po shkon?',time:'12:42'}, {id:'arta',avatar:'a2',name:'Arta K.',last:'Shihemi në event!',time:'Dje'}, {id:'besa',avatar:'a4',name:'Besa H.',last:'Faleminderit për ftesën.',time:'E hënë'}, {id:'dion',avatar:'a5',name:'Dion A.',last:'Shihemi te aktiviteti!',time:'Dje'}];
+IMAGES.a6='./assets/profiles/owner.webp';
+if(!people.some(p=>p.id==='elira'))people.push({id:'elira',name:'Elira S.',type:'Njerëz',sub:'Tiranë · Kulturë',ava:'a6'});
+const v6ThreadSeed=[{id:'leon',avatar:'a3',name:'Leon M.',last:'Përshëndetje! Si po shkon?',time:'12:42'}, {id:'arta',avatar:'a2',name:'Arta K.',last:'Shihemi në event!',time:'Dje'}, {id:'besa',avatar:'a4',name:'Besa H.',last:'Faleminderit për ftesën.',time:'E hënë'}, {id:'dion',avatar:'a5',name:'Dion A.',last:'Shihemi te aktiviteti!',time:'Dje'}, {id:'elira',avatar:'a6',name:'Elira S.',last:'Ku takohemi nesër?',time:'5 orë',defaultRead:true}];
 function v6MarkChatRead(id,input){
  if(!people.some(person=>person.id===id))return false;
  if(state.v6ReadChats.includes(id))return true;
@@ -783,13 +850,40 @@ function v6MarkChatRead(id,input){
  toast(coreSaveFailed());input?.focus?.();
  return false;
 }
-function v6InboxContent(){
- const threads=[...v6ThreadSeed.map(x=>({...x,type:'people',last:(state.messages[x.id]||[]).length?'Ti: '+state.messages[x.id].at(-1):x.last})),...events.filter(e=>state.acceptedPlans.includes(e.id)).map(e=>({id:e.id,emoji:e.emoji,name:'Grupi · '+e.title,last:(state.groupMessages[e.id]||[]).at(-1)||'Biseda e aktivitetit',time:'Grup',type:'groups'}))];
- const unread=threads.filter(x=>x.type==='people'&&!state.v6ReadChats.includes(x.id)).length;
- const cards=threads.map(x=>{const isUnread=x.type==='people'&&!state.v6ReadChats.includes(x.id);return `<button class="v6-inbox-item" data-act="${x.type==='groups'?'group-chat':'v6-openchat'}" data-id="${esc(x.id)}" data-v6-search="${esc((x.name+' '+x.last).toLocaleLowerCase('sq'))}" data-v6-type="${x.type}" data-v6-unread="${isUnread?'1':'0'}"><span>${x.avatar?tinyAvatar(x.avatar):`<span class="v6-nav-icon">${x.emoji||'✦'}</span>`}</span><span class="v6-inbox-body"><strong>${esc(x.name)}</strong><p>${esc(x.last)}</p></span><span class="v6-inbox-meta"><small>${esc(x.time)}</small>${isUnread?'<span class="v6-unread">1</span>':'<span>›</span>'}</span></button>`}).join('');
- return drawer('Mesazhet',`<div class="v6-alert-banner"><span>✦</span><div>Demonstrim lokal. Nuk u dërgohen mesazhe njerëzve realë dhe nuk ka server.</div></div><div class="v6-section-head"><strong>Bisedat e tua</strong><span class="v6-version-chip">${unread} të palexuara</span></div><label class="v6-searchbox">⌕ <input id="v6-inbox-search" type="search" placeholder="Kërko biseda..." value="${esc(state.v6InboxSearch)}" autocomplete="off" aria-label="Kërko biseda"></label><div class="v6-segment">${[['all','Të gjitha'],['unread','Pa lexuar'],['groups','Grupet']].map(([v,n])=>`<button class="${state.v6InboxFilter===v?'active':''}" data-act="v6-inbox-filter" data-val="${v}">${n}</button>`).join('')}</div><div id="v6-inbox-list">${cards}</div><div class="v6-empty" id="v6-no-inbox" style="display:none"><span>✉</span>Nuk ka biseda për këtë kërkim.</div>`);
+const v17OriginalInboxContent=v6InboxContent;
+function newV6Inbox(){
+ const labels={all:'Të gjitha',unread:'Pa lexuar',groups:'Grupet',requests:'Kërkesat'};
+ const personRows=v6ThreadSeed.filter(x=>!state.blocked.includes(x.id)).map(x=>({
+  ...x,type:'people',last:(state.messages[x.id]||[]).length?'Ti: '+state.messages[x.id].at(-1):x.last,
+  action:'v6-openchat',unread:!x.defaultRead&&!state.v6ReadChats.includes(x.id)?1:0
+ }));
+ const unread=personRows.filter(x=>x.unread).length;
+ const group=events.find(x=>x.id==='e3');
+ const groupRows=group?[{id:group.id,name:'Grupi: Tirana Events',last:(state.groupMessages[group.id]||[]).at(-1)||'Arta: ✨ Foto',time:'2 orë',type:'groups',visual:'🎶',action:state.acceptedPlans.includes(group.id)?'group-chat':'event',count:state.acceptedPlans.includes(group.id)?12:0}]:[];
+ const community=communities.find(x=>x.id==='c1');
+ const communityRows=community?[{id:community.id,name:'Komuniteti: '+communityTitle(community),last:'Kjo pamje është e aksesueshme.',time:'1 ditë',type:'groups',visual:'🏔️',action:'v11-community-open',count:24}]:[];
+ const shopRow={id:'shop',name:'Illyrian Shop',last:'Porosia jote është konfirmuar. 📦',time:'1 ditë',type:'system',visual:'shop',action:'v17-message-shop',count:1};
+ const threads=[...personRows.slice(0,4),...groupRows,personRows[4],...communityRows,shopRow].filter(Boolean);
+ if(state.v17MessagesSort)threads.sort((a,b)=>Number(Boolean(b.unread||b.count))-Number(Boolean(a.unread||a.count)));
+ const svgSearch=v12Icon('search');
+ const cards=threads.map(x=>{
+  const pic=x.avatar?`<img src="${esc(IMAGES[x.avatar]||IMAGES.a2)}" alt="">`:x.visual==='shop'?'<span class="v17-shop-art">✦</span>':`<span class="v17-group-art" aria-hidden="true">${esc(x.visual||'✦')}</span>`;
+  const badge=x.count?`<span class="v6-unread v17-group-count">${x.count}</span>`:x.unread?'<span class="v6-unread">1</span>':x.type==='people'?'<span aria-hidden="true">✓✓</span>':'';
+  const pin=x.type==='groups'?'<span class="v17-message-pin" aria-hidden="true">✦</span>':'';
+  return `<button type="button" class="v6-inbox-item v17-inbox-item" data-act="${esc(x.action)}" data-id="${esc(x.id)}" data-v6-search="${esc((x.name+' '+x.last).toLocaleLowerCase('sq'))}" data-v6-type="${esc(x.type)}" data-v6-unread="${x.unread||x.count?'1':'0'}">${pin}<span class="v17-thread-avatar">${pic}${x.type==='people'?'<i class="v17-online" aria-hidden="true"></i>':''}</span><span class="v6-inbox-body"><strong>${esc(x.name)}</strong><p data-user-content>${esc(x.last)}</p></span><span class="v6-inbox-meta"><small>${esc(x.time)}</small>${badge}</span></button>`;
+ }).join('');
+ const rail=[['besa',0],['leon',1],['arta',2],['dion',3],['elira',4]].filter(([id])=>!state.blocked.includes(id)).map(([id,index])=>{
+  const person=people.find(p=>p.id===id);
+  const action=index<4?'story':'v6-openchat';
+  const val=index<4?String(({besa:3,leon:2,arta:1,dion:4})[id]):'';
+  return `<button class="v17-story-tile" type="button" data-act="${action}" ${index<4?`data-val="${val}"`:`data-id="${id}"`} aria-label="${index<4?'Shiko Story e ':'Hap bisedën me '}${esc(person.name)}"><span class="v17-story-face"><img src="${esc(IMAGES[person.ava])}" alt=""><i class="v17-online" aria-hidden="true"></i></span><span>${esc(person.name.split(' ')[0])}</span></button>`;
+ }).join('');
+ const filters=[['all','Të gjitha','💬'],['unread','Pa lexuar','▣'],['groups','Grupet','♧'],['requests','Kërkesat','♧']].map(([k,label,icon])=>`<button class="v17-message-filter ${state.v6InboxFilter===k?'active':''}" type="button" data-act="v6-inbox-filter" data-val="${k}" aria-pressed="${state.v6InboxFilter===k}"><span aria-hidden="true">${icon}</span>${label}${k==='unread'&&unread?`<b>${unread}</b>`:''}</button>`).join('');
+ const picker=state.v17MessagesPicker?`<section class="v17-message-picker" aria-label="Zgjidh personin për mesazh të ri"><h3>Zgjidh personin</h3>${personRows.map(x=>`<button type="button" data-act="v6-openchat" data-id="${esc(x.id)}"><img src="${esc(IMAGES[x.avatar])}" alt="">${esc(x.name)}</button>`).join('')}</section>`:'';
+ return `<div class="overlay v17-messages-layer" data-act="shade"><div class="modal v17-messages-modal" role="dialog" aria-modal="true" aria-label="Mesazhet"><header class="v17-messages-top"><div class="v17-messages-brand">ILLYRIAN <b>✦</b></div><div class="v17-messages-tools"><button data-act="tab" data-val="events" aria-label="Kalendari">${svg('calendar',21)}</button><button data-act="modal" data-val="compose" aria-label="Krijo postim">${svg('plus',21)}</button><button data-act="modal" data-val="notifications" aria-label="Njoftimet">${v12Icon('bell')}</button></div></header><main class="v17-messages-body"><div class="v17-message-titlebar"><div><h1>Mesazhet</h1><p>Biseda, miqësi dhe mundësi të reja.</p></div><div class="v17-message-actions"><button type="button" data-act="v17-message-group"><i aria-hidden="true">${svg('users',21)}</i><span>Grup i ri</span></button><button type="button" data-act="v17-message-new" aria-expanded="${Boolean(state.v17MessagesPicker)}"><i aria-hidden="true">✎</i><span>Mesazh i ri</span></button></div></div><div class="v17-message-searchrow"><label class="v17-message-search">${svgSearch}<input id="v6-inbox-search" type="search" aria-label="Kërko biseda" autocomplete="off" placeholder="Kërko biseda, njerëz ose grupe..." value="${esc(state.v6InboxSearch)}"></label><button type="button" class="v17-message-sort" data-act="v17-message-sort" aria-label="Të palexuarat të parat" aria-pressed="${Boolean(state.v17MessagesSort)}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h12m4 0h2M3 17h2m4 0h12"/><circle cx="17" cy="7" r="2"/><circle cx="7" cy="17" r="2"/></svg></button></div><div class="v17-story-rail" aria-label="Story nga kontaktet"><button type="button" class="v17-story-tile" data-act="v15-open" data-val="story" aria-label="Shto Story"><span class="v17-story-face v17-story-self" aria-hidden="true">+</span><span>Shto story</span></button>${rail}</div><div class="v17-message-filters">${filters}</div>${picker}<div id="v6-inbox-list">${cards}</div><div class="v17-inbox-empty" id="v6-no-inbox" style="display:none">${state.v6InboxFilter==='requests'?'Nuk ka kërkesa për mesazhe.':'Nuk ka biseda për këtë kërkim.'}</div></main><nav class="bottom v17-inbox-bottom" aria-label="Navigimi kryesor">${nav()}</nav><div class="v17-message-homebar" aria-hidden="true"></div></div></div>`;
 }
-function v6FilterInbox(){const q=state.v6InboxSearch.toLocaleLowerCase('sq');let visible=0;document.querySelectorAll('#v6-inbox-list [data-v6-search]').forEach(row=>{const okSearch=row.dataset.v6Search.includes(q), okType=state.v6InboxFilter==='all'||state.v6InboxFilter==='unread'&&row.dataset.v6Unread==='1'||state.v6InboxFilter==='groups'&&row.dataset.v6Type==='groups';row.hidden=!(okSearch&&okType);if(!row.hidden)visible++});const empty=document.querySelector('#v6-no-inbox');if(empty)empty.style.display=visible?'none':'block'}
+v6InboxContent=newV6Inbox;
+function v6FilterInbox(){const q=state.v6InboxSearch.toLocaleLowerCase('sq');let visible=0;document.querySelectorAll('#v6-inbox-list [data-v6-search]').forEach(row=>{const okSearch=row.dataset.v6Search.includes(q), okType=state.v6InboxFilter==='all'||state.v6InboxFilter==='unread'&&row.dataset.v6Unread==='1'||state.v6InboxFilter==='groups'&&row.dataset.v6Type==='groups'||state.v6InboxFilter==='requests'&&row.dataset.v6Type==='requests';row.hidden=!(okSearch&&okType);if(!row.hidden)visible++});const empty=document.querySelector('#v6-no-inbox');if(empty)empty.style.display=visible?'none':'block'}
 function v6ChatContent(id){const p=people.find(p=>p.id===id)||people[1];const initial={leon:'Përshëndetje! Si po shkon?',arta:'Shihemi në event!',besa:'Faleminderit për ftesën.',dion:'Shihemi te aktiviteti!'}[p.id]||'Përshëndetje!';const msgs=state.messages[p.id]||[],start=Math.max(0,msgs.length-(state.modal?.chatVisible||50));
  return drawer('Biseda',`<button class="v6-breadcrumb" data-act="v6-back-inbox">← Mesazhet</button><div class="v6-chat-person">${tinyAvatar(p.ava)}<div style="flex:1"><strong>${esc(p.name)}</strong><small>Profil · Mesazhe lokale</small></div><button class="button tiny soft" data-act="user-profile" data-id="${esc(p.id)}">Profili</button></div><div class="v6-chatbox" id="v6-chat-scroll"><div class="v6-bubble">${esc(initial)}<small>Shembull</small></div>${start?`<button type="button" class="button soft full" data-act="v54-chat-older" data-id="${esc(p.id)}" data-start="${start}">Ngarko mesazhet më të vjetra</button>`:''}${v54ChatRows(msgs.slice(start))}</div>${window.IllyrianGovernance?.reportButton('social','conversation',p.id,p.name)||''}<form id="v6-chat-form" class="v6-message-composer"><input class="field" id="v6-msg-input" maxlength="400" placeholder="Shkruaj një mesazh..." autocomplete="off" aria-label="Shkruaj mesazhin"><button type="submit" class="button" data-v6-chat-id="${esc(p.id)}" aria-label="Dërgo mesazhin">➤</button></form><p class="small">Dërgimi është vetëm simulim. Nuk ka marrëveshje për kontakt real.</p>`)
 }
@@ -865,7 +959,11 @@ function v6Action(action,id,v){
   return true;
  }
 
- if(action==='v6-inbox-filter'){state.v6InboxFilter=v;state.v6InboxSearch='';openModal('inbox');v6FilterInbox();return true}
+ if(action==='v6-inbox-filter'){state.v6InboxFilter=['all','unread','groups','requests'].includes(v)?v:'all';openModal('inbox');v6FilterInbox();document.querySelector('#layer .v17-message-filter[data-val="'+state.v6InboxFilter+'"]')?.focus({preventScroll:true});return true}
+ if(action==='v17-message-new'){state.v17MessagesPicker=!state.v17MessagesPicker;openModal('inbox');document.querySelector('#layer [data-act="v6-openchat"][data-id="leon"]')?.focus({preventScroll:true});return true}
+ if(action==='v17-message-group'){tab('events');toast('Grupet e bisedës lidhen me aktivitetet dhe pranimin e pjesëmarrjes.');return true}
+ if(action==='v17-message-sort'){state.v17MessagesSort=!state.v17MessagesSort;openModal('inbox');document.querySelector('#layer [data-act="v17-message-sort"]')?.focus({preventScroll:true});return true}
+ if(action==='v17-message-shop'){close();window.IllyrianShopUI?.openFromOpportunities('Të gjitha');return true}
  if(action==='v6-openchat'){if(!v6MarkChatRead(id,document.activeElement))return true;openModal('chat',id);const box=$('#v6-chat-scroll');if(box)box.scrollTop=box.scrollHeight;return true}
  if(action==='v6-back-inbox'){openModal('inbox');return true}
  if(action==='n17-filter'){if(['all','people','activities','jobs','system'].includes(v)){n17Filter=v;openModal('notifications')}return true}
