@@ -67,7 +67,7 @@ for (const [width,height] of [[844,390],[932,430]]) {
     await page.locator('#navbar [data-act="modal"][data-val="inbox"]').click();
     const modal=page.locator('#layer .modal');
     await expect(modal).toBeVisible();
-    const home=modal.locator('.v17-inbox-bottom [data-act="tab"][data-val="home"]');
+    const home=modal.locator('.v17-inbox-bottom [data-act="v17-inbox-tab"][data-val="home"]');
     await expect(home).toBeVisible();
     await expect(home).toBeInViewport();
     await home.click();
