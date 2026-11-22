@@ -113,6 +113,28 @@ test('Messages reference layout keeps search, chips, stories and five-tab naviga
  await expect(view).toHaveCount(0);
 });
 
+test('Messages reference sq/en/it switches preserve search and focus without core writes',async({page})=>{
+ await openDemo(page,390,844);
+ await page.locator('#navbar [data-act="modal"][data-val="inbox"]').click();
+ const root=page.locator('#layer .v17-messages-modal'),search=root.locator('#v6-inbox-search');
+ await search.fill('Arta');
+ const before=await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'));
+ for(const [lang,title,subtitle,requests] of [
+  ['en','Messages','Conversations, friendships and new opportunities.','Requests'],
+  ['it','Messaggi','Conversazioni, amicizie e nuove opportunità.','Richieste'],
+  ['sq','Mesazhet','Biseda, miqësi dhe mundësi të reja.','Kërkesat']
+ ]){
+  await page.evaluate(l=>window.IllyrianI18n.changeLanguage(l),lang);
+  await expect(root.locator('h1')).toHaveText(title);
+  await expect(root.locator('[data-v17-message-text="subtitle"]')).toHaveText(subtitle);
+  await expect(root.locator('.v17-message-filter[data-val="requests"] [data-v17-message-text]')).toHaveText(requests);
+  await expect(search).toHaveValue('Arta');
+  await expect(search).toBeFocused();
+  await expect(root.locator('#v6-inbox-list .v17-inbox-item:visible')).toHaveCount(1);
+ }
+ expect(await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'))).toBe(before);
+});
+
 test('Messages reference uses existing Story, group and Shop entry paths',async({page})=>{
  await openDemo(page,390,844);
  await page.locator('#navbar [data-act="modal"][data-val="inbox"]').click();
