@@ -90,10 +90,10 @@ test('Messages reference layout keeps search, chips, stories and five-tab naviga
  await expect(view.locator('#v6-inbox-list .v17-inbox-item')).toHaveCount(8);
  await expect(view.locator('#v6-inbox-list [data-id="leon"]')).toBeVisible();
  await expect(view.locator('#v6-inbox-list [data-id="elira"]')).toBeVisible();
- await view.locator('#v6-inbox-search').fill('Arta');
+ await view.locator('#v6-inbox-search').fill('Arta K.');
  await expect(view.locator('#v6-inbox-list .v17-inbox-item:visible')).toHaveCount(1);
  await view.locator('[data-act="v6-inbox-filter"][data-val="groups"]').click();
- await expect(view.locator('#v6-inbox-search')).toHaveValue('Arta');
+ await expect(view.locator('#v6-inbox-search')).toHaveValue('Arta K.');
  await expect(view.locator('#v6-no-inbox')).toBeVisible();
  await view.locator('#v6-inbox-search').fill('');
  await expect(view.locator('#v6-inbox-list [data-v6-type="groups"]:visible')).toHaveCount(2);
@@ -117,7 +117,7 @@ test('Messages reference sq/en/it switches preserve search and focus without cor
  await openDemo(page,390,844);
  await page.locator('#navbar [data-act="modal"][data-val="inbox"]').click();
  const root=page.locator('#layer .v17-messages-modal'),search=root.locator('#v6-inbox-search');
- await search.fill('Arta');
+ await search.fill('Arta K.');
  const before=await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'));
  for(const [lang,title,subtitle,requests] of [
   ['en','Messages','Conversations, friendships and new opportunities.','Requests'],
@@ -128,7 +128,7 @@ test('Messages reference sq/en/it switches preserve search and focus without cor
   await expect(root.locator('h1')).toHaveText(title);
   await expect(root.locator('[data-v17-message-text="subtitle"]')).toHaveText(subtitle);
   await expect(root.locator('.v17-message-filter[data-val="requests"] [data-v17-message-text]')).toHaveText(requests);
-  await expect(search).toHaveValue('Arta');
+  await expect(search).toHaveValue('Arta K.');
   await expect(search).toBeFocused();
   await expect(root.locator('#v6-inbox-list .v17-inbox-item:visible')).toHaveCount(1);
  }
