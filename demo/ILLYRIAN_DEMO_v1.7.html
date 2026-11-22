@@ -974,7 +974,7 @@ function v6Action(action,id,v){
   return true;
  }
  if(action==='v6-inbox-filter'){state.v6InboxFilter=['all','unread','groups','requests'].includes(v)?v:'all';openModal('inbox');v6FilterInbox();document.querySelector('#layer .v17-message-filter[data-val="'+state.v6InboxFilter+'"]')?.focus({preventScroll:true});return true}
- if(action==='v17-message-new'){state.v17MessagesPicker=!state.v17MessagesPicker;openModal('inbox');document.querySelector('#layer [data-act="v6-openchat"][data-id="leon"]')?.focus({preventScroll:true});return true}
+ if(action==='v17-message-new'){state.v17MessagesPicker=!state.v17MessagesPicker;openModal('inbox');document.querySelector('#layer .v17-message-picker [data-act="v6-openchat"][data-id="leon"]')?.focus({preventScroll:true});return true}
  if(action==='v17-message-group'){tab('events');toast('Grupet e bisedës lidhen me aktivitetet dhe pranimin e pjesëmarrjes.');return true}
  if(action==='v17-message-sort'){state.v17MessagesSort=!state.v17MessagesSort;openModal('inbox');document.querySelector('#layer [data-act="v17-message-sort"]')?.focus({preventScroll:true});return true}
  if(action==='v17-message-shop'){close();window.IllyrianShopUI?.openFromOpportunities('Të gjitha');return true}
