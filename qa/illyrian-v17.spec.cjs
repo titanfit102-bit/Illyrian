@@ -90,6 +90,8 @@ test('Messages reference layout keeps search, chips, stories and five-tab naviga
  await expect(view.locator('#v6-inbox-list .v17-inbox-item')).toHaveCount(8);
  await expect(view.locator('#v6-inbox-list [data-id="leon"]')).toBeVisible();
  await expect(view.locator('#v6-inbox-list [data-id="elira"]')).toBeVisible();
+ require('node:fs').mkdirSync('qa-results/visual',{recursive:true});
+ await page.screenshot({path:'qa-results/visual/messages-reference-390x844.png',animations:'disabled'});
  await view.locator('#v6-inbox-search').fill('Arta K.');
  await expect(view.locator('#v6-inbox-list .v17-inbox-item:visible')).toHaveCount(1);
  await view.locator('[data-act="v6-inbox-filter"][data-val="groups"]').click();
