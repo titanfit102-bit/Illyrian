@@ -78,6 +78,7 @@ for (const [width,height] of [[844,390],[932,430]]) {
 
 test('Messages reference layout keeps search, chips, stories and five-tab navigation functional',async({page})=>{
  await openDemo(page,390,844);
+ await page.evaluate(()=>window.IllyrianI18n.changeLanguage('sq'));
  const before=await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'));
  await page.locator('#navbar [data-act="modal"][data-val="inbox"]').click();
  const view=page.locator('#layer .v17-messages-modal');
