@@ -105,6 +105,7 @@ test('Messages reference layout keeps search, chips, stories and five-tab naviga
  await view.locator('[data-act="v6-inbox-filter"][data-val="all"]').click();
  await view.locator('[data-act="v17-message-new"]').click();
  await expect(view.locator('.v17-message-picker [data-id="leon"]')).toBeVisible();
+ await expect(view.locator('.v17-message-picker [data-id="leon"]')).toBeFocused();
  await view.locator('.v17-message-picker [data-id="leon"]').click();
  await expect(page.locator('#v6-chat-scroll')).toBeVisible();
  await page.locator('[data-act="v6-back-inbox"]').click();
