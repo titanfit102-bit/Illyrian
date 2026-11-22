@@ -1,5 +1,16 @@
 # ILLYRIAN Demo v1.7 — Faza e zgjerimit dhe ILLYRIAN Shop
 
+### Messages reference — 22 nëntor 2026
+
+| ID | Kriter i pranimit DEMO | Statusi |
+|---|---|---|
+| MSG-R01 | Ekran i plotë i errët si referenca: branding, dy veprimet, kërkimi, Story rail, katër chips, lista dhe 5 navigime poshtë; responsive 320–430px dhe landscape. | Implementuar, QA në pritje |
+| MSG-R02 | Bisedat personale dhe grupet e pranuara përdorin veprimet/IDs ekzistuese; filtrimi/kërkimi/leximi/Retry dhe ruajtja lokale nuk humbin të dhëna. | Implementuar, QA në pritje |
+| MSG-R03 | Story-t hapin viewer/editor ekzistues; Shop-i hap katalogun ekzistues; grup i ri e çon përdoruesin te planet (pa krijuar grup të rremë). Kërkesat pa burim real shfaqin empty state. | Implementuar, QA në pritje |
+| MSG-R04 | UI sq/en/it përditësohet live, duke ruajtur kërkimin, fokusin dhe mesazhet e përdoruesve pa ndryshim të core storage. | Implementuar, QA në pritje |
+| MSG-R05 | Screenshot Playwright në `qa-results/visual/messages-reference-390x844.png`, browser CI exact-SHA dhe krahasim manual me referencën. Pajisjet reale dhe screenreader mbeten OPEN. | QA në pritje |
+| MSG-R06 | Kontakti ilustrativ Elira dhe rreshtat Shop/komunitet nuk përbëjnë inbox apo status online real; backend/mesazhe të përbashkëta nuk autorizohen nga kjo punë. | Kufizim DEMO |
+
 **Home — korrigjimet e auditit të miratuara1 nëntor2026:** HF01–HF06 implementohen në DEMO mbi753f590, duke ruajtur UI/keys/IDs/media. Provat aktuale/CI te CURRENT_STATE; mos interpreto një test lokal si pranim fizik ose backend.
 
 | ID | Kriteri i korrigjimit dhe pranimit |
