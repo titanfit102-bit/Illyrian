@@ -67,14 +67,67 @@ for (const [width,height] of [[844,390],[932,430]]) {
     await page.locator('#navbar [data-act="modal"][data-val="inbox"]').click();
     const modal=page.locator('#layer .modal');
     await expect(modal).toBeVisible();
-    const close=modal.locator('.modalhead [data-act="close"]');
-    await expect(close).toBeVisible();
-    await modal.evaluate(el => { el.scrollTop=el.scrollHeight; });
-    await expect(close).toBeInViewport();
-    await close.click();
+    const home=modal.locator('.v17-inbox-bottom [data-act="tab"][data-val="home"]');
+    await expect(home).toBeVisible();
+    await expect(home).toBeInViewport();
+    await home.click();
     await expect(page.locator('#layer .modal')).toHaveCount(0);
   });
 }
+
+
+test('Messages reference layout keeps search, chips, stories and five-tab navigation functional',async({page})=>{
+ await openDemo(page,390,844);
+ const before=await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'));
+ await page.locator('#navbar [data-act="modal"][data-val="inbox"]').click();
+ const view=page.locator('#layer .v17-messages-modal');
+ await expect(view).toBeVisible();
+ await expect(view.locator('h1')).toHaveText('Mesazhet');
+ await expect(view.locator('.v17-messages-brand')).toContainText('ILLYRIAN');
+ await expect(view.locator('.v17-story-tile')).toHaveCount(6);
+ await expect(view.locator('.v17-message-filter')).toHaveCount(4);
+ await expect(view.locator('.v17-inbox-bottom .v12-tab')).toHaveCount(5);
+ await expect(view.locator('#v6-inbox-list .v17-inbox-item')).toHaveCount(8);
+ await expect(view.locator('#v6-inbox-list [data-id="leon"]')).toBeVisible();
+ await expect(view.locator('#v6-inbox-list [data-id="elira"]')).toBeVisible();
+ await view.locator('#v6-inbox-search').fill('Arta');
+ await expect(view.locator('#v6-inbox-list .v17-inbox-item:visible')).toHaveCount(1);
+ await view.locator('[data-act="v6-inbox-filter"][data-val="groups"]').click();
+ await expect(view.locator('#v6-inbox-search')).toHaveValue('Arta');
+ await expect(view.locator('#v6-no-inbox')).toBeVisible();
+ await view.locator('#v6-inbox-search').fill('');
+ await expect(view.locator('#v6-inbox-list [data-v6-type="groups"]:visible')).toHaveCount(2);
+ await view.locator('[data-act="v6-inbox-filter"][data-val="requests"]').click();
+ await expect(view.locator('#v6-no-inbox')).toBeVisible();
+ await view.locator('[data-act="v6-inbox-filter"][data-val="all"]').click();
+ await view.locator('[data-act="v17-message-new"]').click();
+ await expect(view.locator('.v17-message-picker [data-id="leon"]')).toBeVisible();
+ await view.locator('.v17-message-picker [data-id="leon"]').click();
+ await expect(page.locator('#v6-chat-scroll')).toBeVisible();
+ await page.locator('[data-act="v6-back-inbox"]').click();
+ await expect(view).toBeVisible();
+ await expect(view.locator('.v17-inbox-bottom [data-val="home"]')).toBeVisible();
+ const after=await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'));
+ expect(after).not.toBe(before); // Only the explicit read action mutates local read markers.
+ await view.locator('.v17-inbox-bottom [data-val="home"]').click();
+ await expect(view).toHaveCount(0);
+});
+
+test('Messages reference uses existing Story, group and Shop entry paths',async({page})=>{
+ await openDemo(page,390,844);
+ await page.locator('#navbar [data-act="modal"][data-val="inbox"]').click();
+ const view=page.locator('#layer .v17-messages-modal');
+ await view.locator('.v17-story-rail [data-act="story"][data-val="3"]').click();
+ await expect(page.locator('#layer .story-overlay')).toBeVisible();
+ await page.keyboard.press('Escape');
+ await page.locator('#navbar [data-act="modal"][data-val="inbox"]').click();
+ await view.locator('#v6-inbox-list [data-act="event"][data-id="e3"]').click();
+ await expect(page.locator('#layer .modal')).toContainText('Mbrëmje komunitare');
+ await page.keyboard.press('Escape');
+ await page.locator('#navbar [data-act="modal"][data-val="inbox"]').click();
+ await view.locator('#v6-inbox-list [data-act="v17-message-shop"]').click();
+ await expect(page.locator('#illyrian-shop-layer')).toBeVisible();
+});
 
 test('Desktop keeps side panel and phone frame',async ({page})=>{
   await openDemo(page,1280,800);
