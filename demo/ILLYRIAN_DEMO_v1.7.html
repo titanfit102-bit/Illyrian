@@ -858,7 +858,7 @@ function newV6Inbox(){
  }));
  const unread=personRows.filter(x=>x.unread).length;
  const group=events.find(x=>x.id==='e3');
- const groupRows=group?[{id:group.id,name:'Grupi: Tirana Events',last:(state.groupMessages[group.id]||[]).at(-1)||'Arta: ✨ Foto',time:'2 orë',type:'groups',visual:'🎶',action:state.acceptedPlans.includes(group.id)?'group-chat':'event',count:state.acceptedPlans.includes(group.id)?12:0}]:[];
+ const groupRows=[...(group?[{id:group.id,name:'Grupi: Tirana Events',last:(state.groupMessages[group.id]||[]).at(-1)||'Arta: ✨ Foto',time:'2 orë',type:'groups',visual:'🎶',action:state.acceptedPlans.includes(group.id)?'group-chat':'event',count:state.acceptedPlans.includes(group.id)?12:0}]:[]),...events.filter(e=>e.id!=='e3'&&state.acceptedPlans.includes(e.id)).map(e=>({id:e.id,name:'Grupi: '+e.title,last:(state.groupMessages[e.id]||[]).at(-1)||'Biseda e aktivitetit',time:'Grup',type:'groups',visual:e.emoji,action:'group-chat',count:0}))];
  const community=communities.find(x=>x.id==='c1');
  const communityRows=community?[{id:community.id,name:'Komuniteti: '+communityTitle(community),last:'Kjo pamje është e aksesueshme.',time:'1 ditë',type:'groups',visual:'🏔️',action:'v11-community-open',count:24}]:[];
  const shopRow={id:'shop',name:'Illyrian Shop',last:'Porosia jote është konfirmuar. 📦',time:'1 ditë',type:'system',visual:'shop',action:'v17-message-shop',count:1};
