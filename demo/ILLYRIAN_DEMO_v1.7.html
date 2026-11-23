@@ -862,7 +862,7 @@ function newV6Inbox(){
  const unread=personRows.filter(x=>x.unread).length;
  const alertCount=v6Notifications().filter(a=>!state.v6ReadAlerts.includes(a.id)).length;
  const group=events.find(x=>x.id==='e3');
- const groupRows=[...(group?[{id:group.id,name:'Grupi: Tirana Events',last:(state.groupMessages[group.id]||[]).at(-1)||'Arta: ✨ Foto',time:'2 orë',type:'groups',visual:'🎶',action:state.acceptedPlans.includes(group.id)?'group-chat':'event',count:state.acceptedPlans.includes(group.id)?12:0}]:[]),...events.filter(e=>e.id!=='e3'&&state.acceptedPlans.includes(e.id)).map(e=>({id:e.id,name:'Grupi: '+e.title,last:(state.groupMessages[e.id]||[]).at(-1)||'Biseda e aktivitetit',time:'Grup',type:'groups',visual:e.emoji,action:'group-chat',count:0}))];
+ const groupRows=[...(group?[{id:group.id,name:'Grupi: Tirana Events',last:state.acceptedPlans.includes(group.id)?((state.groupMessages[group.id]||[]).at(-1)||'Arta: ✨ Foto'):'Aktivitet · kërko pjesëmarrje',time:'2 orë',type:'groups',visual:'🎶',action:state.acceptedPlans.includes(group.id)?'group-chat':'event',count:state.acceptedPlans.includes(group.id)?12:0}]:[]),...events.filter(e=>e.id!=='e3'&&state.acceptedPlans.includes(e.id)).map(e=>({id:e.id,name:'Grupi: '+e.title,last:(state.groupMessages[e.id]||[]).at(-1)||'Biseda e aktivitetit',time:'Grup',type:'groups',visual:e.emoji,action:'group-chat',count:0}))];
  const community=communities.find(x=>x.id==='c1');
  const communityRows=community?[{id:community.id,name:'Komuniteti: '+communityTitle(community),last:'Kjo pamje është e aksesueshme.',time:'1 ditë',type:'groups',visual:'🏔️',action:'v11-community-open',count:24}]:[];
  const shopRow={id:'shop',name:'Illyrian Shop',last:'Porosia jote është konfirmuar. 📦',time:'1 ditë',type:'system',visual:'shop',action:'v17-message-shop',count:1};
@@ -1004,7 +1004,7 @@ function v6Action(action,id,v){
  if(action==='v6-settings-section'){openModal('v6-settings-'+v);return true}
  if(action==='v6-settings-home'){openModal('settings');return true}
  if(action==='v6-reset-confirm'){openModal('v6-reset-confirm');return true}
- if(action==='v6-reset-now'){try{localStorage.setItem(KEY,'{}');location.reload()}catch{toast(coreSaveFailed())}return true}
+ if(action==='v6-reset-now'){if(v7ResetSocialStore(false))location.reload();return true}
  if(action==='v6-story-like'){
   if(!state.story||!people.some(x=>x.id===id))return true;
   const input=document.activeElement,reply=$('#v6-story-message')?.value||'';
@@ -1131,6 +1131,31 @@ const v7={stage:'welcome',step:0,interests:[],name:'',city:'',private:false,tour
 function v7IsDone(){try{return localStorage.getItem(V7SESSION)==='entered'}catch{return false}}
 function v7SaveDone(){try{localStorage.setItem(V7SESSION,'entered')}catch{}}
 function v7ResetDone(){try{localStorage.removeItem(V7SESSION)}catch{}}
+
+function v7HasExistingTrial(){
+ try{
+  const extras=['illyrian_demo_v15_creator','illyrian_demo_v16_comments','illyrian_demo_v16_saved'];
+  return state.profile.name!==defaultProfile.name||state.posts.length>0||
+   Object.values(state.messages).some(list=>Array.isArray(list)&&list.length>0)||
+   extras.some(key=>{const raw=localStorage.getItem(key);return !!raw&&raw!=='{}'&&raw!=='[]'});
+ }catch{return true}
+}
+// This resets only named DEMO social stores. Never touch Shop, Plans, Connections or locale.
+function v7ResetSocialStore(fullTrial=false){
+ const keys=[KEY,'illyrian_demo_v16_comments',...(fullTrial?['illyrian_demo_v15_creator','illyrian_demo_v16_saved',V7SESSION,V8WELCOME]:[])];
+ const backup=[];
+ try{
+  if(!coreMessageFresh())return false;
+  for(const key of keys)backup.push([key,localStorage.getItem(key)]);
+  for(const key of keys)if(key===KEY)localStorage.setItem(key,'{}');else localStorage.removeItem(key);
+  return true;
+ }catch{
+  // Best-effort rollback if browser storage rejects a write; never announce success.
+  for(const [key,raw] of backup)try{if(raw===null)localStorage.removeItem(key);else localStorage.setItem(key,raw)}catch{}
+  toast(coreSaveFailed());return false;
+ }
+}
+
 const v7Logo=()=>document.querySelector('.side-logo')?.getAttribute('src')||'';
 const v7LogoImg=()=>`<img src="${v7Logo()}" alt="Logo zyrtare ILLYRIAN" />`;
 function v7Layout(head,inside){return `<div class="v7-mini-top">${v7LogoImg()}<strong>ILLYRIAN</strong><button type="button" data-v7="welcome">Kthehu ↩</button></div><div class="v7-main"><div class="v7-kicker"> v1.7 · Vetëm simulim</div>${head}${inside}</div>`}
@@ -1148,6 +1173,9 @@ function v7Render(){const el=$('#v7-auth');if(!el)return;
  }
  if(v7.stage==='recover'){
  html=v7Layout(`<h1 class="v7-h2">Rikuperimi i llogarisë</h1><p class="v7-p">Kjo është një pamje konceptuale, jo shërbim funksional.</p>`,`<div class="v7-card"><strong>Si do të funksionojë më vonë?</strong><p class="v7-p" style="margin-top:9px">Përdoruesi do të kërkojë rikuperimin dhe sistemi real do të dërgojë një lidhje të sigurt, pas implementimit të backend-it.</p></div><div class="v7-note">Asnjë mesazh nuk dërgohet dhe asnjë kredencial nuk ruhet.</div><button class="v7-btn" data-v7="login">Kthehu te hyrja</button>`);
+ }
+ if(v7.stage==='trial-confirm'){
+ html=v7Layout('<h1 class="v7-h2">Kjo pajisje ka një provë tjetër</h1><p class="v7-p">Ky është profil demonstrimi, jo llogari e izoluar.</p>','<div class="v7-card"><strong>Nis provë të re pa historikun e mëparshëm?</strong><p class="v7-p">Pasi ta konfirmosh, fshihen nga ky shfletues profili social, bisedat, postimet, Story/Reels e ruajtura dhe komentet Reel. Shop, Plans, Connections dhe gjuha mbeten. Nuk ka rikuperim nga serveri.</p></div><button type="button" class="v7-btn" data-v7="fresh-trial">Po, nis një provë të pastër</button><button type="button" class="v7-btn plain" data-v7="cancel-trial">Anulo · ruaj të dhënat ekzistuese</button>');
  }
  if(v7.stage==='onboarding'){
  const step=v7.step;
@@ -1173,7 +1201,9 @@ document.addEventListener('click',e=>{const btn=e.target.closest('[data-v7]');if
  if(act==='interest'){const name=btn.dataset.value||'';v7.interests=toggle(v7.interests,name);v7Render();return}
  if(act==='next-step'){v7.step=Math.min(2,v7.step+1);v7Render();return}
  if(act==='prev-step'){v7.step=Math.max(0,v7.step-1);v7Render();return}
- if(act==='finish-onboarding'){v7.createdProfile=true;v7.private=$('#v7-private')?.checked||false;state.profile.name=v7.name;state.profile.bio='Nga '+v7.city+' · Pjesë e komunitetit ILLYRIAN.';state.intent=v7.interests[0]||'Pa zgjedhur';state.v6Prefs.privateProfile=v7.private;state.posts=state.posts.map(p=>({...p,name:v7.name}));persist();v7.tour=0;v7Show('tour');return}
+ if(act==='finish-onboarding'){if(v7HasExistingTrial()){v7Show('trial-confirm');return}if(!coreMessageFresh())return;const prior={profile:state.profile,intent:state.intent,privateProfile:state.v6Prefs.privateProfile};v7.private=$('#v7-private')?.checked||false;state.profile={...state.profile,name:v7.name,bio:'Nga '+v7.city+' · Pjesë e komunitetit ILLYRIAN.'};state.intent=v7.interests[0]||'Pa zgjedhur';state.v6Prefs.privateProfile=v7.private;if(!persist()){state.profile=prior.profile;state.intent=prior.intent;state.v6Prefs.privateProfile=prior.privateProfile;toast(coreSaveFailed());return}v7.createdProfile=true;v7.tour=0;v7Show('tour');return}
+ if(act==='cancel-trial'){v7Show('welcome');return}
+ if(act==='fresh-trial'){if(v7ResetSocialStore(true))location.reload();return}
  if(act==='skip-tour'){v7Close();return}
  if(act==='next-tour'){if(v7.tour===2){v7Close();return}v7.tour++;v7Render();return}
 });

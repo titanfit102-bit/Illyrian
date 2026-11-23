@@ -142,6 +142,67 @@ test('Messages reference sq/en/it switches preserve search and focus without cor
  expect(await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'))).toBe(before);
 });
 
+test('Audit ILY-SEC-02 gates group preview and search by local membership',async({page})=>{
+ await openDemo(page,390,844);
+ await page.evaluate(()=>{
+  const key='illyrian_demo_v09_state',data=JSON.parse(localStorage.getItem(key)||'{}');
+  data.acceptedPlans=[];data.groupMessages={e3:['PRIVATE_GROUP_FIXTURE']};localStorage.setItem(key,JSON.stringify(data));
+ });
+ await page.reload({waitUntil:'load'});
+ await page.locator('#navbar [data-act="modal"][data-val="inbox"]').click();
+ let group=page.locator('#layer #v6-inbox-list [data-id="e3"]');
+ await expect(group).toBeVisible();
+ await expect(group).toContainText('Aktivitet');
+ await expect(group).not.toContainText('PRIVATE_GROUP_FIXTURE');
+ await page.locator('#layer #v6-inbox-search').fill('PRIVATE_GROUP_FIXTURE');
+ await expect(group).toBeHidden();
+ await page.evaluate(()=>{
+  const key='illyrian_demo_v09_state',data=JSON.parse(localStorage.getItem(key)||'{}');
+  data.acceptedPlans=['e3'];localStorage.setItem(key,JSON.stringify(data));
+ });
+ await page.reload({waitUntil:'load'});
+ await page.locator('#navbar [data-act="modal"][data-val="inbox"]').click();
+ group=page.locator('#layer #v6-inbox-list [data-id="e3"]');
+ await expect(group).toContainText('PRIVATE_GROUP_FIXTURE');
+ await expect(group).toHaveAttribute('data-act','group-chat');
+});
+test('Audit ILY-SEC-01 protects prior trial from silent profile reassignment',async({page})=>{
+ await openDemo(page,390,844);
+ const prior=await page.evaluate(()=>{
+  const key='illyrian_demo_v09_state',data=JSON.parse(localStorage.getItem(key)||'{}');
+  data.profile={name:'Alfa Test',bio:'local fixture'};data.posts=[{id:'my-audit-alfa',name:'Alfa Test',text:'Alfa post',city:'Tiranë'}];data.messages={leon:['ALFA_PRIVATE_DM']};
+  const raw=JSON.stringify(data);localStorage.setItem(key,raw);
+  localStorage.setItem('illyrian_demo_v15_creator',JSON.stringify({stories:[{id:'old',caption:'OLD_STORY',sample:'arta'}]}));
+  localStorage.setItem('illyrian_demo_v16_comments',JSON.stringify({'builtin:0':['ALFA_REEL_COMMENT']}));
+  localStorage.setItem('illyrian_demo_v17_shop','{"fixture":"keep-shop"}');
+  return raw;
+ });
+ await page.reload({waitUntil:'load'});
+ await page.locator('#navbar [data-act="tab"][data-val="profile"]').click();
+ await page.locator('#phone > .head [data-ily-profile-settings]').click();
+ await page.locator('#layer [data-act="v6-settings-section"][data-val="v7-entry"]').click();
+ await page.locator('#v7-auth [data-v7="signup"]').click();
+ await page.locator('#v7-name').fill('Beta Test');
+ await page.locator('#v7-auth [data-v7="start-onboarding"]').click();
+ await page.locator('#v7-auth [data-v7="next-step"]').click();
+ await page.locator('#v7-auth [data-v7="next-step"]').click();
+ await page.locator('#v7-auth [data-v7="finish-onboarding"]').click();
+ await expect(page.locator('#v7-auth [data-v7="fresh-trial"]')).toBeVisible();
+ expect(await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'))).toBe(prior);
+ await page.locator('#v7-auth [data-v7="cancel-trial"]').click();
+ expect(await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'))).toBe(prior);
+ await page.locator('#v7-auth [data-v7="signup"]').click();
+ await page.locator('#v7-auth [data-v7="start-onboarding"]').click();
+ await page.locator('#v7-auth [data-v7="next-step"]').click();
+ await page.locator('#v7-auth [data-v7="next-step"]').click();
+ await page.locator('#v7-auth [data-v7="finish-onboarding"]').click();
+ await Promise.all([page.waitForEvent('load'),page.locator('#v7-auth [data-v7="fresh-trial"]').click()]);
+ expect(await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'))).toBe('{}');
+ expect(await page.evaluate(()=>localStorage.getItem('illyrian_demo_v15_creator'))).toBeNull();
+ expect(await page.evaluate(()=>localStorage.getItem('illyrian_demo_v16_comments'))).toBeNull();
+ expect(await page.evaluate(()=>localStorage.getItem('illyrian_demo_v17_shop'))).toBe('{"fixture":"keep-shop"}');
+});
+
 test('Messages reference uses existing Story, group and Shop entry paths',async({page})=>{
  await openDemo(page,390,844);
  await page.locator('#navbar [data-act="modal"][data-val="inbox"]').click();

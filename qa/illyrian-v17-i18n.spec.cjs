@@ -2270,13 +2270,14 @@ for(const [lang,warning,confirm] of [
  test('audit A1-07 scoped social reset preserves module stores and handles quota - '+lang,async({page})=>{
   await ready(page);
   await page.evaluate(l=>window.IllyrianI18n.changeLanguage(l),lang);
-  const keys={core:'illyrian_demo_v09_state',shop:'illyrian_demo_v17_shop',plans:'illyrian_demo_v17_plans',connections:'illyrian_demo_v17_connections'};
+  const keys={core:'illyrian_demo_v09_state',shop:'illyrian_demo_v17_shop',plans:'illyrian_demo_v17_plans',connections:'illyrian_demo_v17_connections',reelComments:'illyrian_demo_v16_comments'};
   const raw=await page.evaluate(keys=>{
    const data={
     [keys.core]:JSON.stringify({profile:{name:'Social fixture',bio:'Saved'},posts:[{id:'myfixture',name:'Social fixture',text:'Social text',city:'Tiranë'}]}),
     [keys.shop]:'{"fixture":"shop"}',
     [keys.plans]:'{"fixture":"plans"}',
-    [keys.connections]:'{"fixture":"connections"}'
+    [keys.connections]:'{"fixture":"connections"}',
+    [keys.reelComments]:'{"builtin:0":["REEL_COMMENT_FIXTURE"]}'
    };
    for(const [k,v] of Object.entries(data))localStorage.setItem(k,v);
    return data;
@@ -2292,10 +2293,12 @@ for(const [lang,warning,confirm] of [
   await page.locator('#layer [data-act="v6-reset-now"]').click();
   await expect(page.locator('#toast-area')).not.toBeEmpty();
   expect(await page.evaluate(k=>localStorage.getItem(k),keys.core)).toBe(raw[keys.core]);
+  expect(await page.evaluate(k=>localStorage.getItem(k),keys.reelComments)).toBe(raw[keys.reelComments]);
   await expect(page.locator('#layer [data-act="v6-reset-now"]')).toBeVisible();
   await restoreCoreStorage(page);
   await Promise.all([page.waitForEvent('load'),page.locator('#layer [data-act="v6-reset-now"]').click()]);
   await expect.poll(()=>page.evaluate(k=>localStorage.getItem(k),keys.core)).toBe('{}');
+  expect(await page.evaluate(k=>localStorage.getItem(k),keys.reelComments)).toBeNull();
   for(const key of [keys.shop,keys.plans,keys.connections]){
    expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBe(raw[key]);
   }
