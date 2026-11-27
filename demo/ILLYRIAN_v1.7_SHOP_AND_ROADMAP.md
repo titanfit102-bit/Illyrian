@@ -1,5 +1,10 @@
 # ILLYRIAN Demo v1.7 — Faza e zgjerimit dhe ILLYRIAN Shop
 
+### Mundësi — thjeshtimi i miratuar më 27 nëntor 2026
+
+- Menuja mban **Tregu** dhe **Interesat e mia**. Ky i fundit hap preferencën private ekzistuese dhe ruan zgjedhjen e afatin në shfletues.
+- Biznese, Punë dhe Komunitete hapen nga **Kërko**, Shërbime nga **Tregu**, dhe Plane & Aktivitete nga **Kalendari**. Ky vendim zëvendëson menunë e mëparshme me shtatë hyrje.
+
 ### Tregu — pamja e miratuar më 27 nëntor 2026
 
 - Tregu nga Mundësi dhe Kërko hap katalogun ekzistues të Shop. Faqja hyrëse ka qytet manual, kërkim, kategori, ofertë të veçuar, ofertat e fundit, dyqanet e rekomanduara dhe gjashtë kategori me foto. Kërkimi ose filtrimi shfaq rezultatet në dy kolona.

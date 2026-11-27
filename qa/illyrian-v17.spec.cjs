@@ -372,16 +372,15 @@ for(const [width,height] of [[320,568],[390,844],[844,390]]){
   await expect(toggle).toHaveAttribute('aria-expanded','true');
   const panel=head.locator('#ily-opportunities-panel');
   await expect(panel).toBeVisible();
-  await expect(panel.locator('button')).toHaveCount(7);
-  expect(await panel.locator('button').evaluateAll(items=>items.map(x=>x.dataset.ilyOpCategory))).toEqual(['Biznese','Tregu','Punë','Shërbime','Interesi','Plane','Komunitete']);
-  await expect(panel.locator('[data-ily-op-category="Biznese"]')).toBeFocused();
+  await expect(panel.locator('button')).toHaveCount(2);
+  expect(await panel.locator('button').evaluateAll(items=>items.map(x=>x.dataset.ilyOpCategory))).toEqual(['Tregu','Interesi']);
+  await expect(panel.locator('[data-ily-op-category="Tregu"]')).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
   await expect(toggle).toBeFocused();
-  await toggle.click();
-  await panel.locator('[data-ily-op-category="Biznese"]').click();
+  await page.locator('#navbar [data-val="explore"]').click();
+  await page.locator('#screen .explore-categories [data-val="Biznese"]').click();
   await expect(page.locator('#navbar [data-val="explore"]')).toHaveAttribute('aria-current','page');
-  await expect(page.locator('#finder')).toBeFocused();
   await expect(page.locator('#screen [data-act="category"][data-val="Biznese"]')).toHaveClass(/active/);
   await expect(panel).toBeHidden();
   await expect(head.locator('.ily-create-trigger')).toBeVisible();
@@ -420,7 +419,7 @@ test('Home opportunities dismiss when Notifications opens - 390x844',async({page
 
 
 // User-approved menu reuses the existing Shop and Explore; no second backend.
-test('Home Opportunities links Tregu and Shërbime to Shop - 390x844',async({page})=>{
+test('Home Opportunities links Tregu and its Services category - 390x844',async({page})=>{
  await openDemo(page,390,844);
  const panel=page.locator('#ily-opportunities-panel');
  const toggle=page.locator('#phone > .head [data-ily-op-toggle]');
@@ -434,10 +433,11 @@ test('Home Opportunities links Tregu and Shërbime to Shop - 390x844',async({pag
  await expect(shop).toHaveCount(0);
  await expect(toggle).toBeFocused();
  await toggle.click();
- await panel.locator('[data-ily-op-category="Shërbime"]').click();
+ await panel.locator('[data-ily-op-category="Tregu"]').click();
+ await page.locator('#illyrian-shop-layer .ils-category [data-value="Shërbime"]').click();
  await expect(shop).toBeVisible();
  await expect(shop.locator('[data-ils="category"][data-value="Shërbime"]')).toHaveAttribute('aria-pressed','true');
- await expect(shop.locator('#ils-search')).toBeFocused();
+ await expect(shop.locator('.ils-category [data-value="Shërbime"]')).toBeFocused();
  await page.keyboard.press('Escape');
  await expect(shop).toHaveCount(0);
 });
@@ -523,16 +523,14 @@ test('Mundësi Shop-unavailable notices stay localized and do not claim success'
  ]){
   await page.evaluate(l=>window.IllyrianI18n.changeLanguage(l),lang);
   const before=await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'));
-  for(const category of ['Tregu','Shërbime']){
-   await toggle.click();
-   await panel.locator('[data-ily-op-category="'+category+'"]').click();
-   await expect(page.locator('#toast-area .toast')).toHaveText(label);
-   await expect(panel).toBeHidden();
-   await expect(toggle).toHaveAttribute('aria-expanded','false');
-   await expect(toggle).toBeFocused();
-   await expect(page.locator('#illyrian-shop-layer')).toHaveCount(0);
-   expect(await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'))).toBe(before);
-  }
+  await toggle.click();
+  await panel.locator('[data-ily-op-category="Tregu"]').click();
+  await expect(page.locator('#toast-area .toast')).toHaveText(label);
+  await expect(panel).toBeHidden();
+  await expect(toggle).toHaveAttribute('aria-expanded','false');
+  await expect(toggle).toBeFocused();
+  await expect(page.locator('#illyrian-shop-layer')).toHaveCount(0);
+  expect(await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'))).toBe(before);
  }
  await page.reload();
  await toggle.click();
@@ -545,7 +543,7 @@ test('Mundësi Shop-unavailable notices stay localized and do not claim success'
 test('Home header uses semantic sq en it labels - 390x844',async({page})=>{
  await openDemo(page,390,844);
  const head=page.locator('#phone > .head'),panel=head.locator('#ily-opportunities-panel');
- const keys=['homeBusinesses','homeMarketplace','homeJobs','homeServices','homeIntent','homePlans','homeCommunities'];
+ const keys=['homeMarketplace','homeIntent'];
  for(const lang of ['sq','en','it']){
   await page.evaluate(code=>window.IllyrianI18n.changeLanguage(code),lang);
   const expected=await page.evaluate(keys=>({
@@ -592,29 +590,19 @@ test('Home has one composer and no duplicate Shop, Jobs, Businesses, Reels rail 
  await expect(home.locator(':scope > .stories + .compose')).toHaveCount(1);
  await expect(home.locator(':scope > .compose + .filters')).toHaveCount(1);
  await expect(home.locator('.stories .story-reel-preview')).toHaveCount(3);
- await expect(page.locator('#ily-opportunities-panel [data-ily-op-category]')).toHaveCount(7);
+ await expect(page.locator('#ily-opportunities-panel [data-ily-op-category]')).toHaveCount(2);
 });
-test('Mundësi opens Shop and Services directly; Businesses and Jobs retain Explore routes',async({page})=>{
+test('Businesses, jobs and communities stay reachable from Explore',async({page})=>{
  await openDemo(page,390,844);
- const toggle=page.locator('#phone > .head [data-ily-op-toggle]'),panel=page.locator('#ily-opportunities-panel');
- await toggle.click();
- await panel.locator('[data-ily-op-category="Tregu"]').click();
- await expect(page.locator('#illyrian-shop-layer')).toBeVisible();
- await expect(page.locator('#screen > .ils-entry')).toHaveCount(0);
- await page.keyboard.press('Escape');
- await expect(page.locator('#illyrian-shop-layer')).toHaveCount(0);
- await toggle.click();
- await panel.locator('[data-ily-op-category="Shërbime"]').click();
- await expect(page.locator('#illyrian-shop-layer [data-ils="category"][data-value="Shërbime"]')).toHaveClass(/selected/);
- await page.keyboard.press('Escape');
- for(const category of ['Biznese','Punë']){
-  await toggle.click();
-  await panel.locator('[data-ily-op-category="'+category+'"]').click();
-  await expect(page.locator('#screen [data-act="category"][data-val="'+category+'"]')).toHaveClass(/active/);
-  await page.locator('#navbar [data-val="home"]').click();
+ await page.locator('#navbar [data-val="explore"]').click();
+ for(const category of ['Biznese','Punë','Komunitete']){
+  const filter=page.locator('#screen .explore-categories [data-val="'+category+'"]');
+  await filter.click();
+  await expect(filter).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#screen .explore-results .directory-card').first()).toBeVisible();
  }
 });
-test('Mundësi routes intent, my activities, plans and communities via original screens - 390x844',async({page})=>{
+test('Mundësi saves interests and the calendar opens all plan views - 390x844',async({page})=>{
  await openDemo(page,390,844);
  const toggle=page.locator('#phone > .head [data-ily-op-toggle]'),panel=page.locator('#ily-opportunities-panel');
  await toggle.click();
@@ -622,6 +610,7 @@ test('Mundësi routes intent, my activities, plans and communities via original 
  await expect(panel).toBeHidden();
  await expect(page.locator('#layer #intent-choice')).toBeVisible();
  await expect(page.locator('#layer #intent-choice')).toBeFocused();
+ await expect(page.locator('#layer [role="dialog"]')).toHaveAccessibleName(await page.evaluate(()=>window.IllyrianI18n.t('common:homeIntent')));
  await page.locator('#layer #intent-choice').selectOption({label:'Sport dhe aktivitete'});
  await page.locator('#layer [data-act="save-intent"]').click();
  await expect(page.locator('#layer #intent-choice')).toHaveCount(0);
@@ -630,32 +619,22 @@ test('Mundësi routes intent, my activities, plans and communities via original 
  await expect(page.locator('#layer #intent-choice')).toHaveValue('Sport dhe aktivitete');
  await page.locator('#layer [data-act="close"]').click();
 
- await toggle.click();
- await expect(panel.locator('[data-ily-op-category="Aktivitetet"]')).toHaveCount(0);
- const unifiedLabel=await page.evaluate(()=>window.IllyrianI18n.t('common:homePlans'));
- await expect(panel.locator('[data-ily-op-category="Plane"]')).toHaveText(unifiedLabel);
- await panel.locator('[data-ily-op-category="Plane"]').click();
- await expect(page.locator('#screen .v10-event-tabs button.selected')).toBeFocused();
+ await expect(toggle).toBeFocused();
+ await page.locator('#phone > .head [data-act="tab"][data-val="events"]').click();
  for(const view of ['all','mine','accepted']){
   const button=page.locator('#screen [data-act="v10-plans-view"][data-val="'+view+'"]');
   await button.click();
   await expect(button).toHaveAttribute('aria-pressed','true');
  }
- await page.locator('#navbar [data-val="home"]').click();
 
- await toggle.click();
- await panel.locator('[data-ily-op-category="Komunitete"]').click();
- await expect(page.locator('#screen [data-act="category"][data-val="Komunitete"]')).toHaveClass(/active/);
- await expect(page.locator('#finder')).toBeFocused();
- await expect(page.locator('#screen .directory-card')).not.toHaveCount(0);
 });
-test('Mundësi seven options stay reachable and localized in compact mobile viewport',async({page})=>{
+test('Mundësi two options stay reachable and localized in compact mobile viewport',async({page})=>{
  await openDemo(page,320,568);
  const panel=page.locator('#ily-opportunities-panel');
  for(const lang of ['sq','en','it']){
   await page.evaluate(code=>window.IllyrianI18n.changeLanguage(code),lang);
   await page.locator('#phone > .head [data-ily-op-toggle]').click();
-  await expect(panel.locator('button')).toHaveCount(7);
+  await expect(panel.locator('button')).toHaveCount(2);
   const report=await panel.evaluate(el=>{
    const style=getComputedStyle(el),r=el.getBoundingClientRect(),phone=document.getElementById('phone').getBoundingClientRect();
    return {scrollable:style.overflowY,within:r.bottom<=phone.bottom+1,buttons:[...el.querySelectorAll('button')].every(b=>b.offsetHeight>=44)};
@@ -663,8 +642,7 @@ test('Mundësi seven options stay reachable and localized in compact mobile view
   expect(report.scrollable).toBe('auto');
   expect(report.within).toBe(true);
   expect(report.buttons).toBe(true);
-  await panel.locator('[data-ily-op-category="Komunitete"]').scrollIntoViewIfNeeded();
-  await expect(panel.locator('[data-ily-op-category="Komunitete"]')).toBeVisible();
+  await expect(panel.locator('[data-ily-op-category="Interesi"]')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
  }
@@ -3185,8 +3163,7 @@ test('Alumni preference keeps the checkbox and draft on quota or stale writes, t
 
 test('Plans integration: switching tabs cannot overwrite another window local data',async({page})=>{
  await openDemo(page,390,844);
- await page.locator('#phone > .head [data-ily-op-toggle]').click();
- await page.locator('#ily-opportunities-panel [data-ily-op-category="Plane"]').click();
+ await page.locator('#phone > .head [data-act="tab"][data-val="events"]').click();
  await expect(page.locator('#screen [data-act="v10-plans-view"][data-val="all"]')).toHaveAttribute('aria-pressed','true');
  const newer=await page.evaluate(()=>{
   const key='illyrian_demo_v09_state',saved=JSON.parse(localStorage.getItem(key)||'{}');
@@ -3197,8 +3174,7 @@ test('Plans integration: switching tabs cannot overwrite another window local da
  await expect(page.locator('#screen [data-act="v10-plans-view"][data-val="all"]')).toHaveAttribute('aria-pressed','true');
  expect(await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'))).toBe(newer);
  await page.reload({waitUntil:'load'});
- await page.locator('#phone > .head [data-ily-op-toggle]').click();
- await page.locator('#ily-opportunities-panel [data-ily-op-category="Plane"]').click();
+ await page.locator('#phone > .head [data-act="tab"][data-val="events"]').click();
  await page.locator('#screen [data-act="v10-plans-view"][data-val="mine"]').click();
  await expect(page.locator('#screen [data-act="v10-plans-view"][data-val="mine"]')).toHaveAttribute('aria-pressed','true');
  await expect(page.locator('#screen [data-act="v10-plans-view"][data-val="mine"]')).toBeFocused();
@@ -3207,8 +3183,7 @@ test('Plans integration: switching tabs cannot overwrite another window local da
 
 test('Plans integration: quota failure keeps current tab and retries without a false save',async({page})=>{
  await openDemo(page,390,844);
- await page.locator('#phone > .head [data-ily-op-toggle]').click();
- await page.locator('#ily-opportunities-panel [data-ily-op-category="Plane"]').click();
+ await page.locator('#phone > .head [data-act="tab"][data-val="events"]').click();
  const before=await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'));
  await page.evaluate(()=>{
   window.__plansPreviousWrite=Storage.prototype.setItem;
@@ -3226,8 +3201,7 @@ test('Plans integration: quota failure keeps current tab and retries without a f
  await expect(mine).toBeFocused();
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('illyrian_demo_v09_state')).v10PlansView)).toBe('mine');
  await page.reload({waitUntil:'load'});
- await page.locator('#phone > .head [data-ily-op-toggle]').click();
- await page.locator('#ily-opportunities-panel [data-ily-op-category="Plane"]').click();
+ await page.locator('#phone > .head [data-act="tab"][data-val="events"]').click();
  await expect(page.locator('#screen [data-act="v10-plans-view"][data-val="mine"]')).toHaveAttribute('aria-pressed','true');
 });
 
@@ -3238,8 +3212,7 @@ test('Plans i18n: counted tabs update in sq/en/it without losing filter, focus o
   localStorage.setItem(key,JSON.stringify({requests:['e2'],acceptedPlans:['e2']}));
  });
  await openDemo(page,390,844);
- await page.locator('#phone > .head [data-ily-op-toggle]').click();
- await page.locator('#ily-opportunities-panel [data-ily-op-category="Plane"]').click();
+ await page.locator('#phone > .head [data-act="tab"][data-val="events"]').click();
  const selected=page.locator('#screen [data-act="v10-plans-view"][data-val="mine"]');
  await selected.click();
  await expect(selected).toHaveAttribute('aria-pressed','true');
