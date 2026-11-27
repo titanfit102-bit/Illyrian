@@ -768,6 +768,7 @@ for(const [lang,postsText,aboutText,followingText,followText,blockText,unblockTe
  expect(await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'))).toBe(original);
  await follow.focus();await page.keyboard.press('Enter');
  await expect(follow).toBeFocused();await expect(follow).toHaveText(followText);
+ await page.locator('#layer [data-act="visitor-options"]').click();
  await block.focus();await page.keyboard.press('Enter');
  await expect(block).toBeFocused();await expect(block).toHaveText(unblockText);
  await expect(posts).toHaveText(postsText.replace('(1)','(0)'));
@@ -802,6 +803,7 @@ test('Person profile live language change preserves focus, read-only core and bl
  await expect(page.locator('#layer .v11-modal-tabs')).toHaveAttribute('aria-label','Sezioni del profilo');
  await expect(page.locator('#layer [data-act="comments"]')).toHaveText('Commenti →');
  expect(await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'))).toBe(core);
+ await page.locator('#layer [data-act="visitor-options"]').click();
  await block.focus();await page.keyboard.press('Enter');
  await expect(block).toBeFocused();
  await expect(block).toHaveText('✓ Sblocca il profilo');
@@ -964,6 +966,7 @@ for(const [lang,hidden] of [
  const unblock=page.locator('#layer [data-act="v8-toggle-block"][data-id="arta"]');
  await expect(posts).toHaveCount(0);
  await expect(page.locator('#layer .v11-noitems')).toHaveText(hidden);
+ await page.locator('#layer [data-act="visitor-options"]').click();
  await expect(unblock).toBeVisible();
  expect(await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'))).toBe(before);
  await unblock.focus();await page.keyboard.press('Enter');
@@ -988,6 +991,7 @@ for(const [lang,muteLabel,unmuteLabel] of [
  await page.locator('#navbar [data-val="explore"]').click();
  await page.locator('#screen [data-act="user-profile"][data-id="arta"]').first().click();
  const mute=page.locator('#layer [data-act="v8-toggle-mute"][data-id="arta"]');
+ await page.locator('#layer [data-act="visitor-options"]').click();
  await expect(mute).toHaveText(muteLabel);
  await mute.focus();await page.keyboard.press('Enter');
  await expect(mute).toBeFocused();await expect(mute).toHaveText(unmuteLabel);
@@ -1001,6 +1005,7 @@ test('Muted profile remains viewable; mute action retains keyboard focus',async(
  await page.locator('#screen [data-act="user-profile"][data-id="arta"]').first().click();
  await expect(page.locator('#layer .v11-person-post')).toHaveCount(1);
  const mute=page.locator('#layer [data-act="v8-toggle-mute"][data-id="arta"]');
+ await page.locator('#layer [data-act="visitor-options"]').click();
  await mute.focus();await page.keyboard.press('Enter');
  await expect(mute).toBeFocused();
  await expect(page.locator('#layer .v11-person-post')).toHaveCount(1);
@@ -1019,6 +1024,85 @@ test('Friend profile portraits, photo covers and biographies are consistent',asy
   await expect(detail).not.toContainText(/demo|shembull/i);
   await page.locator('#layer [data-act="close"]').first().click();
  }
+});
+
+test('Visitor profiles share the owner layout and open their own photos for every demo person',async({page})=>{
+ await openDemo(page,390,844);
+ await page.locator('#navbar [data-val="explore"]').click();
+ for(const id of ['arta','leon','besa','dion','elira']){
+  await page.locator(`#screen [data-act="user-profile"][data-id="${id}"]`).first().click();
+  const visitor=page.locator('#layer .p17-profile.p17-visitor');
+  await expect(visitor.locator('.p17-cover')).toBeVisible();
+  await expect(visitor.locator('.p17-avatar')).toHaveAttribute('src',`./assets/profiles/${id}.webp`);
+  await expect(visitor.locator('.p17-edit,[data-p17-action="open-edit"]')).toHaveCount(0);
+  await visitor.locator('[data-act="v11-person-tab"][data-val="photos"]').click();
+  await visitor.locator('[data-act="visitor-photo"]').first().click();
+  await expect(page.locator('#layer .p17-viewer-photo')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(visitor.locator('[data-val="photos"]')).toHaveAttribute('aria-pressed','true');
+  await page.keyboard.press('Escape');
+ }
+});
+
+test('A person name in chat and Story opens their profile and returns to the source',async({page})=>{
+ await openDemo(page,390,844);
+ await page.locator('#navbar [data-act="modal"][data-val="inbox"]').click();
+ await page.locator('#v6-inbox-list [data-act="v6-openchat"][data-id="leon"]').click();
+ await page.locator('#v6-msg-input').fill('Draft before opening Leon');
+ await page.locator('.v6-chat-person [data-act="user-profile"]').click();
+ await expect(page.locator('#layer .p17-visitor h2')).toHaveText('Leon M.');
+ await page.keyboard.press('Escape');
+ await expect(page.locator('#v6-msg-input')).toHaveValue('Draft before opening Leon');
+ await page.keyboard.press('Escape');
+ await page.locator('#screen [data-act="story"][data-val="1"]').first().click();
+ await page.locator('.story-user [data-act="user-profile"]').click();
+ await expect(page.locator('#layer .p17-visitor h2')).toHaveText('Arta K.');
+ await page.keyboard.press('Escape');
+ await expect(page.locator('#layer .story-overlay')).toBeVisible();
+});
+
+test('Profile name links in notifications and comments keep the originating view',async({page})=>{
+ const alerts=await openNotifications(page);
+ await alerts.locator('.n17-person-profile[data-id="arta"]').first().click();
+ await expect(page.locator('#layer .p17-visitor')).toHaveAttribute('data-visitor','arta');
+ await page.keyboard.press('Escape');
+ await expect(alerts).toBeVisible();
+ await alerts.locator('[data-act="v6-open-alert"][data-id="profile"]').click();
+ await page.locator('#layer .bubble [data-act="user-profile"][data-id="besa"]').click();
+ await expect(page.locator('#layer .p17-visitor')).toHaveAttribute('data-visitor','besa');
+ await page.keyboard.press('Escape');
+ await expect(page.locator('#comment-input')).toBeVisible();
+ await page.keyboard.press('Escape');
+ await expect(alerts).toBeVisible();
+ await page.keyboard.press('Escape');
+ await page.locator('#screen [data-act="comments"][data-id="p1"]').first().click();
+ await page.locator('#comment-input').fill('Local comment draft');
+ await page.locator('#layer .bubble [data-act="user-profile"][data-id="besa"]').click();
+ await expect(page.locator('#layer .p17-visitor')).toHaveAttribute('data-visitor','besa');
+ await page.keyboard.press('Escape');
+ await expect(page.locator('#comment-input')).toHaveValue('Local comment draft');
+});
+
+test('Profile name links from activity hosts and plan participants return to their panels',async({page})=>{
+ await openDemo(page,390,844);
+ await page.locator('.head [data-act="tab"][data-val="events"]').click();
+ await page.locator('[data-ilc-entry]').click();
+ await page.locator('[data-ilc="view:welcome"]').click();
+ const host=page.locator('#ilc-root [data-ily-panel-person="besa"]');
+ await host.click();
+ await expect(page.locator('#layer .p17-visitor')).toHaveAttribute('data-visitor','besa');
+ await page.keyboard.press('Escape');
+ await expect(host).toBeFocused();
+ await page.keyboard.press('Escape');
+ await expect(page.locator('#ilc-root')).toBeHidden();
+ await page.locator('[data-ilp-entry]').click();
+ await page.locator('#ilp-root [data-ilp="role:organizer"]').click();
+ await page.locator('#ilp-root [data-ilp="detail:demo-football"]').click();
+ const participant=page.locator('#ilp-root [data-ily-panel-person="leon"]');
+ await participant.click();
+ await expect(page.locator('#layer .p17-visitor')).toHaveAttribute('data-visitor','leon');
+ await page.keyboard.press('Escape');
+ await expect(participant).toBeFocused();
 });
 
 test('Custom owner photo or preset never changes another person portrait',async({page})=>{

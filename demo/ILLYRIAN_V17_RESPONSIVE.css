@@ -443,7 +443,8 @@
 .explore-post .post{margin:0;border-radius:inherit;border:0}
 .explore-post img.post-photo{width:100%;max-height:280px;object-fit:cover}
 .explore-post-open{display:block;margin-inline:8px}
-.explore-reel{display:grid;grid-template-columns:85px minmax(0,1fr);gap:10px;align-items:center;padding:0 8px 0 0;overflow:hidden;color:var(--ink);text-align:start;cursor:pointer}
+.explore-reel-open{display:grid;width:100%;border:0;background:none;grid-template-columns:85px minmax(0,1fr);gap:10px;align-items:center;padding:0 8px 0 0;overflow:hidden;color:var(--ink);text-align:start;cursor:pointer}
+.explore-reel .ily-person-name{padding-inline:8px}
 .explore-reel img{width:85px;height:96px;object-fit:cover}
 .explore-reel strong,.explore-reel small{display:block;overflow-wrap:anywhere}
 .explore-reel small{color:var(--muted);margin-top:4px}

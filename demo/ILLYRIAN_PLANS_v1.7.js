@@ -80,7 +80,9 @@
       if(!ended)html+=button('edit',feedback('editAction','Redakto'))+button('cancel',feedback('cancelAction','Anulo aktivitetin'));
       html+=`<h4>${ui('manageRequests','Menaxho kërkesat')}</h4>`;
       for(const r of requests(e.id)){
-        html+=`<div class="ilp-request"><span><span data-user-content>${escape(r.name)}</span> — ${escape(requestStatus(r.status))}</span><div>`;
+        const known=seedRequests.some(person=>person.id===r.id&&person.eventId===r.eventId&&person.name===r.name);
+        const name=known?`<button type="button" class="ily-person-name" data-ily-panel-person="${escape(r.id)}" data-user-content>${escape(r.name)}</button>`:`<span data-user-content>${escape(r.name)}</span>`;
+        html+=`<div class="ilp-request"><span>${name} — ${escape(requestStatus(r.status))}</span><div>`;
         if(!ended&&r.status==='pending')html+=button('accept:'+r.id,feedback('acceptAction','Prano'),free(e)===0?'disabled':'')+button('decline:'+r.id,feedback('declineAction','Refuzo'));
         if(!ended&&r.status==='waitlist'&&free(e)>0)html+=button('promote:'+r.id,feedback('promoteAction','Kalo në pritje'));
         if(r.status==='accepted')html+=button('attendance:'+r.id,state.attendance.includes(r.id)?feedback('attendanceDone','✓ Erdhi'):feedback('attendanceAction','Shëno ardhjen'));
@@ -210,7 +212,7 @@
   }
   function onLocaleChange(){
     sync();
-    if(!root||!state.open)return;
+    if(!root||!state.open||root.inert)return;
     // An unchanged locale must never tear down a focused open dialog.
     if(renderedLanguage===window.IllyrianI18n?.language)return;
     // In the read-only list, rewriting the whole dialog would detach its

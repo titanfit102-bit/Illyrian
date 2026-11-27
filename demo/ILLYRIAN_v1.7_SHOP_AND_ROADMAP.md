@@ -1,5 +1,11 @@
 # ILLYRIAN Demo v1.7 — Faza e zgjerimit dhe ILLYRIAN Shop
 
+### Profilet e personazheve — miratuar më 27 nëntor 2026
+
+- Arta, Leon, Besa, Dion dhe Elira hapen nga i njëjti ID në të gjitha lidhjet e profilit. Përdorin pamjen e profilit personal me kopertinë, avatar të veçantë, bio, galeri fotografish dhe postimet ose Reels që u përkasin. Funksionet e redaktimit dhe ruajtjet private i përkasin vetëm pronarit.
+- Vizitori mund të ndjekë, hapë Mesazh dhe përdorë menunë për Hesht, Blloko ose Raporto. Veprimet përdorin të njëjtën gjendje lokale si Kërko dhe Feed. Bllokimi fsheh përmbajtjen e profilit dhe lë mundësinë e zhbllokimit.
+- Emrat e personazheve të njohur lidhen nga Kërko, Feed, komentet, Stories, Reels, Mesazhet, Njoftimet, listat e ndjekjes dhe të dhënat e lidhura të Planeve/Lidhjeve. Mbyllja rikthen burimin, përfshirë draftin e mesazhit ose komentit kur ka një të tillë. Emrat e paidentifikuar dhe tekstet e përdoruesve nuk lidhin automatikisht identitete.
+
 ### Kërko — referenca e miratuar më 27 nëntor 2026
 
 - Një fushë kërkimi dhe një rresht kategorish. Katër shkurtoret zgjedhin filtrat ekzistues. Sugjerimet shfaqen në pamjen fillestare dhe hiqen gjatë kërkimit.

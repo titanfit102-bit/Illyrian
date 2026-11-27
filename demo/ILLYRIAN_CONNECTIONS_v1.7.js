@@ -11,10 +11,10 @@
     {id:'design',label:'Punëtori portofoli',kind:'Bashkëpunim',name:'Portofol krijues në grup',icon:'💡',city:'Durrës',slots:['Të shtunën 14:00','Të dielën 15:00','Të martën 18:00'],count:2,goal:4}
   ];
   const SAMPLE=[
-    {id:'city-1',name:'Kafe dhe njohje të reja',city:'Tiranë',kind:'Miqësi dhe komunitet',host:'Besa H.',meet:'Te hyrja kryesore e Parkut Rinia',guide:'Një organizatore prezanton secilin dhe takimi fillon me biseda të shkurtra.',first:true},
-    {id:'city-2',name:'Futboll për shqiptarët',city:'Durrës',kind:'Sport',host:'Leon M.',meet:'Para hyrjes së fushës',guide:'Takim 15 minuta para fillimit; luhet në ekipe të përziera.',first:true},
-    {id:'city-3',name:'Praktikë shqip–italisht',city:'Milano',kind:'Bashkëpunim',host:'Arta K.',meet:'Te hyrja e bibliotekës së lagjes',guide:'Grupi ndahet në çifte dhe çdo 15 minuta ndërrohen partnerët.',first:true},
-    {id:'city-4',name:'Të rinjtë shqiptarë në Romë',city:'Romë',kind:'Kulturë',host:'Dion M.',meet:'Te pika e informacionit të muzeut',guide:'Vizita zhvillohet me një person pritës të identifikuar.',first:true},
+    {id:'city-1',name:'Kafe dhe njohje të reja',city:'Tiranë',kind:'Miqësi dhe komunitet',host:'Besa H.',hostId:'besa',meet:'Te hyrja kryesore e Parkut Rinia',guide:'Një organizatore prezanton secilin dhe takimi fillon me biseda të shkurtra.',first:true},
+    {id:'city-2',name:'Futboll për shqiptarët',city:'Durrës',kind:'Sport',host:'Leon M.',hostId:'leon',meet:'Para hyrjes së fushës',guide:'Takim 15 minuta para fillimit; luhet në ekipe të përziera.',first:true},
+    {id:'city-3',name:'Praktikë shqip–italisht',city:'Milano',kind:'Bashkëpunim',host:'Arta K.',hostId:'arta',meet:'Te hyrja e bibliotekës së lagjes',guide:'Grupi ndahet në çifte dhe çdo 15 minuta ndërrohen partnerët.',first:true},
+    {id:'city-4',name:'Të rinjtë shqiptarë në Romë',city:'Romë',kind:'Kulturë',host:'Dion A.',hostId:'dion',meet:'Te pika e informacionit të muzeut',guide:'Vizita zhvillohet me një person pritës të identifikuar.',first:true},
     {id:'city-5',name:'Punëtori portofoli',city:'Shkodër',kind:'Bashkëpunim',host:'Studio Arbër',meet:'Te recepsioni i hapësirës së punës',guide:'Pjesëmarrësit zgjedhin një problem dhe ndërtojnë një shembull.',first:true},
     {id:'city-6',name:'Takim shqiptarësh',city:'Prishtinë',kind:'Miqësi dhe komunitet',host:'Ekipi shembull',meet:'Në hyrje të sallës',guide:'Pritje me prezantim të organizatorëve.',first:true}
   ];
@@ -106,7 +106,7 @@
   const firstView=()=>{
     const list=[...SAMPLE,...eventData().map(e=>({id:e.id,name:e.title,city:e.city,kind:e.kind,host:"Organizatori",meet:e.place,guide:e.conditions,first:true}))].slice(0,20);
     return "<h3>Hera e parë</h3><p>Informacion i qartë për personat që nuk njohin askënd në një aktivitet. Deklarimi që vjen për herë të parë është privat në këtë pajisje.</p>"+
-      list.map(e=>'<article class="ilc-first"><strong data-user-content>'+h(e.name)+'</strong><p>'+h(e.city)+' · '+h(e.kind)+'</p><p><b>Personi pritës:</b> '+h(e.host)+'</p>'+
+      list.map(e=>'<article class="ilc-first"><strong data-user-content>'+h(e.name)+'</strong><p>'+h(e.city)+' · '+h(e.kind)+'</p><p><b>Personi pritës:</b> '+(e.hostId?'<button type="button" class="ily-person-name" data-ily-panel-person="'+h(e.hostId)+'" data-user-content>'+h(e.host)+'</button>':h(e.host))+'</p>'+
       '<p><b>Ku takohemi:</b> <span data-user-content>'+h(e.meet)+'</span></p><p data-user-content>'+h(e.guide)+'</p>'+
       '<label class="ilc-check"><input type="checkbox" data-ilc-first="'+h(e.id)+'"'+(state.welcome[e.id]?' checked':'')+'/> Dua udhëzim si pjesëmarrës i ri (ruhet vetëm në këtë pajisje)</label></article>').join('')+notice()+button('overview','Kthehu te zgjedhjet');
   };
@@ -280,7 +280,7 @@
     });
     root.addEventListener('submit',e=>{e.preventDefault();onSubmit(e.target)});
     document.addEventListener('keydown',e=>{
-      if(!state.open)return;
+      if(!state.open||root.inert)return;
       if(e.key==='Escape'){e.preventDefault();close();return}
       if(e.key!=='Tab')return;
       const items=[...root.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled])')].filter(x=>x.getClientRects().length);

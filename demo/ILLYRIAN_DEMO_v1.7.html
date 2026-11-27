@@ -380,7 +380,7 @@ function postCounter(value){
  return Number.isSafeInteger(n)&&n>=0&&n<=999999999?n:0;
 }
 function post(p){const liked=state.likes.includes(p.id),savedPost=state.bookmarks.includes(p.id),add=(state.comments[p.id]||[]).length;return `<article class="post"><div class="post-h">${tinyAvatar(p.ava)}<div style="flex:1"><div class="post-name">${esc(p.name)} ${p.verified?identityBadge():''}</div><div class="small"><span class="post-time" data-post-id="${esc(p.id)}" data-i18n-direct>${esc(postTimeLabel(p))}</span> · ${esc(p.city)}</div></div><button class="icon-button" data-act="postmore" data-id="${esc(p.id)}" aria-label="Më shumë">${svg('more',19)}</button></div><div class="post-copy">${esc(p.text)}</div>${p.img?`<img class="post-photo ${p.img==='cafe'?'cafe':''}" src="${IMAGES[p.img]}" alt="Fotografi e postimit"/>`:''}<div class="post-bottom"><button class="post-action ${liked?'liked':''}" data-act="like" data-id="${esc(p.id)}" aria-pressed="${liked}" aria-label="Pëlqe">${svg('heart',21,liked)} ${fmt(postCounter(p.likes)+Number(liked))}</button><button class="post-action" data-act="comments" data-id="${esc(p.id)}">${svg('comment',21)} ${postCounter(p.comments)+add}</button><button class="post-action" data-act="share" data-id="${esc(p.id)}">${svg('send',19)} ${postCounter(p.share)}</button><button class="post-action ${savedPost?'saved':''}" data-act="save" data-id="${esc(p.id)}" aria-pressed="${savedPost}" aria-label="Ruaj postimin">${svg('bookmark',20,savedPost)}</button></div></article>`}
-function home(){let posts=allPosts().filter(homePostVisible);if(state.feed==='Më të rejat')posts=[...posts].sort((a,b)=>v9PostTime(b)-v9PostTime(a));if(state.feed==='Të ndjekur')posts=posts.filter(p=>p.id.toString().startsWith('my')||state.follows.includes(postActor(p)));if(state.feed==='Afër teje')posts=posts.filter(nearPostAllowed);return `<div class="stories"><button class="story-btn" data-act="modal" data-val="compose"><div class="ring self">${tinyAvatar('a1','avatar')}<span class="story-plus">+</span></div><span class="storyname">Story im</span></button>${[['a2','Arta'],['a3','Leon'],['a4','Besa'],['a5','Dion']].map(([a,n],i)=>!nearStoryAllowed(i+1)?'':`<button class="story-btn" data-act="story" data-val="${i+1}"><div class="ring">${tinyAvatar(a,'avatar')}</div><span class="storyname">${n}</span></button>`).join('')}</div><div class="compose">${tinyAvatar('a1','avatar sm')}<button class="compose-prompt" data-act="modal" data-val="compose">Çfarë po mendon?</button><button class="icon-button red-icon" data-act="modal" data-val="compose" aria-label="Shto fotografi">${svg('image',23)}</button><button type="button" class="icon-button ily-compose-reel" data-act="v15-open" data-val="reel" aria-label="Reel nga foto">${svg('play',21)}</button><button type="button" class="icon-button ily-compose-city" data-act="near-manual" data-val="Afër teje" aria-label="Qyteti manual">${svg('pin',21)}</button></div>${pills(['Për ty','Të ndjekur','Më të rejat','Afër teje'],state.feed,'feed')}${posts.length?posts.map(post).join(''):`<div class="empty">${svg('user',36)}Nuk ka postime në këtë kategori. Provo një tjetër.</div>`}`}
+function home(){let posts=allPosts().filter(homePostVisible);if(state.feed==='Më të rejat')posts=[...posts].sort((a,b)=>v9PostTime(b)-v9PostTime(a));if(state.feed==='Të ndjekur')posts=posts.filter(p=>p.id.toString().startsWith('my')||state.follows.includes(postActor(p)));if(state.feed==='Afër teje')posts=posts.filter(nearPostAllowed);return `<div class="stories"><button class="story-btn" data-act="modal" data-val="compose"><div class="ring self">${tinyAvatar('a1','avatar')}<span class="story-plus">+</span></div><span class="storyname">Story im</span></button>${[['a2','Arta','arta'],['a3','Leon','leon'],['a4','Besa','besa'],['a5','Dion','dion']].map(([a,name,id],index)=>!nearStoryAllowed(index+1)?'':`<div class="story-btn ily-story-person"><button type="button" class="ring ily-story-open" data-act="story" data-val="${index+1}" aria-label="${esc(socialText('personStory','Story e ')+name)}">${tinyAvatar(a,'avatar')}</button>${knownPersonLink(id,name,'storyname')}</div>`).join('')}</div><div class="compose">${tinyAvatar('a1','avatar sm')}<button class="compose-prompt" data-act="modal" data-val="compose">Çfarë po mendon?</button><button class="icon-button red-icon" data-act="modal" data-val="compose" aria-label="Shto fotografi">${svg('image',23)}</button><button type="button" class="icon-button ily-compose-reel" data-act="v15-open" data-val="reel" aria-label="Reel nga foto">${svg('play',21)}</button><button type="button" class="icon-button ily-compose-city" data-act="near-manual" data-val="Afër teje" aria-label="Qyteti manual">${svg('pin',21)}</button></div>${pills(['Për ty','Të ndjekur','Më të rejat','Afër teje'],state.feed,'feed')}${posts.length?posts.map(post).join(''):`<div class="empty">${svg('user',36)}Nuk ka postime në këtë kategori. Provo një tjetër.</div>`}`}
 function resultItem(r){const following=state.follows.includes(r.id);return `<div class="result">${r.ava?tinyAvatar(r.ava,'avatar lg'):`<div class="result-symbol">${r.emoji||'✦'}</div>`}<div class="result-info"><strong>${esc(r.name)}</strong><p>${esc(r.sub)}</p></div>${r.type==='Punë'?`<button class="button tiny" data-act="detail" data-id="${r.id}">Shiko</button>`:`<button class="button tiny ${following?'soft':''}" data-act="follow" data-id="${r.id}">${following?'✓ Ndjek':'Ndiq'}</button>`}</div>`}
 function explore(){let items=[...people,...businesses,...jobs].filter(p=>(state.category==='Të gjitha'||state.category===p.type)&&(`${p.name} ${p.sub}`).toLocaleLowerCase('sq').includes(state.search.toLocaleLowerCase('sq')));return `<div class="section-header"><h2>Zbulo komunitetin</h2><p>Njerëz, biznese dhe mundësi në një vend.</p></div><label class="searchwrap">${svg('search',19)}<input id="finder" autocomplete="off" placeholder="Kërko njerëz, biznese, punë..." value="${esc(state.search)}"></label>${pills(['Të gjitha','Njerëz','Biznese','Punë'],state.category,'category')}${items.length?items.map(resultItem).join(''):`<div class="empty">${svg('search',36)}Nuk u gjet asnjë rezultat për këtë kërkim.</div>`}<div class="hint">${tag()} &nbsp; Kërkimi përmban vetëm profile dhe biznese shembull.</div>`}
 function eventCard(e){const requested=state.requests.includes(e.id);return `<article class="event-card"><div class="event-art" style="${e.tone==='social'?'background:linear-gradient(130deg,#281023,#97305b,#fc8866)':e.tone==='culture'?'background:linear-gradient(130deg,#2f1e52,#912f72,#ee6a83)':''}"><span class="label">${esc(e.label)}</span><span class="pictogram">${e.emoji}</span></div><div class="event-body"><h3>${esc(e.title)}</h3><div class="event-desc">${esc(e.city)} · ${esc(e.day)}<br>${esc(e.desc)}</div><div class="event-foot"><span class="event-info">${esc(e.members)}</span><button class="button tiny ${requested?'soft':''}" data-act="event" data-id="${e.id}">${requested?'✓ Kërkesë dërguar':'Shiko planin →'}</button></div></div></article>`}
@@ -394,12 +394,12 @@ if(k==='edit')return drawer('Ndrysho profilin',`<div class="fieldwrap"><label cl
 if(k==='notifications')return drawer('Njoftimet',`<div class="message">${tinyAvatar('a2')}<div class="txt"><b>Arta K. pëlqeu postimin tënd</b><p>Para 5 minutash</p></div></div><div class="message">${tinyAvatar('a3')}<div class="txt"><b>Leon M. të dërgoi një mesazh</b><p>Para 1 ore</p></div></div><div class="message">${tinyAvatar('a4')}<div class="txt"><b>Aktivitet i ri në komunitet</b><p>Sot</p></div></div>`);
 if(k==='inbox')return drawer('Mesazhet',`<p class="small" style="margin-bottom:14px">${tag()} Biseda shembull. Mesazhet ruhen vetëm në shfletues.</p>${[['leon','a3','Leon M.','Përshëndetje! Si po shkon?'],['arta','a2','Arta K.','Shihemi në event!'],['besa','a4','Besa H.','Faleminderit për ftesën.']].map(([id,a,n,s])=>`<button class="message" data-act="openchat" data-id="${id}">${tinyAvatar(a)}<div class="txt"><b>${n}</b><p>${s}</p></div>${svg('arrow',17)}</button>`).join('')}`);
 if(k==='chat'){const id=m.id||'leon', p=people.find(x=>x.id===id)||people[1];const initial={leon:'Përshëndetje! Si po shkon?',arta:'Shihemi në event!',besa:'Faleminderit për ftesën.'}[id]||'Përshëndetje!';return drawer('Bisedë me '+p.name,`<div class="chatbox" id="chatbox"><div class="bubble">${esc(initial)}</div>${(state.messages[id]||[]).map(s=>`<div class="bubble me">${esc(s)}</div>`).join('')}</div><div class="chatbar"><input class="field" id="msg-input" maxlength="280" placeholder="Shkruaj një mesazh..."><button class="button" data-act="send-message" data-id="${id}" aria-label="Dërgo">${svg('send',18)}</button></div><p class="small">Bisedë — nuk dërgohen mesazhe reale.</p>`)}
-if(k==='comments'){const p=getPost(m.id)||seedPosts[0];const custom=state.comments[p.id]||[];return drawer('Komentet',`<div class="small" style="margin-bottom:12px"><b>${esc(p.name)}</b> · ${esc(p.text.slice(0,80))}</div><div class="chatbox" style="max-height:260px;min-height:120px"><div class="bubble">Shumë bukur! ❤️</div>${custom.map(x=>`<div class="bubble me">${esc(x)}</div>`).join('')}</div><div class="chatbar"><input class="field" id="comment-input" maxlength="240" placeholder="Shkruaj një koment..."><button class="button" data-act="send-comment" data-id="${esc(p.id)}">${svg('send',18)}</button></div>${window.IllyrianGovernance?.reportButton('social','commentThread',p.id,'Comments · '+p.id)||''}${p.communityId?`<button class="button soft full" data-act="v11-community-open" data-id="${esc(p.communityId)}" data-i18n-direct>${esc(socialText('backCommunity','Kthehu te komuniteti'))}</button>`:''}`)}
+if(k==='comments'){const p=getPost(m.id)||seedPosts[0];const custom=state.comments[p.id]||[];return drawer('Komentet',`<div class="small" style="margin-bottom:12px">${knownPersonLink(postActor(p),p.name)} · ${esc(p.text.slice(0,80))}</div><div class="chatbox" style="max-height:260px;min-height:120px"><div class="bubble">${knownPersonLink(p.id==='p3'?'leon':'besa',p.id==='p3'?'Leon M.':'Besa H.')}<br>Shumë bukur! ❤️</div>${custom.map(x=>`<div class="bubble me">${esc(x)}</div>`).join('')}</div><div class="chatbar"><input class="field" id="comment-input" maxlength="240" placeholder="Shkruaj një koment..."><button class="button" data-act="send-comment" data-id="${esc(p.id)}">${svg('send',18)}</button></div>${window.IllyrianGovernance?.reportButton('social','commentThread',p.id,'Comments · '+p.id)||''}${p.communityId?`<button class="button soft full" data-act="v11-community-open" data-id="${esc(p.communityId)}" data-i18n-direct>${esc(socialText('backCommunity','Kthehu te komuniteti'))}</button>`:''}`)}
 if(k==='event'){const e=events.find(x=>x.id===m.id)||events[0], requested=state.requests.includes(e.id);return drawer(e.title,`<div class="event-art" style="border-radius:13px;margin-bottom:14px"><span class="pictogram">${e.emoji}</span></div><div class="small" style="margin-bottom:12px">${esc(e.city)} · ${esc(e.day)} · ${esc(e.members)}</div><p style="font-size:13px;line-height:1.6">${esc(e.desc)}</p><div class="switch-info">Organizatori duhet të pranojë kërkesën tënde për pjesëmarrje. në këtë pajisje kërkesa regjistrohet vetëm lokalisht.</div><button class="button full ${requested?'soft':''}" data-act="request" data-id="${e.id}" style="margin-top:18px">${requested?'Anulo kërkesën':'Kërko të bashkohesh'}</button>`)}
 if(k==='detail'){let job=jobs.find(x=>x.id===m.id)||jobs[0];return drawer(job.name,`<p class="small">${esc(job.sub)}</p><p style="font-size:13px;line-height:1.6">Ky pozicion pune është pjesë e demonstrimit. Në aplikacionin real do të mund të shikosh kushtet dhe të aplikosh.</p><button class="button full" data-act="demo-job">Provo aplikimin</button>`)}
 if(k==='postmenu'){return drawer('Opsionet e postimit',`<button class="button soft full" data-act="save" data-id="${esc(m.id)}">${state.bookmarks.includes(m.id)?'Hiq nga të ruajturat':'Ruaj postimin'}</button><button class="button soft full" data-act="report" style="margin-top:10px">Raporto përmbajtjen </button>`)}
 return ''}
-function storyContent(){if(!state.story)return '';const i=state.story,peopleStory=[null,['Arta','a2','arta','Tirana vibes ❤️'],['Leon','a3',null,'Ciao Milano ☕'],['Besa','a4',null,'Bashkë këtë fundjavë ✨'],['Dion','a5',null,'Shihemi në aktivitet ⚽']],s=peopleStory[i];return `<div class="story-overlay" role="dialog" aria-modal="true" aria-label="Story e ${s[0]}"><div class="story-progress">${(nearStoryScope||[1,2,3,4]).map(j=>`<span class="${j<=i?'complete':''}"></span>`).join('')}</div><div class="story-user">${tinyAvatar(s[1])}<strong>${s[0]} · Sot</strong><button style="background:none;border:0;color:white" aria-label="Mbyll Story" data-act="closeStory">${svg('close',23)}</button></div><div class="story-main">${s[2]?`<img src="${IMAGES[s[2]]}" alt="Story ">`:`<div class="story-text">${s[3]}</div>`}</div><div class="story-arrows"><button data-act="prevStory">← Më parë</button><button data-act="nextStory">Tjetra →</button></div></div>`}
+function storyContent(){if(!state.story)return '';const i=state.story,peopleStory=[null,['Arta','a2','arta','Tirana vibes ❤️'],['Leon','a3',null,'Ciao Milano ☕'],['Besa','a4',null,'Bashkë këtë fundjavë ✨'],['Dion','a5',null,'Shihemi në aktivitet ⚽']],s=peopleStory[i];return `<div class="story-overlay" role="dialog" aria-modal="true" aria-label="Story e ${s[0]}"><div class="story-progress">${(nearStoryScope||[1,2,3,4]).map(j=>`<span class="${j<=i?'complete':''}"></span>`).join('')}</div><div class="story-user">${tinyAvatar(s[1])}${knownPersonLink([null,'arta','leon','besa','dion'][i],s[0])}<small>Sot</small><button style="background:none;border:0;color:white" aria-label="Mbyll Story" data-act="closeStory">${svg('close',23)}</button></div><div class="story-main">${s[2]?`<img src="${IMAGES[s[2]]}" alt="Story ">`:`<div class="story-text">${s[3]}</div>`}</div><div class="story-arrows"><button data-act="prevStory">← Më parë</button><button data-act="nextStory">Tjetra →</button></div></div>`}
 
 // ILLYRIAN v0.3: concept demonstration, not the production system.
 // Source: ILLYRIAN 01_MASTER_BLUEPRINT and approved IL-028/029/030, V-001/002/003.
@@ -502,7 +502,7 @@ function v3Explore(){
  const includes=type=>category==='Të gjitha'||category===type;
  const matches=(...parts)=>parts.join(' ').toLocaleLowerCase('sq').includes(query);
  const directory=[];
- if(includes('Njerëz'))directory.push(...people.filter(p=>nearActorAllowed(p.id)&&matches(p.name,p.sub)).map(v3ResultItem));
+ if(includes('Njerëz'))directory.push(...people.filter(p=>matches(p.name,p.sub)).map(v3ResultItem));
  if(includes('Biznese'))directory.push(...businesses.filter(b=>matches(b.name,b.sub)).map(v3ResultItem));
  if(includes('Punë'))directory.push(...jobs.filter(j=>matches(j.name,j.sub)).map(v3ResultItem));
  if(includes('Komunitete'))directory.push(...communities.filter(c=>matches(communityTitle(c),c.name,c.city,communityDescription(c))).map(communityCard));
@@ -516,9 +516,10 @@ function v3Explore(){
  const postCards=posts.map(p=>`<div class="explore-post">${post(p)}
   <button type="button" class="explore-post-open" data-act="explore-post" data-id="${esc(p.id)}" data-i18n-direct>${esc(socialText('openPost','Hap postimin'))}</button>
  </div>`);
- const reelCards=includes('Reels')?reels.flatMap((r,index)=>nearActorAllowed(r.profileId)&&matches(r.owner,r.city,r.label,r.caption)?[`<button type="button" class="explore-reel" data-act="open-reels" data-id="${index}">
-  <img src="${esc(IMAGES[r.photo])}" alt="" loading="lazy"><span>${svg('play',19)} <strong>${esc(r.label)}</strong><small>${esc(r.owner)} · ${esc(r.city)}</small></span>
- </button>`]:[]):[];
+ const reelCards=includes('Reels')?reels.flatMap((r,index)=>nearActorAllowed(r.profileId)&&matches(r.owner,r.city,r.label,r.caption)?[`<article class="explore-reel">
+  <button type="button" class="explore-reel-open" data-act="open-reels" data-id="${index}"><img src="${esc(IMAGES[r.photo])}" alt="" loading="lazy"><span>${svg('play',19)} <strong>${esc(r.label)}</strong><small>${esc(r.city)}</small></span></button>
+  ${knownPersonLink(r.profileId,r.owner)}
+ </article>`]:[]):[];
 
  const cards=[
   ['Njerëz','user','peopleHint','Gjej njerëz me interesa të përbashkëta'],
@@ -921,7 +922,7 @@ function v6Notifications(){const now=new Date();return [...state.activityLog.fil
 function v6UnreadAlerts(){return v6Notifications().filter(x=>!state.v6ReadAlerts.includes(x.id)).length}
 function v6RenderBadge(){const badge=document.querySelector('.head [data-val="notifications"] .dot');if(badge){const n=v6UnreadAlerts();badge.textContent=n?String(n):'',badge.style.display=n?'grid':'none'}}
 const v6OldModal=modalContent;
-IMAGES.a6='./assets/profiles/owner.webp';
+IMAGES.a6='./assets/profiles/elira.webp';
 if(!people.some(p=>p.id==='elira'))people.push({id:'elira',name:'Elira S.',type:'Njerëz',sub:'Tiranë · Kulturë',ava:'a6'});
 const v6ThreadSeed=[{id:'leon',avatar:'a3',name:'Leon M.',last:'Përshëndetje! Si po shkon?',time:'12:42'}, {id:'arta',avatar:'a2',name:'Arta K.',last:'Shihemi në event!',time:'Dje'}, {id:'besa',avatar:'a4',name:'Besa H.',last:'Faleminderit për ftesën.',time:'E hënë'}, {id:'dion',avatar:'a5',name:'Dion A.',last:'Shihemi te aktiviteti!',time:'Dje'}, {id:'elira',avatar:'a6',name:'Elira S.',last:'Ku takohemi nesër?',time:'5 orë',defaultRead:true}];
 function v6MarkChatRead(id,input){
@@ -956,16 +957,23 @@ function newV6Inbox(){
   const pic=x.avatar?`<img src="${esc(IMAGES[x.avatar]||IMAGES.a2)}" alt="">`:x.visual==='shop'?'<span class="v17-shop-art">✦</span>':`<span class="v17-group-art" aria-hidden="true">${esc(x.visual||'✦')}</span>`;
   const badge=x.count?`<span class="v6-unread v17-group-count">${x.count}</span>`:x.unread?'<span class="v6-unread">1</span>':x.type==='people'?'<span aria-hidden="true">✓✓</span>':'';
   const pin=x.type==='groups'?'<span class="v17-message-pin" aria-hidden="true">✦</span>':'';
+  if(x.type==='people'){
+   const unread=x.unread?'1':'0';
+   return `<div class="v6-inbox-item v17-inbox-item v17-person-row" data-v6-search="${esc((x.name+' '+x.last).toLocaleLowerCase('sq'))}" data-v6-type="people" data-v6-unread="${unread}">
+    <button type="button" class="v17-thread-profile" data-act="user-profile" data-val="${esc(x.id)}" data-user-content><span class="v17-thread-avatar">${pic}</span><strong>${esc(x.name)}</strong></button>
+    <button type="button" class="v17-thread-message" data-act="v6-openchat" data-id="${esc(x.id)}" data-v6-unread="${unread}" aria-label="${esc(local('openChatPrefix','Hap bisedën me ')+x.name)}"><span class="v6-inbox-body"><p data-user-content>${esc(x.last)}</p></span><span class="v6-inbox-meta"><small>${esc(x.time)}</small>${badge}</span></button>
+   </div>`;
+  }
   return `<button type="button" class="v6-inbox-item v17-inbox-item" data-act="${esc(x.action)}" data-id="${esc(x.id)}" data-v6-search="${esc((x.name+' '+x.last).toLocaleLowerCase('sq'))}" data-v6-type="${esc(x.type)}" data-v6-unread="${x.unread||x.count?'1':'0'}">${pin}<span class="v17-thread-avatar">${pic}${x.type==='people'?'<i class="v17-online" aria-hidden="true"></i>':''}</span><span class="v6-inbox-body"><strong>${esc(x.name)}</strong><p data-user-content>${esc(x.last)}</p></span><span class="v6-inbox-meta"><small>${esc(x.time)}</small>${badge}</span></button>`;
  }).join('');
  const rail=[['besa',0],['leon',1],['arta',2],['dion',3],['elira',4]].filter(([id])=>!state.blocked.includes(id)).map(([id,index])=>{
   const person=people.find(p=>p.id===id);
   const action=index<4?'story':'v6-openchat';
   const val=index<4?String(({besa:3,leon:2,arta:1,dion:4})[id]):'';
-  return `<button class="v17-story-tile" type="button" data-act="${action}" ${index<4?`data-val="${val}"`:`data-id="${id}"`} aria-label="${esc(local(index<4?'openStoryPrefix':'openChatPrefix',index<4?'Shiko Story e ':'Hap bisedën me ')+person.name)}" data-v17-message-person-aria="${index<4?'openStoryPrefix':'openChatPrefix'}" data-v17-person-name="${esc(person.name)}"><span class="v17-story-face"><img src="${esc(IMAGES[person.ava])}" alt=""><i class="v17-online" aria-hidden="true"></i></span><span>${esc(person.name.split(' ')[0])}</span></button>`;
+  return `<div class="v17-story-tile ily-message-story"><button type="button" class="ily-story-open" data-act="${action}" ${index<4?`data-val="${val}"`:`data-id="${id}"`} aria-label="${esc(local(index<4?'openStoryPrefix':'openChatPrefix',index<4?'Shiko Story e ':'Hap bisedën me ')+person.name)}" data-v17-message-person-aria="${index<4?'openStoryPrefix':'openChatPrefix'}" data-v17-person-name="${esc(person.name)}"><span class="v17-story-face"><img src="${esc(IMAGES[person.ava])}" alt=""><i class="v17-online" aria-hidden="true"></i></span></button>${knownPersonLink(person.id,person.name.split(' ')[0])}</div>`;
  }).join('');
  const filters=[['all',labels.all,'message'],['unread',labels.unread,'message'],['groups',labels.groups,'users'],['requests',labels.requests,'users']].map(([k,label,icon])=>`<button class="v17-message-filter ${state.v6InboxFilter===k?'active':''}" type="button" data-act="v6-inbox-filter" data-val="${k}" aria-pressed="${state.v6InboxFilter===k}"><span class="v17-filter-symbol" aria-hidden="true">${svg(icon,15)}</span><span data-v17-message-text="${k}">${esc(label)}</span>${k==='unread'&&unread?`<b>${unread}</b>`:''}</button>`).join('');
- const picker=state.v17MessagesPicker?`<section class="v17-message-picker" aria-label="${esc(local('selectPerson','Zgjidh personin'))}"><h3 data-v17-message-text="selectPerson">${esc(local('selectPerson','Zgjidh personin'))}</h3>${personRows.map(x=>`<button type="button" data-act="v6-openchat" data-id="${esc(x.id)}"><img src="${esc(IMAGES[x.avatar])}" alt="">${esc(x.name)}</button>`).join('')}</section>`:'';
+ const picker=state.v17MessagesPicker?`<section class="v17-message-picker" aria-label="${esc(local('selectPerson','Zgjidh personin'))}"><h3 data-v17-message-text="selectPerson">${esc(local('selectPerson','Zgjidh personin'))}</h3>${personRows.map(x=>`<div class="v17-picker-person"><button type="button" data-act="user-profile" data-val="${esc(x.id)}" data-user-content><img src="${esc(IMAGES[x.avatar])}" alt="">${esc(x.name)}</button><button type="button" data-act="v6-openchat" data-id="${esc(x.id)}" data-v17-message-person-aria="openChatPrefix" data-v17-person-name="${esc(x.name)}" aria-label="${esc(local('openChatPrefix','Hap bisedën me ')+x.name)}">${svg('comment',17)}</button></div>`).join('')}</section>`:'';
  return `<div class="overlay v17-messages-layer" data-act="shade"><div class="modal v17-messages-modal" role="dialog" aria-modal="true" aria-label="${esc(local('title','Mesazhet'))}" data-v17-message-aria="title"><header class="v17-messages-top"><div class="v17-messages-brand">ILLYRIAN <b>✦</b></div><div class="v17-messages-tools"><button data-act="tab" data-val="events" aria-label="Kalendari">${svg('calendar',21)}</button><button data-act="modal" data-val="compose" aria-label="Krijo postim">${svg('plus',21)}</button><button data-act="modal" data-val="notifications" aria-label="Njoftimet">${v12Icon('bell')}${alertCount?'<span class="v17-head-badge" aria-hidden="true">'+Math.min(alertCount,99)+'</span>':''}</button></div></header><main class="v17-messages-body"><div class="v17-message-titlebar"><div><h1 data-v17-message-text="title">${esc(local('title','Mesazhet'))}</h1><p data-v17-message-text="subtitle">${esc(local('subtitle','Biseda, miqësi dhe mundësi të reja.'))}</p></div><div class="v17-message-actions"><button type="button" data-act="v17-message-group"><i aria-hidden="true">${svg('users',21)}</i><span data-v17-message-text="newGroup">${esc(local('newGroup','Grup i ri'))}</span></button><button type="button" data-act="v17-message-new" aria-expanded="${Boolean(state.v17MessagesPicker)}"><i aria-hidden="true">✎</i><span data-v17-message-text="newMessage">${esc(local('newMessage','Mesazh i ri'))}</span></button></div></div><div class="v17-message-searchrow"><label class="v17-message-search">${svgSearch}<input id="v6-inbox-search" type="search" aria-label="${esc(local('searchContacts','Kërko biseda, njerëz ose grupe...'))}" data-v17-message-aria="searchContacts" autocomplete="off" placeholder="${esc(local('searchContacts','Kërko biseda, njerëz ose grupe...'))}" data-v17-message-placeholder="searchContacts" value="${esc(state.v6InboxSearch)}"></label><button type="button" class="v17-message-sort" data-act="v17-message-sort" aria-label="${esc(local('sortUnreadFirst','Të palexuarat të parat'))}" data-v17-message-aria="sortUnreadFirst" aria-pressed="${Boolean(state.v17MessagesSort)}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h12m4 0h2M3 17h2m4 0h12"/><circle cx="17" cy="7" r="2"/><circle cx="7" cy="17" r="2"/></svg></button></div><div class="v17-story-rail" aria-label="Story nga kontaktet"><button type="button" class="v17-story-tile" data-act="v15-open" data-val="story" aria-label="${esc(local('addStory','Shto story'))}" data-v17-message-aria="addStory"><span class="v17-story-face v17-story-self" aria-hidden="true">+</span><span data-v17-message-text="addStory">${esc(local('addStory','Shto story'))}</span></button>${rail}</div><div class="v17-message-filters">${filters}</div>${picker}<div id="v6-inbox-list">${cards}</div><div class="v17-inbox-empty" id="v6-no-inbox" data-v17-message-text="${state.v6InboxFilter==='requests'?'noRequests':'emptyQuery'}" style="display:none">${esc(state.v6InboxFilter==='requests'?local('noRequests','Nuk ka kërkesa për mesazhe.'):local('emptyQuery','Nuk ka biseda për këtë kërkim.'))}</div></main><nav class="bottom v17-inbox-bottom" aria-label="Navigimi kryesor">${nav().replaceAll('data-act="tab"','data-act="v17-inbox-tab"')}</nav><div class="v17-message-homebar" aria-hidden="true"></div></div></div>`;
 }
 const v6InboxContent=newV6Inbox;
@@ -980,7 +988,7 @@ window.addEventListener('illyrian:language-changed',()=>{
 });
 function v6FilterInbox(){const q=state.v6InboxSearch.toLocaleLowerCase('sq');let visible=0;document.querySelectorAll('#v6-inbox-list [data-v6-search]').forEach(row=>{const okSearch=row.dataset.v6Search.includes(q), okType=state.v6InboxFilter==='all'||state.v6InboxFilter==='unread'&&row.dataset.v6Unread==='1'||state.v6InboxFilter==='groups'&&row.dataset.v6Type==='groups'||state.v6InboxFilter==='requests'&&row.dataset.v6Type==='requests';row.hidden=!(okSearch&&okType);if(!row.hidden)visible++});const empty=document.querySelector('#v6-no-inbox');if(empty)empty.style.display=visible?'none':'block'}
 function v6ChatContent(id){const p=people.find(p=>p.id===id)||people[1];const initial={leon:'Përshëndetje! Si po shkon?',arta:'Shihemi në event!',besa:'Faleminderit për ftesën.',dion:'Shihemi te aktiviteti!'}[p.id]||'Përshëndetje!';const msgs=state.messages[p.id]||[],start=Math.max(0,msgs.length-(state.modal?.chatVisible||50));
- return drawer('Biseda',`<button class="v6-breadcrumb" data-act="v6-back-inbox">← Mesazhet</button><div class="v6-chat-person">${tinyAvatar(p.ava)}<div style="flex:1"><strong>${esc(p.name)}</strong><small>Profil · Mesazhe lokale</small></div><button class="button tiny soft" data-act="user-profile" data-id="${esc(p.id)}">Profili</button></div><div class="v6-chatbox" id="v6-chat-scroll"><div class="v6-bubble">${esc(initial)}<small>Shembull</small></div>${start?`<button type="button" class="button soft full" data-act="v54-chat-older" data-id="${esc(p.id)}" data-start="${start}">Ngarko mesazhet më të vjetra</button>`:''}${v54ChatRows(msgs.slice(start))}</div>${window.IllyrianGovernance?.reportButton('social','conversation',p.id,p.name)||''}<form id="v6-chat-form" class="v6-message-composer"><input class="field" id="v6-msg-input" maxlength="400" placeholder="Shkruaj një mesazh..." autocomplete="off" aria-label="Shkruaj mesazhin"><button type="submit" class="button" data-v6-chat-id="${esc(p.id)}" aria-label="Dërgo mesazhin">➤</button></form><p class="small">Dërgimi është vetëm simulim. Nuk ka marrëveshje për kontakt real.</p>`)
+ return drawer('Biseda',`<button class="v6-breadcrumb" data-act="v6-back-inbox">← Mesazhet</button><div class="v6-chat-person">${tinyAvatar(p.ava)}<div style="flex:1">${knownPersonLink(p.id,p.name)}<small>Mesazhe lokale</small></div></div><div class="v6-chatbox" id="v6-chat-scroll"><div class="v6-bubble">${esc(initial)}<small>Shembull</small></div>${start?`<button type="button" class="button soft full" data-act="v54-chat-older" data-id="${esc(p.id)}" data-start="${start}">Ngarko mesazhet më të vjetra</button>`:''}${v54ChatRows(msgs.slice(start))}</div>${window.IllyrianGovernance?.reportButton('social','conversation',p.id,p.name)||''}<form id="v6-chat-form" class="v6-message-composer"><input class="field" id="v6-msg-input" maxlength="400" placeholder="Shkruaj një mesazh..." autocomplete="off" aria-label="Shkruaj mesazhin"><button type="submit" class="button" data-v6-chat-id="${esc(p.id)}" aria-label="Dërgo mesazhin">➤</button></form><p class="small">Dërgimi është vetëm simulim. Nuk ka marrëveshje për kontakt real.</p>`)
 }
 function v6AlertsContent(){
  const arr=v6Notifications(),unread=a=>!state.v6ReadAlerts.includes(a.id),n=arr.filter(unread).length;
@@ -989,8 +997,8 @@ function v6AlertsContent(){
  const rows=arr.filter(a=>n17Filter==='all'||a.category===n17Filter);
  const groups=['today','yesterday','earlier','otherDates','undated'].map(group=>{const items=rows.filter(a=>a.group===group);if(!items.length)return '';return `<section class="n17-group"><h3>${esc(n17Text(group))}</h3>${items.map(a=>{
   const person=people.find(p=>p.id===a.person),isNew=unread(a),followed=state.follows.includes(a.person);
-  const name=person?.name||a.name,title=name?`<strong data-user-content>${esc(name)}</strong> ${esc(n17Text(a.verb))}`:`<strong>${esc(n17Text(a.title))}</strong>`;
-  return `<div class="n17-row ${isNew?'new':''}" data-category="${a.category}"><button type="button" class="v6-alert-item n17-open ${isNew?'new':''}" data-act="v6-open-alert" data-id="${esc(a.id)}"><span class="n17-unread" role="img" aria-label="${esc(n17Text(isNew?'unread':'read'))}"></span><span class="n17-avatar n17-${a.category}">${person?tinyAvatar(person.ava):svg(a.symbol||'bell',21)}</span><span class="n17-body"><span>${title}</span>${a.description?`<span class="n17-description" ${a.literal?'data-user-content':''}>${esc(a.literal?a.description:n17Text(a.description))}</span>`:''}<small>${esc(a.whenText??n17Text(a.when))}</small></span>${a.thumb?`<img class="n17-thumb" src="${a.thumb}" alt="" loading="lazy" width="40" height="40">`:''}</button>${a.follow?`<button type="button" class="n17-follow" data-act="n17-follow" data-id="${esc(a.person)}" ${followed?'disabled':''}>${esc(n17Text(followed?'following':'followBack'))}</button>`:''}</div>`;
+  const name=a.name,title=person?esc(n17Text(a.verb)):name?`<strong data-user-content>${esc(name)}</strong> ${esc(n17Text(a.verb))}`:`<strong>${esc(n17Text(a.title))}</strong>`;
+  return `<div class="n17-row ${isNew?'new':''}" data-category="${a.category}">${person?`<button type="button" class="n17-person-profile ily-person-name" data-act="user-profile" data-id="${esc(person.id)}" data-user-content>${tinyAvatar(person.ava)}<strong>${esc(person.name)}</strong></button>`:''}<button type="button" class="v6-alert-item n17-open ${isNew?'new':''}" data-act="v6-open-alert" data-id="${esc(a.id)}"><span class="n17-unread" role="img" aria-label="${esc(n17Text(isNew?'unread':'read'))}"></span>${person?'':`<span class="n17-avatar n17-${a.category}">${svg(a.symbol||'bell',21)}</span>`}<span class="n17-body"><span>${title}</span>${a.description?`<span class="n17-description" ${a.literal?'data-user-content':''}>${esc(a.literal?a.description:n17Text(a.description))}</span>`:''}<small>${esc(a.whenText??n17Text(a.when))}</small></span>${a.thumb?`<img class="n17-thumb" src="${a.thumb}" alt="" loading="lazy" width="40" height="40">`:''}</button>${a.follow?`<button type="button" class="n17-follow" data-act="n17-follow" data-id="${esc(a.person)}" ${followed?'disabled':''}>${esc(n17Text(followed?'following':'followBack'))}</button>`:''}</div>`;
  }).join('')}</section>`}).join('');
  const inside=`<p class="n17-subtitle">${esc(n17Text('subtitle'))}</p><div class="n17-filters" role="group" aria-label="${esc(n17Text('title'))}">${filters}</div><div class="n17-list" tabindex="0">${groups||`<p class="n17-empty" role="status">${esc(n17Text('empty'))}</p>`}</div><footer class="n17-footer"><button type="button" data-act="v6-read-all" ${n?'':'disabled'}>${svg('check',16)}${esc(n17Text('markAll'))}</button></footer>`;
  return drawer(n17Text('title'),inside).replace('class="overlay"','class="overlay n17-overlay"').replace('class="modal"','class="modal n17-modal" data-i18n-direct').replace('<button class="icon-button" data-act="close"',`<button type="button" class="n17-settings" data-act="n17-settings">${svg('settings',15)}<span>${esc(n17Text('settings'))}</span></button><button class="icon-button" data-act="close"`);
@@ -1710,8 +1718,23 @@ const v11PeopleDetails={
  arta:{city:'Tiranë',handle:'@arta.k',tags:['Art','Kulturë','Fotografi'],bio:'Më pëlqejnë arti, fotografitë dhe njohjet që bëhen përmes përvojave.',highlight:'Ndajnë interesin për komunitetin dhe kulturën.'},
  leon:{city:'Milano',handle:'@leon.m',tags:['Teknologji','Ide','Milano'],bio:'Teknologji, kafe dhe biseda rreth ideve të reja.',highlight:'Merr pjesë në biseda dhe aktivitete me komunitetin shqiptar në Milano.'},
  besa:{city:'Romë',handle:'@besa.h',tags:['Komunitet','Evente','Romë'],bio:'Më pëlqen të organizoj takime dhe të njoh njerëz të rinj.',highlight:"Ka një plan të lidhur me postimin e saj."},
- dion:{city:'Berlin',handle:'@dion.a',tags:['Sport','Aktivitete','Berlin'],bio:'Më pëlqen sporti, natyra dhe njohja e njerëzve përmes aktiviteteve në grup.',highlight:"Pëlqen futbolli dhe aktivitetet në natyrë."}
+ dion:{city:'Berlin',handle:'@dion.a',tags:['Sport','Aktivitete','Berlin'],bio:'Më pëlqen sporti, natyra dhe njohja e njerëzve përmes aktiviteteve në grup.',highlight:"Pëlqen futbolli dhe aktivitetet në natyrë."},
+ elira:{city:'Tiranë',handle:'@elira.s',tags:['Libra','Kulturë','Tiranë'],bio:'Libra, ekspozita dhe pak kohë për kafe pas pune.',highlight:'Më gjen shpesh në librari ose në ndonjë ekspozitë në qytet.'}
 };
+const visitorPhotoSets={
+ arta:[['./assets/profiles/sample-cover.webp','Mbrëmje në Tiranë'],['./assets/profiles/arta.webp','Portret']],
+ leon:[['./assets/profiles/sample-cafe.webp','Kafe dhe ide'],['./assets/profiles/leon.webp','Portret']],
+ besa:[['./assets/profiles/sample-coast.webp','Rrugës për në bregdet'],['./assets/profiles/besa.webp','Portret']],
+ dion:[['./assets/profiles/sample-mountains.webp','Në male'],['./assets/profiles/dion.webp','Portret']],
+ elira:[['./assets/profiles/sample-coffee.webp','Një pushim pas leximit'],['./assets/profiles/elira.webp','Portret']]
+};
+function visitorPhotos(id){return (visitorPhotoSets[id]||[]).map(([src,title],index)=>({src,title,index}))}
+function visitorPosts(id){
+ return seedPosts.filter(item=>postActor(item)===id&&!state.hiddenPosts.includes(String(item.id))&&(!item.audience||item.audience==='Publik'));
+}
+function knownPersonLink(id,text,extra=''){
+ return id?`<button type="button" class="ily-person-name ${extra}" data-act="user-profile" data-id="${esc(id)}" data-user-content>${esc(text)}</button>`:esc(text);
+}
 state.v11PersonTab='posts';
 state.v11CommunityTab='overview';
 const v11CommunityCards=communityCard;
@@ -1741,12 +1764,63 @@ modalContent=function(){
   return drawer(communityTitle(c),`<div class="v11-community-hero"><span>${c.emoji}</span><div><small>${esc(socialText('communityHeaderLabel',"KOMUNITET"))}</small><h3>${safeMark(communityTitle(c))}</h3><p>${safeMark(c.id==='c4'?communityTitle(c):d.theme)}</p></div></div><div class="v11-community-buttonrow"><button type="button" class="button ${joined?'soft':''}" data-act="v11-community-toggle" data-id="${c.id}">${esc(joined?socialText('communityJoinedLeave','✓ Anëtar · Dil nga komuniteti'):socialText('communityJoinButton','＋ Bashkohu në komunitet'))}</button></div><div class="v11-modal-tabs" role="group" aria-label="${esc(socialText('communitySectionsAria','Seksionet e komunitetit'))}"><button type="button" class="${state.v11CommunityTab==='overview'?'selected':''}" data-act="v11-community-tab" data-id="${c.id}" data-val="overview" aria-pressed="${state.v11CommunityTab==='overview'}">${esc(socialText('communityAboutTab','Rreth komunitetit'))}</button><button type="button" class="${state.v11CommunityTab==='posts'?'selected':''}" data-act="v11-community-tab" data-id="${c.id}" data-val="posts" aria-pressed="${state.v11CommunityTab==='posts'}">${esc(socialText('communityPostsTab','Postime dhe diskutime'))}</button></div>${content}${window.IllyrianGovernance?.reportButton('communities','community',c.id,communityTitle(c))||''}${communityActivities(c)}<p class="v11-disclaimer">${esc(socialText('communityDisclaimer',"Anëtarësimi dhe postimet janë të dhëna lokale. Nuk ka komunikim me përdorues të tjerë."))}</p>`);
  }
  if(m.type==='user-profile'){
-  const p=people.find(x=>x.id===m.id);if(!p)return v11PreviousModal();
-  const d=v11PeopleDetails[p.id];const isBlocked=state.blocked.includes(p.id);const followed=state.follows.includes(p.id)&&!isBlocked;
-  const posts=isBlocked?[]:seedPosts.filter(post=>post.name===p.name);
-  const postsView=isBlocked?`<p class="v11-noitems" data-i18n-direct>${esc(window.IllyrianI18n?.t('safety:blockedProfilePosts')||'Postimet janë të fshehura sepse e ke bllokuar këtë profil.')}</p>`:posts.length?posts.map(item=>`<div class="v11-person-post"><div class="v11-post-content"><div><small>${safeMark(item.when)} · ${safeMark(item.city)}</small><p>${safeMark(item.text)}</p></div>${item.img&&IMAGES[item.img]?`<img class="v11-post-photo" src="${IMAGES[item.img]}" alt="${esc(socialText('personPostPhotoAlt','Foto e postimit'))}" loading="lazy"/>`:``}</div><button type="button" data-act="comments" data-id="${item.id}" data-i18n-direct>${esc(socialText('personComments','Komente →'))}</button></div>`).join(''):`<p class="v11-noitems" data-i18n-direct>${esc(socialText('personNoPosts','Nuk ka ende postime për këtë profil.'))}</p>`;
-  const aboutView=`<p class="v11-person-bio">${safeMark(d.bio)}</p><div class="v11-topicrow">${d.tags.map(x=>`<span>${safeMark(x)}</span>`).join('')}</div><p class="v11-muted">${safeMark(d.highlight)}</p>`;
-  return drawer(p.name,`<div class="v11-person-hero"><div class="v11-person-cover" style="background-image:linear-gradient(100deg,rgba(27,10,26,.65),rgba(27,10,26,.05)),url('${esc(IMAGES[p.ava])}')"><span>✦ ILLYRIAN</span></div><div class="v11-person-identity">${tinyAvatar(p.ava,'v11-person-avatar')}<div><h3>${safeMark(p.name)}</h3><small>${safeMark(d.handle)} · ${safeMark(d.city)}</small></div></div><p class="v11-person-bio">${safeMark(d.bio)}</p></div><div class="v11-person-cta"><button class="button ${followed?'soft':''}" data-act="v11-person-follow" data-id="${p.id}" aria-pressed="${followed}" data-i18n-direct ${isBlocked?'disabled':''}>${esc(isBlocked?socialText('personBlocked','Profil i bllokuar'):followed?socialText('personFollowing','✓ Duke ndjekur'):socialText('personFollow','＋ Ndiq profilin'))}</button><button class="button soft" data-act="v6-openchat" data-id="${p.id}" data-i18n-direct ${isBlocked?'disabled':''}>${esc(socialText('personMessage','✉ Mesazh'))}</button></div><div class="v11-mini-summary"><span>📍 ${safeMark(d.city)}</span><span>✦ ${safeMark(d.tags[0])}</span></div><div class="v11-modal-tabs" role="group" aria-label="${esc(socialText('personSections','Seksionet e profilit'))}"><button class="${state.v11PersonTab==='posts'?'selected':''}" data-act="v11-person-tab" data-id="${p.id}" data-val="posts" aria-pressed="${state.v11PersonTab==='posts'}" data-i18n-direct>${esc(socialText('personPosts','Postimet'))} (${posts.length})</button><button class="${state.v11PersonTab==='about'?'selected':''}" data-act="v11-person-tab" data-id="${p.id}" data-val="about" aria-pressed="${state.v11PersonTab==='about'}" data-i18n-direct>${esc(socialText('personAbout','Rreth meje'))}</button></div>${state.v11PersonTab==='posts'?postsView:aboutView}<div class="v11-safety">${window.IllyrianGovernance?.reportButton('social','profile',p.id,p.name)||''}<button type="button" class="button soft full" data-act="v8-toggle-mute" data-id="${esc(p.id)}" data-i18n-direct>${esc(window.IllyrianI18n?.t('safety:'+(state.muted.includes(p.id)?'unmute':'mute'))||"Mute")}</button><button type="button" class="button soft full" data-act="v8-toggle-block" data-id="${p.id}" data-i18n-direct>${esc(isBlocked?socialText('personUnblock','✓ Zhblloko profilin'):socialText('personBlock','⊘ Blloko profilin'))}</button><p class="v11-disclaimer" data-i18n-direct>${esc(socialText('personLocalDisclaimer','Ndjekja, bllokimi dhe mesazhet funksionojnë vetëm lokalisht. Shenjat dhe informacionet e profilit nuk përbëjnë verifikim real.'))}</p></div>`);
+  const p=people.find(person=>person.id===m.id);
+  const details=p&&v11PeopleDetails[p.id];
+  if(!details)return v11PreviousModal();
+  const blocked=state.blocked.includes(p.id);
+  const followed=!blocked&&state.follows.includes(p.id);
+  const posts=blocked?[]:visitorPosts(p.id);
+  const photos=blocked?[]:visitorPhotos(p.id);
+  const clips=blocked?[]:reels.map((reel,index)=>({reel,index})).filter(({reel})=>reel.profileId===p.id&&nearActorAllowed(p.id));
+  const selected=state.v11PersonTab;
+  const label=(key,fallback)=>esc(socialText(key,fallback));
+  const links=[
+   ['posts','personPosts','Postimet','grid'],['photos','personPhotos','Fotot','image'],
+   ['reels','reels','Reels','play'],['about','personAbout','Rreth meje','user']
+  ];
+  const postTiles=posts.map(item=>`<article class="v11-person-post p17-visitor-post">
+    <button type="button" class="p17-tile" data-act="visitor-post" data-id="${esc(item.id)}" aria-label="${esc(item.text)}" data-user-content>
+      ${item.img&&IMAGES[item.img]?`<img class="v11-post-photo" src="${esc(IMAGES[item.img])}" alt="${label('personPostPhotoAlt','Foto e postimit')}" loading="lazy">`:`<span class="p17-tile-text">${esc(item.text)}</span>`}
+    </button>
+    <button type="button" data-act="comments" data-id="${esc(item.id)}" data-i18n-direct>${label('personComments','Komente →')}</button>
+   </article>`);
+  const photoButton=(photo,highlight=false)=>`<button type="button" class="${highlight?'p17-hl':'p17-tile'}" data-act="visitor-photo" data-id="${photo.index}" aria-label="${esc(photo.title)}" data-user-content>
+   ${highlight?`<span class="p17-hl-round"><img src="${esc(photo.src)}" alt="" loading="lazy"></span><span>${esc(photo.title)}</span>`:`<img src="${esc(photo.src)}" alt="" loading="lazy">`}
+  </button>`;
+  const reelTiles=clips.map(({reel,index})=>`<button type="button" class="p17-tile" data-act="visitor-reel" data-id="${index}" aria-label="${esc(reel.label)}" data-user-content><img src="${esc(IMAGES[reel.photo])}" alt="" loading="lazy"><span class="p17-tile-kind">${svg('play',16)}</span></button>`);
+  const tiles=selected==='posts'?postTiles:selected==='photos'?photos.map(photo=>photoButton(photo)):reelTiles;
+  const gallery=selected==='about'?'<div class="p17-visitor-about" data-user-content><p>'+esc(details.bio)+'</p><p>'+esc(details.highlight)+'</p></div>'
+   :tiles.length?`<div class="p17-gallery">${tiles.join('')}</div>`
+   :`<p class="v11-noitems p17-empty" data-i18n-direct>${blocked?esc(window.IllyrianI18n?.t('safety:blockedProfilePosts')||'Postimet janë të fshehura sepse e ke bllokuar këtë profil.'):label(selected==='reels'?'personNoReels':'personNoPosts',selected==='reels'?'Nuk ka ende Reels.':'Nuk ka ende postime për këtë profil.')}</p>`;
+  const menuOpen=state.visitorMenu===p.id;
+  return drawer(p.name,`<section class="p17-profile p17-visitor" data-visitor="${esc(p.id)}">
+   <div class="v11-person-hero p17-visitor-hero">
+    <div class="p17-cover v11-person-cover" style="background-image:linear-gradient(180deg,transparent,#08071255),url('${esc(visitorPhotoSets[p.id][0][0])}')"></div>
+    <div class="p17-person-top"><div class="p17-avatar-wrap"><img class="p17-avatar v11-person-avatar" src="${esc(IMAGES[p.ava])}" alt="${esc(p.name)}"></div>
+     <div class="p17-stats"><div><b>${posts.length}</b><small data-i18n-direct>${label('personPosts','Postimet')}</small></div><div><b>${photos.length}</b><small data-i18n-direct>${label('personPhotos','Fotot')}</small></div><div><b>${clips.length}</b><small>Reels</small></div></div>
+    </div>
+    <div class="p17-identity">
+     <div class="p17-person-name"><h2 data-user-content>${esc(p.name)}</h2></div>
+     <p class="p17-location" data-user-content>${esc(details.handle)} · ${esc(details.city)}</p>
+     <p class="p17-bio" data-user-content>${esc(details.bio)}</p>
+     <div class="p17-tags" data-user-content>${details.tags.map(tag=>`<span>${esc(tag)}</span>`).join('')}</div>
+     <div class="p17-actions p17-visitor-actions">
+      <button type="button" class="button ${followed?'soft':''}" data-act="v11-person-follow" data-id="${esc(p.id)}" aria-pressed="${followed}" data-i18n-direct ${blocked?'disabled':''}>${blocked?label('personBlocked','Profil i bllokuar'):followed?label('personFollowing','✓ Duke ndjekur'):label('personFollow','＋ Ndiq profilin')}</button>
+      <button type="button" class="button soft" data-act="v6-openchat" data-id="${esc(p.id)}" data-i18n-direct ${blocked?'disabled':''}>${label('personMessage','✉ Mesazh')}</button>
+      <button type="button" class="button soft p17-visitor-options" data-act="visitor-options" data-id="${esc(p.id)}" aria-expanded="${menuOpen}" aria-controls="visitor-safety" aria-label="${label('personOptions','Opsionet e profilit')}" data-i18n-direct>${svg('more',21)}</button>
+     </div>
+    </div>
+   </div>
+   <div class="v11-safety" id="visitor-safety" ${menuOpen?'':'hidden'}>
+    ${window.IllyrianGovernance?.reportButton('social','profile',p.id,p.name)||''}
+    <button type="button" class="button soft full" data-act="v8-toggle-mute" data-id="${esc(p.id)}" data-i18n-direct>${esc(window.IllyrianI18n?.t('safety:'+(state.muted.includes(p.id)?'unmute':'mute'))||'Hesht')}</button>
+    <button type="button" class="button soft full" data-act="v8-toggle-block" data-id="${esc(p.id)}" data-i18n-direct>${blocked?label('personUnblock','✓ Zhblloko profilin'):label('personBlock','⊘ Blloko profilin')}</button>
+    <p class="v11-disclaimer" data-i18n-direct>${label('personLocalDisclaimer','Ndjekja, bllokimi dhe mesazhet funksionojnë vetëm lokalisht.')}</p>
+   </div>
+   ${photos.length?`<div class="p17-highlights">${photos.map(photo=>photoButton(photo,true)).join('')}</div>`:''}
+   <div class="v11-modal-tabs p17-tabs" role="group" aria-label="${label('personSections','Seksionet e profilit')}">${links.map(([id,key,fallback,icon])=>`<button type="button" class="${selected===id?'selected':''}" data-act="v11-person-tab" data-id="${esc(p.id)}" data-val="${id}" aria-pressed="${selected===id}" data-i18n-direct>${svg(icon,19)}<span>${label(key,fallback)}${id==='posts'?' ('+posts.length+')':''}</span></button>`).join('')}</div>
+   <div class="p17-gallery-panel">${gallery}</div>
+  </section>`);
  }
  return v11PreviousModal();
 };
@@ -1776,7 +1850,7 @@ v8Action=function(action,id,v){
  }
  if(action==='v11-community-event'){state.tab='events';openModal('event',id);return true}
  if(action==='v11-profile-open'){state.v11PersonTab='posts';openModal('user-profile',id);return true}
- if(action==='v11-person-tab'){const next=v==='about'?'about':'posts';state.v11PersonTab=next;openModal('user-profile',id);document.querySelector('#layer [data-act="v11-person-tab"][data-val="'+next+'"]')?.focus({preventScroll:true});return true}
+ if(action==='v11-person-tab'){const next=['posts','photos','reels','about'].includes(v)?v:'posts';state.v11PersonTab=next;openModal('user-profile',id);document.querySelector('#layer [data-act="v11-person-tab"][data-val="'+next+'"]')?.focus({preventScroll:true});return true}
  if(action==='v11-person-follow'){
    if(state.blocked.includes(id)){toast(socialText('personBlockedToast','Ky profil është i bllokuar lokalisht'));return true}
    if(!coreArrayToggle('follows',id,document.activeElement))return true;openModal('user-profile',id);document.querySelector('#layer [data-act="v11-person-follow"]')?.focus({preventScroll:true});
@@ -1792,10 +1866,10 @@ window.addEventListener('illyrian:language-changed',()=>{
  const person=people.find(p=>p.id===state.modal.id),layer=document.querySelector('#layer');
  if(!person||!layer)return;
  const blocked=state.blocked.includes(person.id),followed=state.follows.includes(person.id)&&!blocked;
- const count=blocked?0:seedPosts.filter(post=>post.name===person.name).length;
+ const count=blocked?0:visitorPosts(person.id).length;
  const set=(selector,key,fallback)=>{
   const node=layer.querySelector(selector);
-  if(node)node.textContent=socialText(key,fallback);
+  if(node)(node.querySelector('span')||node).textContent=socialText(key,fallback);
  };
  set('[data-act="v11-person-follow"]',blocked?'personBlocked':followed?'personFollowing':'personFollow',blocked?'Profil i bllokuar':followed?'✓ Duke ndjekur':'＋ Ndiq profilin');
  set('[data-act="v6-openchat"]','personMessage','✉ Mesazh');
@@ -1804,10 +1878,13 @@ window.addEventListener('illyrian:language-changed',()=>{
  set('.v11-disclaimer','personLocalDisclaimer','Ndjekja, bllokimi dhe mesazhet funksionojnë vetëm lokalisht. Shenjat dhe informacionet e profilit nuk përbëjnë verifikim real.');
  const tabs=layer.querySelector('.v11-modal-tabs');
  if(tabs)tabs.setAttribute('aria-label',socialText('personSections','Seksionet e profilit'));
- const posts=layer.querySelector('[data-act="v11-person-tab"][data-val="posts"]');
+ const posts=layer.querySelector('[data-act="v11-person-tab"][data-val="posts"] span');
  if(posts)posts.textContent=socialText('personPosts','Postimet')+' ('+count+')';
+ set('[data-act="v11-person-tab"][data-val="photos"]','personPhotos','Fotot');
+ const options=layer.querySelector('[data-act="visitor-options"]');
+ options?.setAttribute('aria-label',socialText('personOptions','Opsionet e profilit'));
  const empty=layer.querySelector('.v11-noitems');
- if(empty)empty.textContent=blocked?(window.IllyrianI18n?.t('safety:blockedProfilePosts')||'Postimet janë të fshehura sepse e ke bllokuar këtë profil.'):socialText('personNoPosts','Nuk ka ende postime për këtë profil.');
+ if(empty)empty.textContent=blocked?(window.IllyrianI18n?.t('safety:blockedProfilePosts')||'Postimet janë të fshehura sepse e ke bllokuar këtë profil.'):state.v11PersonTab==='reels'?socialText('personNoReels','Nuk ka ende Reels.'):socialText('personNoPosts','Nuk ka ende postime për këtë profil.');
  layer.querySelectorAll('.v11-person-post [data-act="comments"]').forEach(node=>{node.textContent=socialText('personComments','Komente →')});
  layer.querySelectorAll('.v11-post-photo').forEach(img=>img.setAttribute('alt',socialText('personPostPhotoAlt','Foto e postimit')));
 });
@@ -2522,7 +2599,7 @@ let v16SavedOwnReels=()=>[];
     const idx=memory.reelCommentIndex??state.reelIndex,r=reels[idx],key=`builtin:${r?.id||''}`;
     if(!r)return drawer('Komentet','<p class="small">Reel nuk gjendet.</p><button data-act="v16-comment-back">Kthehu</button>');
     const list=commentList(key);
-    return drawer('Komentet · '+esc(r.owner),`<p class="small">Komentet ruhen vetëm në këtë shfletues. Nuk janë publike.</p><div class="v16-comment-list">${list.length?list.map(x=>`<div>Ti: ${esc(x)}</div>`).join(''):'<p class="small">Nuk ka ende komente të tua.</p>'}</div><label class="v16-comment-label" for="v16-builtin-comment">Komento </label><input id="v16-builtin-comment" maxlength="100" placeholder="Shkruaj deri në 100 karaktere"/><div class="v16-comment-buttons"><button data-act="v16-comment-save">Ruaj komentin</button><button data-act="v16-comment-back">← Kthehu te Reel</button></div>`);
+    return drawer('Komentet · '+esc(r.owner),`${knownPersonLink(r.profileId,r.owner)}<p class="small">Komentet ruhen vetëm në këtë shfletues. Nuk janë publike.</p><div class="v16-comment-list">${list.length?list.map(x=>`<div>Ti: ${esc(x)}</div>`).join(''):'<p class="small">Nuk ka ende komente të tua.</p>'}</div><label class="v16-comment-label" for="v16-builtin-comment">Komento </label><input id="v16-builtin-comment" maxlength="100" placeholder="Shkruaj deri në 100 karaktere"/><div class="v16-comment-buttons"><button data-act="v16-comment-save">Ruaj komentin</button><button data-act="v16-comment-back">← Kthehu te Reel</button></div>`);
   }
   const previousModal=modalContent;
   modalContent=function(){
@@ -3399,11 +3476,12 @@ function p17HighlightItems(collection){
 })();
 
 // Notifications destinations return to the same list/filter without a parallel router.
+let hasVisitorReturn=()=>false;
 (function n17Install(){
  const previous=modalContent;
- modalContent=function(){let html=previous();if(n17Return&&state.modal&&state.modal.type!=='notifications')html=html.replace('<div class="modalhead">',`<button type="button" class="v6-breadcrumb" data-act="n17-back" data-i18n-direct>← ${esc(n17Text('back'))}</button><div class="modalhead">`);return html};
- document.addEventListener('keydown',event=>{if(event.key==='Escape'&&n17Return&&state.modal?.type!=='notifications'&&!document.getElementById('ig6-root')){event.preventDefault();event.stopImmediatePropagation();n17Back()}},true);
- document.addEventListener('click',event=>{if(!n17Return||!state.modal||state.modal.type==='notifications'||document.getElementById('ig6-root'))return;const action=event.target.closest('[data-act]')?.dataset.act;if(action==='close'||(action==='shade'&&event.target.classList.contains('overlay'))){event.preventDefault();event.stopImmediatePropagation();n17Back()}},true);
+ modalContent=function(){let html=previous();if(n17Return&&!hasVisitorReturn()&&state.modal&&state.modal.type!=='notifications')html=html.replace('<div class="modalhead">',`<button type="button" class="v6-breadcrumb" data-act="n17-back" data-i18n-direct>← ${esc(n17Text('back'))}</button><div class="modalhead">`);return html};
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&n17Return&&!hasVisitorReturn()&&state.modal?.type!=='notifications'&&!document.getElementById('ig6-root')){event.preventDefault();event.stopImmediatePropagation();n17Back()}},true);
+ document.addEventListener('click',event=>{if(!n17Return||hasVisitorReturn()||!state.modal||state.modal.type==='notifications'||document.getElementById('ig6-root'))return;const action=event.target.closest('[data-act]')?.dataset.act;if(action==='close'||(action==='shade'&&event.target.classList.contains('overlay'))){event.preventDefault();event.stopImmediatePropagation();n17Back()}},true);
  window.addEventListener('illyrian:language-changed',()=>{const back=document.querySelector('[data-act="n17-back"]');if(back)back.textContent='← '+n17Text('back');if(state.modal?.type==='notifications'){const val=document.activeElement?.dataset?.val,act=document.activeElement?.dataset?.act,id=document.activeElement?.dataset?.id,scroll=document.querySelector('.n17-list')?.scrollTop||0;render({scroll:true});const list=document.querySelector('.n17-list');if(list)list.scrollTop=scroll;[...document.querySelectorAll('.n17-modal [data-act]')].find(el=>el.dataset.act===act&&(el.dataset.val||'')===(val||'')&&(el.dataset.id||'')===(id||''))?.focus({preventScroll:true})}else if(state.modal?.type==='v6-settings-alerts'){const active=document.activeElement,pref=active?.dataset?.v6Pref,action=active?.dataset?.act;render({scroll:true});const target=pref?[...document.querySelectorAll('#layer [data-v6-pref]')].find(el=>el.dataset.v6Pref===pref):action==='v6-settings-home'?document.querySelector('#layer [data-act="v6-settings-home"]'):null;target?.focus({preventScroll:true})}});
 })();
 
@@ -3430,6 +3508,111 @@ function p17HighlightItems(collection){
   return previousAction(action,id,val);
  };
  window.addEventListener('illyrian:language-changed',refresh);
+})();
+
+// Capture only profile journeys and leave the existing Reel and notification returns in charge.
+(function visitorProfileNavigation(){
+ const trail=[];
+ const previousOpen=openModal,previousClose=close,previousTab=tab;
+ const current=()=>state.reelOpen?{type:'reel'}:state.modal;
+ const same=(a,b)=>a&&b&&a.type===b.type&&a.id===b.id;
+ hasVisitorReturn=()=>same(trail.at(-1)?.target,current());
+ function remember(target,external=null){
+  const el=document.activeElement;
+  const layer=$('#layer');
+  trail.push({
+   target,external,modal:state.modal,story:state.story,paused:state.v6StoryPaused,section:state.v11PersonTab,menu:state.visitorMenu,
+   scrolls:['.modal','#v6-chat-scroll','.n17-list','#v6-inbox-list'].map(selector=>[selector,layer.querySelector(selector)?.scrollTop||0]),
+   action:el?.dataset.act,item:el?.dataset.id,value:el?.dataset.val,
+   fields:[...layer.querySelectorAll('input[id]:not([type=file]),textarea[id]')].map(input=>[input.id,input.value])
+  });
+  if(trail.length>8)trail.shift();
+ }
+ function restore(){
+  const from=trail.at(-1);
+  if(!same(from?.target,current()))return false;
+  trail.pop();
+  state.modal=from.modal;state.story=from.story;state.v6StoryPaused=from.paused;state.reelOpen=false;
+  state.v11PersonTab=from.section;state.visitorMenu=from.menu;
+  render({scroll:true});
+  const layer=$('#layer');
+  for(const [selector,value] of from.scrolls){const area=layer.querySelector(selector);if(area)area.scrollTop=value}
+  for(const [id,value] of from.fields){const field=document.getElementById(id);if(field)field.value=value}
+  if(from.external){
+   const {panel,opener,background}=from.external;
+   for(const [element,inert] of background)if(element.isConnected)element.inert=inert;
+   panel.hidden=false;panel.inert=false;opener.focus({preventScroll:true});
+  }else{
+   [...layer.querySelectorAll('[data-act]')].find(node=>node.dataset.act===from.action&&node.dataset.id===from.item&&node.dataset.val===from.value)?.focus({preventScroll:true});
+  }
+  return true;
+ }
+ openModal=function(type,id){
+  const next={type,id},source=current();
+  const enteringPerson=type==='user-profile'&&!same(next,source);
+  const leavingPerson=source?.type==='user-profile'&&['visitor-photo','p17-post','comments','chat'].includes(type);
+  const enteringComments=type==='comments'&&source?.type==='p17-post'&&same(trail.at(-1)?.target,source);
+  if((enteringPerson&&source?.type!=='reel'&&(source||state.story))||leavingPerson||enteringComments){
+   remember(next);
+  }
+  if(enteringPerson){state.v11PersonTab='posts';state.visitorMenu=null}
+  return previousOpen(type,id);
+ };
+ close=function(){
+  if(restore())return;
+  // Reel-origin profile navigation has its own return and can sit above this trail.
+  if(!(state.modal?.type==='user-profile'&&trail.at(-1)?.target.type==='reel'))trail.length=0;
+  return previousClose();
+ };
+ tab=function(id){trail.length=0;return previousTab(id)};
+ document.addEventListener('click',event=>{
+  const opener=event.target.closest('[data-ily-panel-person]');
+  const panel=opener?.closest('#ilc-root,#ilp-root');
+  const id=opener?.dataset.ilyPanelPerson;
+  if(!panel||panel.hidden||panel.inert||!people.some(person=>person.id===id))return;
+  const background=[...document.querySelectorAll('#phone > #screen,#phone > #navbar,#phone > .head,#phone > .statusbar,#phone > .homebar,#phone > .island')].map(el=>[el,el.inert]);
+  remember({type:'user-profile',id},{panel,opener,background});
+  panel.inert=true;panel.hidden=true;
+  state.v11PersonTab='posts';state.visitorMenu=null;
+  previousOpen('user-profile',id);
+ },true);
+ const previousAction=v8Action;
+ v8Action=function(action,id,val){
+  if(action==='user-profile'&&!id&&v11PeopleDetails[val]){
+   openModal('user-profile',val);return true;
+  }
+  if(action==='reel-close'&&restore())return true;
+  const p=state.modal?.type==='user-profile'&&people.find(person=>person.id===state.modal.id);
+  if(!p)return previousAction(action,id,val);
+  if(action==='visitor-options'){
+   const show=state.visitorMenu!==p.id;
+   state.visitorMenu=show?p.id:null;
+   $('#visitor-safety').hidden=!show;
+   $('[data-act="visitor-options"]').setAttribute('aria-expanded',String(show));
+   return true;
+  }
+  if(action==='visitor-photo'||action==='visitor-post'||action==='visitor-reel'){
+   if(state.blocked.includes(p.id))return true;
+   if(action==='visitor-photo'&&visitorPhotos(p.id).some(photo=>String(photo.index)===id)){
+    openModal('visitor-photo',p.id+':'+id);
+   }
+   if(action==='visitor-post'&&visitorPosts(p.id).some(post=>String(post.id)===id))openModal('p17-post',id);
+   if(action==='visitor-reel'&&reels[Number(id)]?.profileId===p.id){
+    remember({type:'reel'});
+    nearReelScope=reels.flatMap((reel,index)=>reel.profileId===p.id?[index]:[]);
+    v4Action('open-reels',id,val);
+   }
+   return true;
+  }
+  return previousAction(action,id,val);
+ };
+ const previousModal=modalContent;
+ modalContent=function(){
+  if(state.modal?.type!=='visitor-photo')return previousModal();
+  const [id,index]=state.modal.id.split(':');
+  const photo=state.blocked.includes(id)?null:visitorPhotos(id).find(item=>String(item.index)===index);
+  return photo?drawer(photo.title,`<div class="p17-viewer"><img class="p17-viewer-photo" src="${esc(photo.src)}" alt="${esc(photo.title)}"></div>`):'';
+ };
 })();
 
 render();
