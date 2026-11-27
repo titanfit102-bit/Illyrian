@@ -256,7 +256,6 @@
 .v7-hero p{text-align:center;color:#f4dbe3;line-height:1.55;max-width:290px;font-size:12px;margin:0;position:relative;z-index:1}
 .v7-main{flex:1;display:flex;flex-direction:column;padding:21px 23px 28px;gap:11px}
 .v7-topline{display:flex;align-items:center;justify-content:space-between;gap:9px;color:var(--muted);font-size:10px;font-weight:700;margin-bottom:3px}
-.v7-kicker{text-transform:uppercase;letter-spacing:2px;color:var(--red);font-size:10px;font-weight:850}
 .v7-h2{margin:4px 0 6px;font-size:24px;letter-spacing:-.6px;line-height:1.15}
 .v7-p{margin:0 0 8px;color:var(--muted);font-size:12px;line-height:1.55}
 .v7-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:15px;margin:5px 0}
@@ -1158,12 +1157,12 @@ function v7ResetSocialStore(fullTrial=false){
 
 const v7Logo=()=>document.querySelector('.side-logo')?.getAttribute('src')||'';
 const v7LogoImg=()=>`<img src="${v7Logo()}" alt="Logo zyrtare ILLYRIAN" />`;
-function v7Layout(head,inside){return `<div class="v7-mini-top">${v7LogoImg()}<strong>ILLYRIAN</strong><button type="button" data-v7="welcome">Kthehu ↩</button></div><div class="v7-main"><div class="v7-kicker"> v1.7 · Vetëm simulim</div>${head}${inside}</div>`}
+function v7Layout(head,inside){return `<div class="v7-mini-top">${v7LogoImg()}<strong>ILLYRIAN</strong><button type="button" data-v7="welcome">Kthehu ↩</button></div><div class="v7-main">${head}${inside}</div>`}
 function v7Render(){const el=$('#v7-auth');if(!el)return;
  if(v7.stage==='closed'){el.classList.remove('visible');el.innerHTML='';el.setAttribute('hidden','');return}
  el.removeAttribute('hidden');el.classList.add('visible');let html='';
  if(v7.stage==='welcome'){
- html=`<div class="v7-hero"><div class="v7-glow"></div><div class="v7-glow two"></div><img class="v7-hero-logo" src="${v7Logo()}" alt="Logo zyrtare ILLYRIAN" /><div class="v7-word">ILLYRIAN</div><h1>Njerëzit tanë.<br>Mundësi pa kufij.</h1><p>Rrjeti social dhe komunitar që lidh shqiptarët, kudo që janë.</p></div><div class="v7-main"><div class="v7-topline"><span>✦ Rrjeti yt, komuniteti yt</span><span>Prototip interaktiv</span></div><button type="button" class="v7-btn" data-v7="signup">Krijo profil →</button><button type="button" class="v7-btn secondary" data-v7="login">Hyr në llogarinë </button><button type="button" class="v7-btn plain" data-v7="guest">Shiko aplikacionin si vizitor</button><p class="v7-guest">Nuk krijohen llogari reale. Nuk kërkohen ose transmetohen të dhëna personale.</p></div>`;
+ html=`<div class="v7-hero"><div class="v7-glow"></div><div class="v7-glow two"></div><img class="v7-hero-logo" src="${v7Logo()}" alt="Logo zyrtare ILLYRIAN" /><div class="v7-word">ILLYRIAN</div><h1>Njerëzit tanë.<br>Mundësi pa kufij.</h1><p>Rrjeti social dhe komunitar që lidh shqiptarët, kudo që janë.</p></div><div class="v7-main"><button type="button" class="v7-btn" data-v7="signup">Krijo profil →</button><button type="button" class="v7-btn secondary" data-v7="login">Hyr në llogarinë </button><button type="button" class="v7-btn plain" data-v7="guest">Shiko aplikacionin si vizitor</button><p class="v7-guest">Nuk krijohen llogari reale. Nuk kërkohen ose transmetohen të dhëna personale.</p></div>`;
  }
  if(v7.stage==='signup'){
  html=v7Layout(`<h1 class="v7-h2">Krijo profil prove</h1><p class="v7-p">Mjafton një emër dhe qytet. Pa email dhe pa fjalëkalim.</p>`, `<div class="v7-field"><label for="v7-name">Emri që do të shfaqet</label><input id="v7-name" maxlength="35" autocomplete="off" placeholder="P.sh. Ardi K." value="${esc(v7.name)}"></div><div class="v7-field"><label for="v7-city">Qyteti</label><select id="v7-city">${['Tiranë','Prishtinë','Milano','Romë','Londër','Berlin','Tjetër'].map(c=>`<option ${v7.city===c?'selected':''}>${c}</option>`).join('')}</select></div><div class="v7-note">✦ Gjithçka mbetet në shfletuesin tënd, nëse ruajtja lokale lejohet. Mos vendos të dhëna të ndjeshme.</div><button class="v7-btn" data-v7="start-onboarding">Vazhdo →</button><button class="v7-btn plain" data-v7="welcome">Anulo</button>`);

@@ -31,6 +31,17 @@ async function openReels(page) {
   return overlay;
 }
 
+test('Welcome presents entry choices and explains local account behavior when opened', async ({page}) => {
+  await page.goto('/ILLYRIAN_DEMO_v1.7.html');
+  const entry = page.locator('#v7-auth');
+  await expect(entry.getByText('Prototip interaktiv')).toHaveCount(0);
+  await expect(entry.locator('[data-v7="signup"]')).toBeVisible();
+  await expect(entry.locator('[data-v7="guest"]')).toBeVisible();
+  await entry.locator('[data-v7="login"]').click();
+  await expect(entry.getByText('v1.7 · Vetëm simulim')).toHaveCount(0);
+  await expect(entry.getByText(/Nuk ka autentikim real/)).toBeVisible();
+});
+
 for (const [width,height] of sizes) {
   test('Reels X and Create action do not overlap - '+width+'x'+height, async ({page}) => {
     await openDemo(page,width,height);
