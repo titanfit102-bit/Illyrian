@@ -1,5 +1,10 @@
 # ILLYRIAN — security register
 
+### Local verification — 27 November 2026 (DEMO scope)
+
+- Base `a54344281b747d7d2be550f1a614b581c2840ba8` plus the local test fixture reload recorded in [CURRENT_STATE](../../CURRENT_STATE.md). The targeted Playwright run passed ILY-SEC-01 trial cancel/fresh, ILY-SEC-02 group preview scoping and ILY-SEC-03 reset/quota recovery in sq/en/it. Execution used system Chromium 156. Remote and physical acceptance remain open.
+- Local detector self-test/current-tree scan and JS syntax/vendor parity passed. Locked dependency audit exited 0 at the high threshold and reported one moderate i18next advisory. The dependency and vendor asset were kept pinned. GitHub Actions API access returned 403. The remote failures remain undiagnosed.
+
 ### Independent adversarial audit remediation — 23 November 2026 (DEMO scope)
 PDF `ILLYRIAN_Independent_Security_Audit(2).pdf` audited older `3281949` (22 Nov), not current HEAD. Source verification on newer branch confirmed three local-state behaviors and applied bounded fixes in `b1534484bb73f38ccf40b57f65f0e5986e565508`:
 - **ILY-SEC-01 CODE CHANGED, acceptance OPEN:** onboarding no longer reattributes prior posts; existing local trial prompts for explicit fresh trial or Cancel, preserving prior trial on cancel. Fresh trial removes only named social/creator/session stores, not Shop/Plans/Connections/language. Multi-profile Alfa/Beta end-to-end test added but not yet executed successfully.

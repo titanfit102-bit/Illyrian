@@ -2282,6 +2282,8 @@ for(const [lang,warning,confirm] of [
    for(const [k,v] of Object.entries(data))localStorage.setItem(k,v);
    return data;
   },keys);
+  // Load the seeded core snapshot before testing quota recovery on reset.
+  await page.reload({waitUntil:'load'});
   await page.locator('#navbar [data-act="tab"][data-val="profile"]').click();
   await page.locator('#phone > .head [data-ily-profile-settings]').click();
   await page.locator('#layer [data-act="v6-settings-section"][data-val="about"]').click();
