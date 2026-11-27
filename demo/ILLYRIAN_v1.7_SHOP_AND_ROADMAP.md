@@ -26,12 +26,13 @@
 
 ### Mundësi — thjeshtimi i miratuar më 27 nëntor 2026
 
-- Menuja mban **Tregu** dhe **Interesat e mia**. Ky i fundit hap preferencën private ekzistuese dhe ruan zgjedhjen e afatin në shfletues.
-- Biznese, Punë dhe Komunitete hapen nga **Kërko**, Shërbime nga **Tregu**, dhe Plane & Aktivitete nga **Kalendari**. Ky vendim zëvendëson menunë e mëparshme me shtatë hyrje.
+- Menuja mban **Illyrian Shop** dhe **Interesat e mia**. Ky i fundit hap preferencën private ekzistuese dhe ruan zgjedhjen e afatin në shfletues.
+- Illyrian Shop, Punë dhe Komunitete hapen nga **Kërko**. Bizneset dhe shërbimet shfletohen brenda **Illyrian Shop**. Plane & Aktivitete hapen nga **Kalendari**.
 
-### Tregu — pamja e miratuar më 27 nëntor 2026
+<a id="tregu--pamja-e-miratuar-më-27-nëntor-2026"></a>
+### Illyrian Shop — dyqane, oferta dhe shërbime
 
-- Tregu nga Mundësi dhe Kërko hap katalogun ekzistues të Shop. Faqja hyrëse ka qytet manual, kërkim, kategori, ofertë të veçuar, ofertat e fundit, dyqanet e rekomanduara dhe gjashtë kategori me foto. Kërkimi ose filtrimi shfaq rezultatet në dy kolona.
+- Illyrian Shop nga Mundësi dhe Kërko hap të njëjtin katalog. Faqja hyrëse ka qytet manual, kërkim, kategori, ofertë të veçuar, ofertat e fundit, dyqanet e rekomanduara dhe gjashtë kategori me foto. Kërkimi ose filtrimi shfaq rezultatet në dy kolona.
 - Prekja e kartës hap detajet e listimit. Zemra ruan listimin lokalisht dhe filtri «Vetëm të ruajturat» i gjen përsëri. Klikimi i dyqanit hap profilin ekzistues dhe ofertat e tij. Numrat e kategorive e dyqaneve dalin nga katalogu; ulja kërkon çmim të mëparshëm.
 - Butoni **+** hap formularin ekzistues me nënkategori opsionale produkti dhe gjendje për produktet ose makinat. Ruhen kodet e kategorive, shporta, kërkesat, lidhjet sociale, Shop Plus dhe konfirmimet e veprimeve lokale. Nuk shtohen verifikime shitësish ose shërbime reale.
 
@@ -45,7 +46,7 @@
 
 - Një fushë kërkimi dhe një rresht kategorish. Katër shkurtoret zgjedhin filtrat ekzistues. Sugjerimet shfaqen në pamjen fillestare dhe hiqen gjatë kërkimit.
 - Rezultatet përfshijnë postime dhe Reels përveç drejtorisë ekzistuese. Numri llogaritet nga kartat e shfaqura. Postimet në telefon të ngushtë rrinë në një kolonë dhe mund të renditen sipas kohës ose pëlqimeve.
-- **Biznese** filtron profilet dhe shërbimet e bizneseve, me kërkesë kontakti lokale. **Tregu** hap katalogun me listime, çmime dhe dyqane. Dy hyrjet mbivendosen te zbulimi i dyqaneve dhe profilet e tyre. Drejtoria dhe katalogu në këtë version përdorin të dhëna shembull të veçanta. Për aplikacionin real, [SH1-A–D](#shop-1--marketplace) përcakton një model dhe katalog të përbashkët.
+- **Illyrian Shop** zë vendin e shkurtoreve të mëparshme Biznese dhe Tregu te Kërko. Brenda katalogut mund të kërkosh dyqane dhe oferta sipas emrit ose qytetit, të hapësh profilin e dyqanit dhe të provosh kontaktin lokal. Profilet e mëparshme, ndjekjet dhe ruajtjet hapin rrjedhat ekzistuese të Shop. Për aplikacionin real, [SH1-A–D](#shop-1--marketplace) përcakton një model dhe katalog të përbashkët.
 - Kartat hapin profile, komunitete, listime, vende pune, postime dhe Reels përmes rrjedhave ekzistuese. Ndjekja, anëtarësimi, aplikimet dhe ndërveprimet mbeten lokale. Kthimi nga një rezultat ruan kërkimin dhe filtrin. Shop, Privatësia/Harta dhe Besimi/Menaxhimi mbeten të arritshme pas rezultateve.
 
 ### Messages reference — 22 nëntor 2026

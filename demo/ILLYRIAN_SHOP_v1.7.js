@@ -20,7 +20,9 @@
   {id:'s2',kind:'Shërbime',workField:'tech',name:'Riparim celulari',store:'Phone Lab',city:'Prishtinë',price:20,unit:'nga',emoji:'📱',description:"Çmim orientues; ofruesi konfirmon koston."},
   {id:'mkt-laptop',kind:'Produkte',marketGroup:'Elektronikë',condition:'used',name:'Laptop Studio 14″',store:'Elektro Albania',city:'Tiranë',price:650,previousPrice:820,unit:'copë',emoji:'💻',description:'Laptop 14″ për punë dhe studime, me karikues. Bateria dhe garancia mund të diskutohen me shitësin.'},
   {id:'mkt-sofa',kind:'Produkte',marketGroup:'Shtëpi & Jetë',condition:'new',name:'Divan gri trevendësh',store:'Shtëpia Noma',city:'Durrës',price:340,unit:'copë',emoji:'🛋️',description:'Divan me tapiceri gri dhe jastëkë të lëvizshëm.'},
-  {id:'mkt-sport',kind:'Produkte',marketGroup:'Sport & Hobi',condition:'new',name:'Pesha stërvitjeje dhe top',store:'Sport Arena',city:'Tiranë',price:42,unit:'set',emoji:'🏀',description:'Set për ushtrime në shtëpi, me dy pesha dhe një top basketbolli.'}
+  {id:'mkt-sport',kind:'Produkte',marketGroup:'Sport & Hobi',condition:'new',name:'Pesha stërvitjeje dhe top',store:'Sport Arena',city:'Tiranë',price:42,unit:'set',emoji:'🏀',description:'Set për ushtrime në shtëpi, me dy pesha dhe një top basketbolli.'},
+  {id:'svc-alba',kind:'Shërbime',workField:'restaurant',name:'Kafe për takime dhe evente',store:'Alba Coffee',city:'Milano',price:45,unit:'nga',emoji:'☕',description:'Kafe dhe ambient për takime në grup.'},
+  {id:'svc-shije',kind:'Shërbime',workField:'restaurant',name:'Menu shqiptare për grupe',store:'Shije Shqip',city:'Romë',price:24,unit:'nga',emoji:'🍽️',description:'Menu për dreka dhe darka në grup.'}
  ];
  function read(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch{return {}}}
  // Detect observed cross-tab changes without changing the separate Shop Plus storage.
@@ -35,7 +37,8 @@
   requests:Array.isArray(restored.requests)?restored.requests.slice(0,30):[]};
  let opener=null, layer=null, toastTimer=null, browsePosition=null, workPreset=null, openedFromWork=false;
  const shopTrail=[];
- const all=()=>[...state.listings,...SEED];
+ const directoryOffers=()=>window.IllyrianBusinessDirectory?.offers()||[];
+ const all=()=>[...state.listings,...SEED,...directoryOffers()];
  const clean=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const shopMessage=(key,fallback)=>window.IllyrianI18n?.t('shop:'+key)||fallback;
  const money=n=>{const v=Number(n||0),locale=window.IllyrianI18n?.language||'it';return new Intl.NumberFormat(locale,{style:'currency',currency:'EUR',minimumFractionDigits:v%1?2:0,maximumFractionDigits:2}).format(v)};
@@ -48,15 +51,15 @@
   return normalize([p.name,p.store,p.city,p.kind||p.type,p.description||p.details,group,...labels].join(' '));
  };
  // Presentation only: no catalog/state is copied between Shop and Shop Plus.
- const businessProfile=(name,rows)=>{
+ const businessProfile=(name,rows,profile)=>{
   const known=['Market Arbër','Phone Lab'].includes(name);
-  const cities=[...new Set(rows.map(p=>typeof p.city==='string'?p.city:'').filter(Boolean))];
+  const cities=profile?[profile.city]:[...new Set(rows.map(p=>p.city).filter(city=>typeof city==='string'&&city))];
   const kinds=[...new Set(rows.map(p=>p.kind||p.type))];
   const stock=rows.filter(p=>p.type==='Produkte'&&Number.isFinite(p.quantity)&&p.quantity>0).length;
-  return `<section class="ils-business-profile"><span data-i18n-direct>${clean(shopMessage('businessDemo',"Profil biznesi"))}</span><h2 data-user-content>${clean(name)}</h2><p data-i18n-direct>${clean(shopMessage('businessFictional','Të dhëna fiktive; identiteti nuk është verifikuar.'))}</p><p data-ily-business-status data-i18n-direct>${clean(window.IllyrianI18n?.t('identity:declared')||"Biznes i deklaruar")}</p><button type="button" data-ily-identity-guide data-i18n-direct>${clean(window.IllyrianI18n?.t('identity:guideLink')||'Kupto statusin e biznesit')}</button><dl><dt data-i18n-direct>${clean(shopMessage('city','Qyteti'))}</dt><dd data-user-content>${clean(cities.join(', '))}</dd><dt data-i18n-direct>${clean(shopMessage('businessHours','Orari'))}</dt><dd data-hours data-i18n-direct>${clean(shopMessage(known?'hoursExample':'hoursUnknown',known?'Hën–Sht 09:00–18:00 (shembull)':'Orari nuk është dhënë'))}</dd><dt data-i18n-direct>${clean(shopMessage('businessLocation','Vendndodhja opsionale'))}</dt><dd data-i18n-direct>${clean(shopMessage('locationPrivate','Adresa e saktë nuk është publikuar. GPS nuk kërkohet.'))}</dd></dl><p data-contact data-i18n-direct>${clean(shopMessage('contactDemo','Kontakt vetëm në simulim. Nuk dërgohet mesazh real.'))}</p><p data-i18n-direct>${kinds.map(x=>clean(categoryLabel(x))).join(' · ')}</p><p data-i18n-direct>${rows.length} ${clean(shopMessage('businessOffers',"oferta"))} · ${stock?stock+' '+clean(shopMessage('businessStock',"oferta me stok")):clean(shopMessage('availabilityUnknown','Disponueshmëria nuk është konfirmuar'))}</p></section>`;
+  return `<section class="ils-business-profile"><span data-i18n-direct>${clean(shopMessage('businessDemo',"Profil biznesi"))}</span><h2 data-user-content>${clean(name)}</h2>${profile?`<p data-user-content>${clean(profile.sub)}</p>`:''}<p data-i18n-direct>${clean(shopMessage('businessFictional','Të dhëna fiktive; identiteti nuk është verifikuar.'))}</p><p data-ily-business-status data-i18n-direct>${clean(window.IllyrianI18n?.t('identity:declared')||"Biznes i deklaruar")}</p><button type="button" data-ily-identity-guide data-i18n-direct>${clean(window.IllyrianI18n?.t('identity:guideLink')||'Kupto statusin e biznesit')}</button><dl><dt data-i18n-direct>${clean(shopMessage('city','Qyteti'))}</dt><dd data-user-content>${clean(cities.join(', '))}</dd><dt data-i18n-direct>${clean(shopMessage('businessHours','Orari'))}</dt><dd data-hours data-i18n-direct>${clean(shopMessage(known?'hoursExample':'hoursUnknown',known?'Hën–Sht 09:00–18:00 (shembull)':'Orari nuk është dhënë'))}</dd><dt data-i18n-direct>${clean(shopMessage('businessLocation','Vendndodhja opsionale'))}</dt><dd data-i18n-direct>${clean(shopMessage('locationPrivate','Adresa e saktë nuk është publikuar. GPS nuk kërkohet.'))}</dd></dl><p data-contact data-i18n-direct>${clean(shopMessage('contactDemo','Kontakt vetëm në simulim. Nuk dërgohet mesazh real.'))}</p><p data-i18n-direct>${kinds.map(x=>clean(categoryLabel(x))).join(' · ')}</p><p data-i18n-direct>${rows.length} ${clean(shopMessage('businessOffers',"oferta"))} · ${stock?stock+' '+clean(shopMessage('businessStock',"oferta me stok")):clean(shopMessage('availabilityUnknown','Disponueshmëria nuk është konfirmuar'))}</p></section>`;
  };
  window.IllyrianShopDiscovery=Object.freeze({searchText,businessProfile});
- const price=p=>p.kind==='Punë'?(Number(p.price)>0?money(p.price)+' '+(p.salaryPeriod==='hour'?workText('workHour','/orë'):clean(shopMessage('salaryBasis','/muaj · orientuese'))):clean(shopMessage('salaryUnknown','Paga nuk është deklaruar'))):money(p.price)+(p.kind==='Banesa me qira'?'/muaj':p.unit==='nga'?' nga':'');
+ const price=p=>p.directoryOffer&&p.price===null?clean(shopMessage('directoryOfferPrice','Çmim me kërkesë')):p.kind==='Punë'?(Number(p.price)>0?money(p.price)+' '+(p.salaryPeriod==='hour'?workText('workHour','/orë'):clean(shopMessage('salaryBasis','/muaj · orientuese'))):clean(shopMessage('salaryUnknown','Paga nuk është deklaruar'))):money(p.price)+(p.kind==='Banesa me qira'?'/muaj':p.unit==='nga'?' nga':'');
  const persistentData=()=>({listings:state.listings,cart:state.cart,orders:state.orders,requests:state.requests,saved:state.saved});
  const persist=()=>{try{
   if(localStorage.getItem(KEY)!==expectedRaw){
@@ -69,9 +72,14 @@
  // Keep the on-screen and stored Shop state consistent if persistence is denied (quota/private mode).
  const transact=change=>{const before=JSON.stringify(persistentData());change();if(persist())return true;Object.assign(state,JSON.parse(before));return false};
  const byId=id=>all().find(p=>p.id===id);
- const toggleSaved=id=>Boolean(byId(id))&&transact(()=>{
-  state.saved=state.saved.includes(id)?state.saved.filter(item=>item!==id):[id,...state.saved].slice(0,100);
- });
+ const isSaved=id=>byId(id)?.directoryOffer?Boolean(window.IllyrianBusinessDirectory?.offerSaved(id)):state.saved.includes(id);
+ function toggleSaved(id,input){
+  const item=byId(id);if(!item)return false;
+  if(item.directoryOffer)return window.IllyrianBusinessDirectory?.saveOffer(id,input,notify);
+  return transact(()=>{
+   state.saved=state.saved.includes(id)?state.saved.filter(entry=>entry!==id):[id,...state.saved].slice(0,100);
+  });
+ }
  const workCatalog=window.IllyrianWorkFields||[];
  const workFieldCodes=workCatalog.map(([code])=>code);
  const workText=(key,fallback)=>clean(window.IllyrianI18n?.t('discover:'+key)||fallback);
@@ -79,11 +87,19 @@
  const matches=(p)=>{
   const q=normalize(state.query).trim();
   const text=searchText(p);
-  return (!q||q.split(/\s+/).every(word=>text.includes(word)))&&categoryMatches(p,state.category)&&(state.city==='Të gjitha'||p.city===state.city)&&(!state.store||p.store===state.store)&&(!state.onlySaved||state.saved.includes(p.id));
+  return (!q||q.split(/\s+/).every(word=>text.includes(word)))&&categoryMatches(p,state.category)&&(state.city==='Të gjitha'||p.city===state.city)&&(!state.store||p.store===state.store)&&(!state.onlySaved||isSaved(p.id));
  };
  const storeName=p=>typeof p.store==='string'?p.store:'';
  const visible=()=>{const x=all().filter(matches);if(state.sort==='price-low')x.sort((a,b)=>a.price-b.price);if(state.sort==='price-high')x.sort((a,b)=>b.price-a.price);if(state.sort==='store')x.sort((a,b)=>storeName(a).localeCompare(storeName(b),'sq')||String(a.id??'').localeCompare(String(b.id??''),'sq'));return x};
- const shops=()=>[...new Set(visible().map(storeName).filter(Boolean))];
+ const directoryProfiles=()=>window.IllyrianBusinessDirectory?.profiles()||[];
+ const profileFor=name=>directoryProfiles().find(profile=>profile.name===name);
+ function shops(rows){
+  const terms=normalize(state.query).trim().split(/\s+/);
+  const profiles=state.category==='Të gjitha'&&!state.onlySaved?directoryProfiles().filter(profile=>
+   (!state.store||state.store===profile.name)&&(state.city==='Të gjitha'||state.city===profile.city)&&
+   terms.every(term=>normalize([profile.name,profile.city,profile.sub].join(' ')).includes(term))):[];
+  return [...new Set([...rows.map(storeName),...profiles.map(profile=>profile.name)].filter(Boolean))];
+ }
  const cartCount=()=>Object.values(state.cart).reduce((a,b)=>a+Math.min(99,Math.max(0,Number(b)||0)),0);
  const cartItems=()=>Object.entries(state.cart).map(([id,qty])=>({p:byId(id),qty:Math.min(99,Math.max(0,Number(qty)||0))})).filter(x=>x.p&&x.p.kind==='Produkte'&&x.qty>0);
  const cartTotal=()=>cartItems().reduce((n,x)=>n+x.p.price*x.qty,0);
@@ -124,7 +140,7 @@
   return {markup:price(p)+(hasDiscount?` <del>${money(previous)}</del>`:''),discount:hasDiscount?Math.floor((previous-current)/previous*100):0};
  };
  const tile=p=>{
-  const picture=listingImage(p),favorite=state.saved.includes(p.id),prices=articlePrices(p);
+  const picture=listingImage(p),favorite=isSaved(p.id),prices=articlePrices(p);
   return `<article class="ils-card ils-market-card">
    <span class="ils-illustration" aria-hidden="true">${picture?`<img src="${picture}" alt="" loading="lazy">`:clean(p.emoji||'📦')}</span>
    <div class="ils-card-main"><h3><button type="button" class="ils-market-detail" data-ils="detail" data-id="${clean(p.id)}" data-user-content>${clean(p.name)}</button></h3><strong>${prices.markup}</strong>
@@ -135,13 +151,13 @@
    <button type="button" class="ils-favorite" data-ils="favorite" data-id="${clean(p.id)}" aria-pressed="${favorite}" data-i18n-direct aria-label="${marketText(favorite?'marketUnsave':'marketSave',favorite?'Hiq nga të ruajturat':'Ruaj listimin')} · ${clean(p.name)}">${icon('heart',20)}</button>
   </article>`;
  };
- const citySelect=()=>`<label class="ils-market-place">${icon('pin',19)}<select id="ils-city" aria-label="${marketText('city','Qyteti')}" data-i18n-direct>${CITIES.map(c=>`<option value="${clean(c)}" ${state.city===c?'selected':''}>${c==='Të gjitha'?marketText('marketAllCities','Të gjitha qytetet'):clean(c)}</option>`).join('')}</select></label>`;
- const header=()=>`<header class="ils-top"><button type="button" data-ils="back" class="ils-back" aria-label="${marketText('marketBack','Kthehu')}">${icon('back',24)}</button><div><strong data-i18n-direct>${marketText('marketTitle','Tregu')}</strong></div>${state.view==='browse'?citySelect():''}<button type="button" data-ils="cart" class="ils-cart" aria-label="${marketText('openCart','Hap shportën')}">${icon('cart',19)}<b>${cartCount()}</b></button>${state.view==='browse'?`<button type="button" data-ils="sell" class="ils-market-add" data-i18n-direct aria-label="${marketText('marketAdd','Shto shpallje')}">${icon('plus',22)}</button>`:''}</header>`;
+ const citySelect=()=>`<label class="ils-market-place">${icon('pin',19)}<select id="ils-city" aria-label="${marketText('city','Qyteti')}" data-i18n-direct>${[...CITIES,'Milano','Romë'].map(c=>`<option value="${clean(c)}" ${state.city===c?'selected':''}>${c==='Të gjitha'?marketText('marketAllCities','Të gjitha qytetet'):clean(c)}</option>`).join('')}</select></label>`;
+ const header=()=>`<header class="ils-top"><button type="button" data-ils="back" class="ils-back" aria-label="${marketText('marketBack','Kthehu')}">${icon('back',24)}</button><div><strong data-i18n-direct>${marketText('marketTitle','Illyrian Shop')}</strong></div>${state.view==='browse'?citySelect():''}<button type="button" data-ils="cart" class="ils-cart" aria-label="${marketText('openCart','Hap shportën')}">${icon('cart',19)}<b>${cartCount()}</b></button>${state.view==='browse'?`<button type="button" data-ils="sell" class="ils-market-add" data-i18n-direct aria-label="${marketText('marketAdd','Shto shpallje')}">${icon('plus',22)}</button>`:''}</header>`;
  function marketLanding(data){
   const featured=['mkt-laptop','p4','mkt-sofa','c1','mkt-sport','p1','s1'];
   const saved=state.listings.slice(0,3);
   const latest=[...saved,...featured.map(id=>data.find(p=>p.id===id)).filter(Boolean)];
-  const stores=[...new Set(['Elektro Albania','Urban Steps','Market Arbër','Auto Durrësi',...shops()])].filter(name=>data.some(p=>storeName(p)===name)).slice(0,6);
+  const stores=[...new Set(['Elektro Albania',...directoryProfiles().map(profile=>profile.name),'Urban Steps','Market Arbër','Auto Durrësi',...shops(data)])].filter(name=>profileFor(name)||data.some(p=>storeName(p)===name)).slice(0,6);
   const sections=[['Elektronikë','electronics'],['Veshje','clothing'],['Shtëpi & Jetë','home'],['Makina','cars'],['Sport & Hobi','sport'],['Shërbime','services']];
   return `<section class="ils-market-hero" style="--market-hero:url('./assets/market/electronics.webp')"><h2 data-i18n-direct>${marketText('marketHero','Teknologji për çdo ditë')}</h2><button type="button" class="ils-btn" data-ils="category" data-value="Elektronikë" data-i18n-direct>${marketText('marketViewOffers','Shiko ofertat')} →</button></section>
    <section><div class="ils-section-head"><h3 data-i18n-direct>${marketText('marketLatest','Ofertat më të fundit')}</h3><button type="button" class="ils-market-link" data-ils="offers" data-i18n-direct>${marketText('marketSeeAll','Shiko të gjitha')} →</button></div>
@@ -152,27 +168,41 @@
     <div class="ils-market-groups">${sections.map(([category,image])=>`<button type="button" data-ils="category" data-value="${clean(category)}" data-i18n-direct><img src="${marketImage(image)}" alt="" loading="lazy"><span><strong>${clean(marketLabel(category))}</strong><small>${data.filter(p=>categoryMatches(p,category)).length} ${marketText('offersView','oferta').toLocaleLowerCase(window.IllyrianI18n?.language||'sq')}</small></span></button>`).join('')}</div></section>`;
  }
  function browse(){
-  const data=visible(),foundShops=shops();
+  const data=visible(),foundShops=shops(data),promotion=state.store?'':window.IllyrianCommerce?.promotion(state.query)||'';
+  const showMatchedShops=!state.store&&Boolean(state.query.trim())&&foundShops.length>0;
+  const resultCount=state.discovery==='businesses'?foundShops.length:data.length+(showMatchedShops?foundShops.length:0);
   const landing=!state.showAll&&!state.query.trim()&&state.category==='Të gjitha'&&state.city==='Të gjitha'&&!state.store&&!state.onlySaved&&state.sort==='relevance'&&state.discovery==='offers';
   const controls=`<div class="ils-search-row"><label class="ils-search">${icon('search',21)}<input id="ils-search" type="search" placeholder="${marketText('marketSearch','Kërko produkte, kategori ose dyqane…')}" value="${clean(state.query)}" autocomplete="off" aria-label="${marketText('searchShop','Kërko në ILLYRIAN Shop')}" data-i18n-direct></label>
    <button type="button" id="ils-filters-toggle" class="ils-filter-toggle" data-ils="filters" aria-label="${marketText('marketFilters','Filtrat')}" aria-expanded="${state.showFilters}" aria-controls="ils-market-filters" data-i18n-direct>${icon('filters',21)}</button></div>
    <div class="ils-category" role="group" aria-label="${marketText('marketCategories','Kategoritë')}" data-i18n-direct>${marketGroups.map(([c,,symbol])=>`<button type="button" data-ils="category" data-value="${clean(c)}" class="${state.category===c?'selected':''}" aria-pressed="${state.category===c}">${icon(symbol,21)}<span>${clean(marketLabel(c))}</span></button>`).join('')}</div>
    <div id="ils-market-filters" class="ils-filter" ${state.showFilters?'':'hidden'} data-i18n-direct><label>${marketText('sortHeading','Renditja')}<select id="ils-sort">${[['relevance','relevance','Relevanca'],['price-low','priceLow','Çmimi më i ulët'],['price-high','priceHigh','Çmimi më i lartë'],['store','shopName','Emri i dyqanit']].map(([value,key,fallback])=>`<option value="${value}" ${state.sort===value?'selected':''}>${marketText(key,fallback)}</option>`).join('')}</select></label><label class="ils-only-saved"><input type="checkbox" id="ils-only-saved" ${state.onlySaved?'checked':''}> ${marketText('marketSaved','Vetëm të ruajturat')}</label></div>`;
-  const businesses=foundShops.length?foundShops.map(name=>`<article class="ils-seller"><h3 data-user-content>${clean(name)}</h3><p data-user-content>${clean([...new Set(data.filter(p=>storeName(p)===name).map(p=>p.city))].join(', '))}</p><button data-ils="business" data-value="${clean(name)}" data-i18n-direct>${marketText('viewBusiness','Shiko biznesin')}</button></article>`).join(''):`<p data-i18n-direct>${marketText('businessEmpty','Nuk u gjet biznes me këta filtra.')}</p>`;
+  const businesses=foundShops.length?foundShops.map(name=>`<article class="ils-seller"><h3 data-user-content>${clean(name)}</h3><p data-user-content>${clean([...new Set([profileFor(name)?.city,...data.filter(p=>storeName(p)===name).map(p=>p.city)].filter(Boolean))].join(', '))}</p><button data-ils="business" data-value="${clean(name)}" data-i18n-direct>${marketText('viewBusiness','Shiko biznesin')}</button></article>`).join(''):`<p data-i18n-direct>${marketText('businessEmpty','Nuk u gjet biznes me këta filtra.')}</p>`;
   const results=`<nav class="ils-discovery" aria-label="${marketText('discoveryViews','Pamjet e Tregut')}" data-i18n-direct>
    <button data-ils="offers" aria-pressed="${state.discovery==='offers'}">${marketText('offersView','Ofertat')}</button><button data-ils="businesses" aria-pressed="${state.discovery==='businesses'}">${marketText('businessesView','Bizneset')}</button></nav>
    ${state.store?`<div class="ils-selected-store"><strong data-user-content>${clean(state.store)}</strong><button data-ils="clear-store" data-i18n-direct>${marketText('marketClearStore','Hiq filtrin')} ×</button></div>`:''}
-   <div class="ils-section-head"><h3 data-i18n-direct>${data.length} ${marketText('marketResults','rezultate')}</h3><button class="ils-market-link" data-ils="market-home" data-i18n-direct>${marketText('marketReset','Pastro filtrat')}</button></div>
-   ${state.discovery==='businesses'?`<section id="ils-businesses">${businesses}</section>`:data.length?`<div class="ils-results">${data.map(tile).join('')}</div>`:`<div class="ils-empty" data-i18n-direct>${marketText('marketEmpty','Nuk u gjet asnjë listim. Provo filtra të tjerë.')}</div>`}`;
-  return controls+(landing?marketLanding(data):results)+`<div class="ils-actions">${btn('my',marketText('marketMyListings','Listimet e mia'),'ils-btn ils-secondary')}</div>`;
+   <div class="ils-section-head"><h3 data-i18n-direct>${resultCount} ${marketText('marketResults','rezultate')}</h3><button class="ils-market-link" data-ils="market-home" data-i18n-direct>${marketText('marketReset','Pastro filtrat')}</button></div>
+   ${state.discovery==='businesses'?`<section id="ils-businesses">${businesses}</section>`:
+    (showMatchedShops?`<section id="ils-businesses"><h3 data-i18n-direct>${marketText('businessesView','Bizneset')}</h3>${businesses}</section>`:'')+
+    (data.length?`<div class="ils-results">${data.map(tile).join('')}</div>`:showMatchedShops?'':`<div class="ils-empty" data-i18n-direct>${marketText('marketEmpty','Nuk u gjet asnjë listim. Provo filtra të tjerë.')}</div>`)}`;
+  return controls+(landing?marketLanding(data):results)+promotion+`<div class="ils-actions">${btn('my',marketText('marketMyListings','Listimet e mia'),'ils-btn ils-secondary')}</div>`;
  }
  function detail(){const p=byId(state.selected);if(!p)return '<div class="ils-empty">Listimi nuk ekziston.</div>';
   return `<button class="ils-text-link" data-ils="browse">← Kthehu te rezultatet</button><div class="ils-product-cover" aria-hidden="true">${listingImage(p)?`<img src="${listingImage(p)}" alt="">`:clean(p.emoji)}</div><span class="ils-kind">${clean(categoryLabel(p.kind))} · ${clean(p.city)}</span><h2 data-user-content>${clean(p.name)}</h2>${window.IllyrianGovernance?.reportButton('shop','listing',p.id,p.name)||''}<h3 class="ils-price">${articlePrices(p).markup}</h3><p class="ils-description" data-user-content>${clean(p.description)}</p><div class="ils-seller"><small>Shitësi / dyqani</small><strong data-user-content>${clean(storeName(p)||'Dyqan i papërcaktuar')}</strong><button data-ils="store" data-value="${clean(storeName(p))}">Shiko listimet e këtij dyqani →</button><button data-ils="business" data-value="${clean(storeName(p))}" data-i18n-direct>${clean(shopMessage('viewBusiness','Shiko biznesin'))}</button></div>
-   ${p.kind==='Produkte'?btn('add','+ Shto në shportë'):btn('contact',"Kërko informacion")}
+   ${p.kind==='Produkte'?btn('add','+ Shto në shportë'):btn('contact',clean(shopMessage('directoryOfferInquiry','Kërko informacion')))}
+   ${p.directoryOffer?`<button type="button" class="ils-btn ils-secondary" data-ils="favorite" data-id="${clean(p.id)}" aria-pressed="${isSaved(p.id)}" data-i18n-direct>${clean(shopMessage(isSaved(p.id)?'directoryOfferSaved':'directoryOfferSave',isSaved(p.id)?'Ruajtur':'Ruaje ofertën'))}</button>`:''}
    ${p.owned?btn('edit','Ndrysho listimin','ils-btn ils-secondary')+btn('delete','Fshi listimin','ils-btn ils-secondary'):''}
    <div class="ils-info"><strong>Transaksion </strong><p>Nuk ka pagesë reale, shpërndarje të dhënash apo verifikim shitësi. Kontakto vetëm brenda simulimit.</p></div>`;
  }
- function business(){const rows=all().filter(p=>storeName(p)===state.business);return `<button class="ils-text-link" data-ils="browse">← Kthehu te Shop</button>${businessProfile(state.business,rows)}${window.IllyrianBusinessPresentation?.staff('shop',state.business)||''}${window.IllyrianBusinessPresentation?.controls('shop',state.business)||''}<button class="ils-btn" data-ils="business-catalog" data-i18n-direct>${clean(shopMessage('businessCatalog','Shiko ofertat e biznesit'))}</button>${status()}`;}
+ function business(){
+  const name=state.business,rows=all().filter(p=>storeName(p)===name),profile=profileFor(name);
+  const following=profile&&window.IllyrianBusinessDirectory?.follows(profile.id);
+  return `<div class="ils-business-page">${businessProfile(name,rows,profile)}
+   <div class="ils-business-actions"><button type="button" class="ils-btn" data-ils="business-catalog" data-i18n-direct>${clean(shopMessage('businessCatalog','Shiko ofertat e biznesit'))}</button>
+    <button type="button" class="ils-btn ils-secondary" data-ils="business-contact" data-i18n-direct>${clean(shopMessage('businessContactAction','Kontakto biznesin'))}</button>
+    ${profile?`<button type="button" class="ils-btn ils-secondary" data-ils="business-follow" aria-pressed="${Boolean(following)}" data-i18n-direct>${clean(shopMessage(following?'businessFollowing':'businessFollow',following?'Duke ndjekur':'Ndiq biznesin'))}</button>`:''}
+   </div>${window.IllyrianBusinessPresentation?.staff('shop',name)||''}${window.IllyrianBusinessPresentation?.controls('shop',name)||''}${status()}</div>`;
+ }
+
  function syncKind(form){
   if(!form)return;
   const kind=form.elements.kind.value,job=kind==='Punë',input=form.elements.price;
@@ -250,9 +280,15 @@
   if(state.view==='browse'||openedFromWork)close();else returnToBrowse();
  }
  function notify(message){if(!layer)return;const old=layer.querySelector('.ils-toast');if(old)old.remove();const div=document.createElement('div');div.className='ils-toast';div.role='status';div.textContent=message;layer.appendChild(div);if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(()=>div.remove(),3500)}
- function show(){opener=document.activeElement;state.open=true;state.view='browse';Object.assign(state,{store:'',query:'',category:'Të gjitha',city:'Të gjitha',sort:'relevance',discovery:'offers',showFilters:false,showAll:false,onlySaved:false});browsePosition=null;workPreset=null;openedFromWork=false;shopTrail.length=0;layer=document.createElement('section');layer.id='illyrian-shop-layer';layer.className='ils-overlay';layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');layer.setAttribute('aria-label','ILLYRIAN Shop');document.querySelector('#phone')?.appendChild(layer);for(const sel of ['#screen','#navbar','.head']){const el=document.querySelector('#phone > '+sel);if(el)el.inert=true}render();layer.querySelector('[data-ils="back"]')?.focus({preventScroll:true});}
+ function show(query=''){opener=document.activeElement;state.open=true;state.view='browse';Object.assign(state,{store:'',query,category:'Të gjitha',city:'Të gjitha',sort:'relevance',discovery:'offers',showFilters:false,showAll:false,onlySaved:false});browsePosition=null;workPreset=null;openedFromWork=false;shopTrail.length=0;layer=document.createElement('section');layer.id='illyrian-shop-layer';layer.className='ils-overlay';layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');layer.setAttribute('aria-label','ILLYRIAN Shop');document.querySelector('#phone')?.appendChild(layer);for(const sel of ['#screen','#navbar','.head']){const el=document.querySelector('#phone > '+sel);if(el)el.inert=true}render();layer.querySelector('[data-ils="back"]')?.focus({preventScroll:true});}
  function close(){state.open=false;layer?.remove();layer=null;for(const sel of ['#screen','#navbar','.head']){const el=document.querySelector('#phone > '+sel);if(el)el.inert=false}if(opener?.isConnected)opener.focus({preventScroll:true});else document.querySelector('[data-ilshop-open],#navbar button')?.focus({preventScroll:true});window.dispatchEvent(new CustomEvent('illyrian:shop:closed',{detail:{source:'shop'}}));}
- function openFromEntry(event){event.preventDefault();event.stopPropagation();if(!state.open)show();}
+ function openFromEntry(event){
+  event.preventDefault();event.stopPropagation();
+  if(state.open)return;
+  const query=document.querySelector('#screen .explore-page:not(.work-board,.community-board) #finder')?.value.trim()||'';
+  show(query);
+  if(query)layer.querySelector('#ils-search')?.focus({preventScroll:true});
+ }
  // Mundësi opens the same Shop catalog; no duplicate Home control.
  function openFromOpportunities(category){if(!state.open)show();const next=category==='Shërbime'?'Shërbime':'Të gjitha';if(state.category!==next||state.store){state.category=next;state.store='';render()}if(category==='Shërbime')layer?.querySelector('#ils-search')?.focus({preventScroll:true});return true;}
  function openWorkForm(type){
@@ -260,12 +296,12 @@
   show();openedFromWork=true;workPreset={kind:type==='services'?'Shërbime':'Punë',type:type==='collaboration'?'collaboration':'jobs'};
   state.view='sell';render();layer.querySelector('[name="name"]')?.focus({preventScroll:true});return true;
  }
- window.IllyrianShopUI=Object.freeze({openFromOpportunities,openWorkForm,isSaved:id=>state.saved.includes(id),toggleSaved});
+ window.IllyrianShopUI=Object.freeze({openFromOpportunities,openWorkForm,isSaved,toggleSaved});
  function inject(){const screen=document.getElementById('screen');if(!screen||state.open)return;
    if(screen.querySelector('[data-ilshop-open]'))return;
    const explore=screen.querySelector('#finder');
    if(!explore)return;
-   const entry=document.createElement('div');entry.className='ils-entry';entry.innerHTML=`<div><strong data-i18n-direct>${marketText('marketTitle','Tregu')}</strong><small data-i18n-direct>${marketText('marketSearch','Kërko produkte, kategori ose dyqane…')}</small></div><button type="button" data-ilshop-open="1" data-i18n-direct>${marketText('marketOpen','Hap Tregun')} →</button>`;
+   const entry=document.createElement('div');entry.className='ils-entry';entry.innerHTML=`<div><strong data-i18n-direct>${marketText('marketTitle','Illyrian Shop')}</strong><small data-i18n-direct>${marketText('marketSearch','Kërko produkte, kategori ose dyqane…')}</small></div><button type="button" data-ilshop-open="1" data-i18n-direct>${marketText('marketOpen','Hap Illyrian Shop')} →</button>`;
    const links=screen.querySelector('.explore-panel-links');
    if(links){links.append(entry);return}
    const heading=screen.querySelector('.section-header');(heading||explore.parentElement).insertAdjacentElement('afterend',entry)
@@ -282,11 +318,23 @@
   if(action==='filters'){state.showFilters=!state.showFilters;render(true);return}
   if(action==='offers'||action==='businesses'){state.discovery=action;state.showAll=true;render();return}
   if(action==='business'){saveBrowsePosition(button);visitShopView('business',button,{business:button.dataset.value||''});return}
-  if(action==='business-catalog'){visitShopView('browse',button,{store:state.business,discovery:'offers',showAll:true});return}
+  if(action==='business-catalog'){
+   const query=visible().some(p=>storeName(p)===state.business)?state.query:'';
+   visitShopView('browse',button,{store:state.business,query,discovery:'offers',showAll:true});return
+  }
+  if(action==='business-contact'){
+   if(window.IllyrianBusinessDirectory?.contact(button,notify))notify(shopMessage('businessContactSaved','Kërkesa u shënua në këtë pajisje.'));
+   return;
+  }
+  if(action==='business-follow'){
+   const profile=profileFor(state.business),position=readPosition(button);
+   if(profile&&window.IllyrianBusinessDirectory?.follow(profile.id,button,notify)){render();restorePosition(position)}
+   return;
+  }
   if(action==='favorite'){
    if(!byId(id))return;
    const position=readPosition(button);
-   if(!toggleSaved(id))return;
+   if(!toggleSaved(id,button))return;
    render();restorePosition(position);return;
   }
   if(action==='cart'){if(state.view!=='cart')visitShopView('cart',button);return}
@@ -306,7 +354,9 @@
   if(action==='add'){const p=byId(state.selected);if(!p||p.kind!=='Produkte')return;if(!transact(()=>{state.cart[p.id]=Math.min(99,(Number(state.cart[p.id])||0)+1)}))return;render();notify(shopMessage('addedCartNotice',"Produkti u shtua në shportën."));return}
   if(action==='remove-cart'){if(!transact(()=>{delete state.cart[id]}))return;render();return}
   if(action==='checkout'){if(!cartItems().length)return;if(!transact(()=>{state.orders.unshift({created:Date.now(),total:cartTotal(),lines:cartItems().length,status:'DEMO'});state.orders=state.orders.slice(0,20);state.cart={}}))return;state.view='confirmation';render();return}
-  if(action==='contact'){const p=byId(state.selected);if(!p)return;if(!transact(()=>{state.requests.unshift({id:p.id,at:Date.now()});state.requests=state.requests.slice(0,30)}))return;state.view='confirmation';render();return}
+  if(action==='contact'){const p=byId(state.selected);if(!p)return;
+   if(p.directoryOffer){if(window.IllyrianBusinessDirectory?.offerContact(button,notify))notify(shopMessage('businessContactSaved','Kërkesa u shënua në këtë pajisje.'));return}
+   if(!transact(()=>{state.requests.unshift({id:p.id,at:Date.now()});state.requests=state.requests.slice(0,30)}))return;state.view='confirmation';render();return}
   if(action==='edit'){const p=byId(state.selected);if(!p?.owned)return;visitShopView('edit',button);return}
   if(action==='delete'){const p=byId(state.selected);if(!p?.owned||!confirm(shopMessage('confirmDelete',"Ta fshijmë këtë listim?")))return;if(!transact(()=>{state.listings=state.listings.filter(x=>x.id!==p.id);state.saved=state.saved.filter(id=>id!==p.id);delete state.cart[p.id]}))return;state.selected=null;state.view='my';render();return}
  },true);
@@ -348,13 +398,13 @@
   if(target)target.focus({preventScroll:true});
  });
  // Read-only social reference adapter; its data still belongs to this Shop.
- const linkRows=()=>{const data=read();return [...(Array.isArray(data.listings)?data.listings.filter(p=>p&&typeof p==='object'&&typeof p.name==='string'):[]),...SEED]};
+ const linkRows=()=>{const data=read();return [...(Array.isArray(data.listings)?data.listings.filter(p=>p&&typeof p==='object'&&typeof p.name==='string'):[]),...SEED,...directoryOffers()]};
  window.IllyrianShopTargets=window.IllyrianShopTargets||{};
  window.IllyrianShopTargets.shop={listings:linkRows,open:(type,id,origin)=>{
   if(type==='listing'){const live=linkRows().find(p=>p.id===id);if(!live||JSON.stringify(live)!==JSON.stringify(byId(id)))return false}
-  else if(type!=='business'||!all().some(p=>storeName(p)===id))return false;
+  else if(type!=='business'||(!profileFor(id)&&!all().some(p=>storeName(p)===id)))return false;
   if(!state.open)show();
-  if(origin==='work')openedFromWork=true;
+  if(origin==='work'||origin==='directory')openedFromWork=true;
   if(type==='business'){state.business=id;state.view='business'}else{state.selected=id;state.view='detail'}
   render();layer.querySelector('[data-ils="back"]')?.focus({preventScroll:true});return true;
  }};

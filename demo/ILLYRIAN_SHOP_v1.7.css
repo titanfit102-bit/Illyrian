@@ -174,3 +174,15 @@
 @media(min-width:440px){#phone .ils-market-groups{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 #phone .ils-work-fields:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+
+#phone #ils-businesses .ils-seller > button{
+  justify-self:start;
+  min-height:44px;
+  padding:5px 9px;
+  border:1px solid var(--border);
+  border-radius:10px;
+}
+#phone.dark #ils-businesses .ils-seller > button{color:#ff567b}
+#phone .ils-business-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+
+#phone.dark .ils-business-actions .ils-secondary{color:#ff567b}

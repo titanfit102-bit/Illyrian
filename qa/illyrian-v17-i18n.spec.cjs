@@ -407,9 +407,9 @@ for(const [lang,tag] of [['sq','sq'],['en','en'],['it','it']]){
 
 
 for(const [lang,expected] of Object.entries({
- sq:{shop:'Tregu',plans:'Aktivitetet dhe organizatori',privacy:'Privatësia dhe harta',governance:'Besimi dhe menaxhimi'},
- en:{shop:'Marketplace',plans:'Activities and organizer',privacy:'Privacy and map',governance:'Trust and management'},
- it:{shop:'Mercato',plans:'Attività e organizzatore',privacy:'Privacy e mappa',governance:'Fiducia e gestione'}
+ sq:{shop:'Illyrian Shop',plans:'Aktivitetet dhe organizatori',privacy:'Privatësia dhe harta',governance:'Besimi dhe menaxhimi'},
+ en:{shop:'Illyrian Shop',plans:'Activities and organizer',privacy:'Privacy and map',governance:'Trust and management'},
+ it:{shop:'Illyrian Shop',plans:'Attività e organizzatore',privacy:'Privacy e mappa',governance:'Fiducia e gestione'}
 })){
  test('i18n translated modal headings for '+lang,async({page})=>{
    await ready(page);
@@ -3183,13 +3183,17 @@ test('Commerce phase 2 deleted during composing rejects tag without dropping dra
  await expect(page.locator('#screen article.post').filter({hasText:'Keep commerce draft'})).toHaveCount(1);
 });
 
-test('Commerce phase 2 Search promotion is labelled and opens existing offer',async({page})=>{
+test('Commerce phase 2 Shop promotion is labelled and opens existing offer',async({page})=>{
  await ready(page);await page.evaluate(()=>window.IllyrianI18n.changeLanguage('en'));
- await page.locator('#navbar [data-val="explore"]').click();await page.locator('#screen [data-act="category"][data-val="Biznese"]').click();
- const promo=page.locator('#screen .ily-commerce-promotion');await expect(promo.locator('[data-ily-commerce-sponsored]')).toHaveText("Sponsored");
- await promo.locator('[data-ily-commerce-open="shopPlus|listing|k2"]').click();
+ await page.locator('#navbar [data-val="explore"]').click();
+ await page.locator('#screen [data-ilshop-open]').click();
+ const promo=page.locator('#illyrian-shop-layer .ily-commerce-promotion');
+ await expect(promo.locator('[data-ily-commerce-sponsored]')).toHaveText('Sponsored');
+ const offer=promo.locator('[data-ily-commerce-open="shopPlus|listing|k2"]');
+ await offer.click();
  await expect(page.locator('#isp-root .isp-focus h3')).toHaveText('Kafe espresso 250 g');
- await page.keyboard.press('Escape');await expect(page.locator('#screen .ily-commerce-promotion')).toBeVisible();
+ await page.keyboard.press('Escape');
+ await expect(offer).toBeFocused();
 });
 
 // Phase 5: one visible decision across local source projections; no real moderation.

@@ -379,9 +379,10 @@ for(const [width,height] of [[320,568],[390,844],[844,390]]){
   await expect(panel).toBeHidden();
   await expect(toggle).toBeFocused();
   await page.locator('#navbar [data-val="explore"]').click();
-  await page.locator('#screen .explore-categories [data-val="Biznese"]').click();
+  await page.locator('#screen .explore-shortcuts [data-ilshop-open]').click();
+  await expect(page.locator('#illyrian-shop-layer')).toBeVisible();
+  await page.keyboard.press('Escape');
   await expect(page.locator('#navbar [data-val="explore"]')).toHaveAttribute('aria-current','page');
-  await expect(page.locator('#screen [data-act="category"][data-val="Biznese"]')).toHaveClass(/active/);
   await expect(panel).toBeHidden();
   await expect(head.locator('.ily-create-trigger')).toBeVisible();
   await page.locator('#navbar [data-val="home"]').click();
@@ -440,6 +441,38 @@ test('Home Opportunities links Tregu and its Services category - 390x844',async(
  await expect(shop.locator('.ils-category [data-value="Shërbime"]')).toBeFocused();
  await page.keyboard.press('Escape');
  await expect(shop).toHaveCount(0);
+});
+
+test('Illyrian Shop replaces the separate business shortcut and opens the same seller profile',async({page})=>{
+ await openDemo(page,390,844);
+ await page.locator('#navbar [data-val="explore"]').click();
+ const search=page.locator('#screen');
+ const entry=search.locator('.explore-shortcuts [data-ilshop-open]');
+ await expect(entry).toContainText('Illyrian Shop',{timeout:1500});
+ await expect(search.locator('[data-val="Biznese"]')).toHaveCount(0);
+ await expect(search.locator('[data-ilshop-open]')).toHaveCount(1);
+ await entry.click();
+ const shop=page.locator('#illyrian-shop-layer');
+ await expect(shop.locator('.ils-top strong')).toHaveText('Illyrian Shop');
+ await shop.locator('.ils-market-stores').getByText('Studio Arbër').click();
+ await expect(shop.locator('.ils-business-profile h2')).toHaveText('Studio Arbër');
+ const contact=shop.locator('[data-ils="business-contact"]');
+ await contact.click();
+ await expect(shop.locator('.ils-toast')).toBeVisible();
+ await shop.locator('[data-ils="business-catalog"]').click();
+ await expect(shop.locator('.ils-results')).toContainText('Dizajn logoje');
+ await shop.locator('.ils-top [data-ils="back"]').click();
+ await expect(shop.locator('.ils-business-profile h2')).toHaveText('Studio Arbër');
+ await page.keyboard.press('Escape');
+ await expect(entry).toBeFocused();
+ await search.locator('#finder').fill('Shije Shqip');
+ await search.locator('[data-ilshop-open]').click();
+ const result=shop.locator('#ils-businesses .ils-seller').filter({
+  has:page.getByRole('heading',{name:'Shije Shqip',exact:true})
+ });
+ await expect(result).toBeVisible();
+ await result.locator('[data-ils="business"]').click();
+ await expect(shop.locator('.ils-business-profile h2')).toHaveText('Shije Shqip');
 });
 
 test('Marketplace landing connects category, city, favorite, seller and listing controls',async({page})=>{
@@ -530,9 +563,9 @@ test('Mundësi Shop-unavailable notices stay localized and do not claim success'
  const original=await page.evaluate(()=>{const api=window.IllyrianShopUI;window.IllyrianShopUI=undefined;return !!api});
  expect(original).toBe(true);
  for(const [lang,label] of [
-  ['sq','Tregu nuk u hap. Provo përsëri.'],
-  ['en','Marketplace could not be opened. Try again.'],
-  ['it','Impossibile aprire il mercato. Riprova.']
+  ['sq','Illyrian Shop nuk u hap. Provo përsëri.'],
+  ['en','Illyrian Shop could not be opened. Try again.'],
+  ['it','Impossibile aprire Illyrian Shop. Riprova.']
  ]){
   await page.evaluate(l=>window.IllyrianI18n.changeLanguage(l),lang);
   const before=await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'));
@@ -605,10 +638,10 @@ test('Home has one composer and no duplicate Shop, Jobs, Businesses, Reels rail 
  await expect(home.locator('.stories .story-reel-preview')).toHaveCount(3);
  await expect(page.locator('#ily-opportunities-panel [data-ily-op-category]')).toHaveCount(2);
 });
-test('Businesses, jobs and communities stay reachable from Explore',async({page})=>{
+test('Jobs and communities stay reachable from Explore',async({page})=>{
  await openDemo(page,390,844);
  await page.locator('#navbar [data-val="explore"]').click();
- for(const category of ['Biznese','Punë','Komunitete']){
+ for(const category of ['Punë','Komunitete']){
   const filter=page.locator('#screen .explore-categories [data-val="'+category+'"]');
   await filter.click();
   await expect(filter).toHaveAttribute('aria-pressed','true');
@@ -1643,9 +1676,24 @@ test('Profile corrections: avatar Save keeps displayed identity and pending cove
  await page.evaluate(()=>window.IllyrianI18n.changeLanguage('it'));await expect(page.locator('#edit-name')).toHaveValue('Unsaved chosen name');await expect(page.locator('#p17-cover-reset-note')).toContainText('Salva');await page.locator('[data-p17-action="profile-save"]').click();stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('illyrian_demo_v09_state')).profile);expect(stored).toMatchObject({name:'Unsaved chosen name',p17Cover:''});expect(stored.photoData).toMatch(/^data:image\/jpeg;base64,/);
 });
 
-test('Profile corrections: a followed business is counted, listed and opens its existing business page',async({page})=>{
- await correctionFixture(page,{'illyrian_demo_v09_state':{profile:{name:'Owner',p17Handle:'audit.owner'},follows:[]}});await page.locator('#navbar [data-val="explore"]').click();await page.locator('#screen [data-act="business-detail"][data-id="b1"]').click();await page.locator('#layer [data-act="follow"][data-id="b1"]').click();await page.keyboard.press('Escape');await page.locator('#navbar [data-val="profile"]').click();
- await expect(page.locator('[data-p17-action="following"] b')).toHaveText('1');await page.locator('[data-p17-action="following"]').click();await expect(page.locator('[data-p17-action="network-person"][data-id="b1"]')).toHaveCount(1);await page.locator('[data-p17-action="network-person"][data-id="b1"]').click();await expect(page.locator('#layer .modalhead')).toContainText('Alba Coffee');await expect(page.locator('#layer [data-act="business-contact"][data-id="b1"]')).toBeVisible();
+test('Profile corrections: a followed business opens the unified Shop profile and returns to Following',async({page})=>{
+ await correctionFixture(page,{'illyrian_demo_v09_state':{profile:{name:'Owner',p17Handle:'audit.owner'},follows:[]}});
+ await page.locator('#navbar [data-val="explore"]').click();
+ await page.locator('#screen [data-ilshop-open]').click();
+ const shop=page.locator('#illyrian-shop-layer');
+ await shop.locator('.ils-market-stores [data-value="Alba Coffee"]').click();
+ await shop.locator('[data-ils="business-follow"]').click();
+ await expect(shop.locator('[data-ils="business-follow"]')).toHaveAttribute('aria-pressed','true');
+ await page.keyboard.press('Escape');
+ await page.locator('#navbar [data-val="profile"]').click();
+ await expect(page.locator('[data-p17-action="following"] b')).toHaveText('1');
+ await page.locator('[data-p17-action="following"]').click();
+ const business=page.locator('#layer [data-p17-action="network-person"][data-id="b1"]');
+ await business.click();
+ await expect(shop.locator('.ils-business-profile h2')).toHaveText('Alba Coffee');
+ await expect(shop.locator('[data-ils="business-contact"]')).toBeVisible();
+ await shop.locator('.ils-top [data-ils="back"]').click();
+ await expect(business).toBeFocused();
 });
 
 test('Profile corrections: complete profile keeps authored markup-like text, locale and historical data unchanged',async({page})=>{
@@ -2144,12 +2192,19 @@ for(const [action,detail,id,message] of [
  await openDemo(page,390,844);
  await page.evaluate(()=>window.IllyrianI18n.changeLanguage('sq'));
  await page.locator('#navbar [data-val="explore"]').click();
+ const isBusiness=action==='business-contact';
+ const shop=page.locator('#illyrian-shop-layer');
+ const button=shop.locator(isBusiness?'[data-ils="business-contact"]':'[data-ils="contact"]');
+ const feedback=shop.locator('.ils-toast');
  const open=async()=>{
-  await page.locator('#screen [data-act="'+detail+'"][data-id="'+id+'"]').click();
-  await expect(page.locator('#layer [data-act="'+action+'"][data-id="'+id+'"]')).toBeVisible();
+  if(isBusiness){
+   await page.locator('#screen [data-ilshop-open]').click();
+   await shop.locator('.ils-market-stores [data-value="Alba Coffee"]').click();
+  }else await page.locator('#screen [data-act="'+detail+'"][data-id="'+id+'"]').click();
+  await expect(button).toBeVisible();
  };
  await open();
- const button=page.locator('#layer [data-act="'+action+'"][data-id="'+id+'"]'),key='illyrian_demo_v09_state';
+ const key='illyrian_demo_v09_state';
  const before=await page.evaluate(k=>localStorage.getItem(k),key);
  await page.evaluate(()=>{
   window.__contactSet=Storage.prototype.setItem;
@@ -2159,7 +2214,7 @@ for(const [action,detail,id,message] of [
   };
  });
  await button.click();
- await expect(page.locator('#toast-area')).toContainText(/nuk u ruajt/i);
+ await expect(feedback).toContainText(/nuk u ruajt/i);
  await expect(button).toBeVisible();
  await expect(button).toBeFocused();
  expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBe(before);
@@ -2174,7 +2229,7 @@ for(const [action,detail,id,message] of [
  await button.click();
  await expect(button).toBeVisible();
  await expect(button).toBeFocused();
- await expect(page.locator('#toast-area')).toContainText(/ndrysh|changed|cambiat/i);
+ await expect(feedback).toContainText(/ndrysh|changed|cambiat/i);
  expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBe(updated);
  await page.reload({waitUntil:'load'});
  await page.locator('#navbar [data-val="explore"]').click();
@@ -2648,10 +2703,9 @@ test('Page back returns through Explore sections and back to the originating tab
  await expect(page.locator('.community-board #finder')).toHaveValue('udhetime');
  await back.click();
  await expect(page.locator('.explore-shortcuts [data-val="Komunitete"]')).toBeFocused();
- await page.locator('.explore-shortcuts [data-val="Biznese"]').click();
- await expect(page.locator('.explore-categories [data-val="Biznese"]')).toHaveAttribute('aria-pressed','true');
- await back.click();
- await expect(page.locator('.explore-shortcuts [data-val="Biznese"]')).toBeFocused();
+ await page.locator('.explore-shortcuts [data-ilshop-open]').click();
+ await page.locator('#illyrian-shop-layer .ils-top [data-ils="back"]').click();
+ await expect(page.locator('.explore-shortcuts [data-ilshop-open]')).toBeFocused();
  await back.click();
  await expect(page.locator('#navbar [data-val="home"]')).toHaveAttribute('aria-current','page');
 });
@@ -3314,7 +3368,7 @@ test('Opportunities sample market save rolls back quota and stale writes with re
  await page.evaluate(()=>window.IllyrianI18n.changeLanguage('sq'));
  await page.locator('#navbar [data-val="explore"]').click();
  await page.locator('#screen [data-act="market-detail"][data-id="m1"]').click();
- const key='illyrian_demo_v09_state',save=page.locator('#layer [data-act="market-save"][data-id="m1"]');
+ const key='illyrian_demo_v09_state',save=page.locator('#illyrian-shop-layer [data-ils="favorite"][data-id="m1"]');
  const before=await page.evaluate(k=>localStorage.getItem(k),key);
  await page.evaluate(()=>{
   window.__marketSet=Storage.prototype.setItem;
@@ -3327,14 +3381,14 @@ test('Opportunities sample market save rolls back quota and stale writes with re
  expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBe(before);
  await page.evaluate(()=>{Storage.prototype.setItem=window.__marketSet;delete window.__marketSet});
  await save.click();
- await expect(page.locator('#layer [data-act="market-save"][data-id="m1"]')).toContainText('Ruajtur');
+ await expect(page.locator('#illyrian-shop-layer [data-ils="favorite"][data-id="m1"]')).toContainText('Ruajtur');
  const saved=await page.evaluate(k=>localStorage.getItem(k),key);
  expect(JSON.parse(saved).marketSaved).toContain('m1');
  const newer=await page.evaluate(k=>{
   const data=JSON.parse(localStorage.getItem(k));data.comments={...data.comments,p1:['independent edit']};
   const raw=JSON.stringify(data);localStorage.setItem(k,raw);return raw;
  },key);
- const remove=page.locator('#layer [data-act="market-save"][data-id="m1"]');
+ const remove=page.locator('#illyrian-shop-layer [data-ils="favorite"][data-id="m1"]');
  await remove.click();
  await expect(remove).toBeVisible();
  await expect(remove).toBeFocused();
@@ -3343,8 +3397,8 @@ test('Opportunities sample market save rolls back quota and stale writes with re
  await page.reload({waitUntil:'load'});
  await page.locator('#navbar [data-val="explore"]').click();
  await page.locator('#screen [data-act="market-detail"][data-id="m1"]').click();
- await page.locator('#layer [data-act="market-save"][data-id="m1"]').click();
- await expect(page.locator('#layer [data-act="market-save"][data-id="m1"]')).toHaveText('Ruaje ofertën');
+ await page.locator('#illyrian-shop-layer [data-ils="favorite"][data-id="m1"]').click();
+ await expect(page.locator('#illyrian-shop-layer [data-ils="favorite"][data-id="m1"]')).toHaveText('Ruaje ofertën');
  const after=JSON.parse(await page.evaluate(k=>localStorage.getItem(k),key));
  expect(after.marketSaved).not.toContain('m1');
  expect(after.comments.p1).toEqual(['independent edit']);
