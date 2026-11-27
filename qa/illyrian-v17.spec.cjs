@@ -463,6 +463,7 @@ test('Marketplace landing connects category, city, favorite, seller and listing 
  await expect(shop.locator('.ils-business-profile')).toBeVisible();
  const merchantCatalog=shop.locator('[data-ils="business-catalog"]');
  await merchantCatalog.click();
+ await shop.locator('#ils-search').fill('Laptop');
  const offer=shop.locator('.ils-card [data-ils="detail"]').first();
  await offer.click();
  await expect(shop.locator('.ils-product-cover')).toBeVisible();
@@ -471,6 +472,9 @@ test('Marketplace landing connects category, city, favorite, seller and listing 
  await expect(offer).toBeFocused();
  await shop.locator('[data-ils="back"]').click();
  await expect(merchantCatalog).toBeFocused();
+ await shop.locator('[data-ils="back"]').click();
+ await expect(shop.locator('#ils-search')).toHaveValue('',{timeout:1500});
+ await shop.locator('.ils-market-stores [data-ils="business"]').first().click();
  await merchantCatalog.click();
  await shop.locator('[data-ils="sell"]').click();
  const form=shop.locator('#ils-sell-form');
@@ -2003,6 +2007,7 @@ test('Nearby GPS: asks only on click and filters posts Stories and Reel previews
  }finally{await ctx.close()}
 });
 test('Nearby GPS: a pending response cannot override a manual city',async({page})=>{
+ await page.context().grantPermissions(['geolocation']);
  await page.addInitScript(()=>{localStorage.setItem('illyrian_demo_ui_language_v1','sq');Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(ok){window.nearSuccess=ok}}})});
  await openDemo(page,390,844);await page.locator('#screen > .filters [data-act="feed"][data-val="Afër teje"]').click();
  await expect(page.locator('#near-status')).toHaveAttribute('data-status','loading');
@@ -2051,6 +2056,7 @@ test('Nearby GPS: revocation clears GPS city and late callbacks after leaving ar
  await expect(page.locator('#near-status')).toHaveCount(0);expect(await page.evaluate(()=>window.IllyrianNearby.state())).toEqual({status:'manual',city:null});
 });
 for(const [lang,title] of [['sq','Afër teje'],['en','Near you'],['it','Vicino a te']])test('Nearby GPS: localized panel and transient city do not alter profile '+lang,async({page})=>{
+ await page.context().grantPermissions(['geolocation']);
  await page.addInitScript(lang=>{localStorage.setItem('illyrian_demo_ui_language_v1',lang);localStorage.setItem('illyrian_demo_v09_state',JSON.stringify({profile:{name:'LOCAL OWNER',bio:'literal DEMO'},v9NearCity:'Romë'}));Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(ok){ok({coords:{latitude:45.4642,longitude:9.19,accuracy:20}})}}})},lang);
  await openDemo(page,390,844);const raw=await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'));
  await page.locator('#screen > .filters [data-val="Afër teje"]').click();await expect(page.locator('.near-panel')).toHaveAttribute('aria-label',title);await expect(page.locator('#near-status')).toContainText('Milano');
@@ -2073,12 +2079,14 @@ test('Nearby GPS: unavailable API and bfcache restore never start automatic acqu
  await expect(page.locator('#near-status')).toHaveAttribute('data-status','manual');await expect(page.locator('#screen > .post')).toContainText('Besa H.');
 });
 test('Nearby GPS: resolving while a composer is open preserves the draft',async({page})=>{
+ await page.context().grantPermissions(['geolocation']);
  await page.addInitScript(()=>{Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(ok){window.nearSuccess=ok}}})});
  await openDemo(page,390,844);await page.locator('#screen > .filters [data-val="Afër teje"]').click();await page.locator('.compose-prompt').click();
  await page.locator('#v5-text').fill('UNCHANGED DRAFT');await page.evaluate(()=>window.nearSuccess({coords:{latitude:45.4642,longitude:9.19,accuracy:10}}));
  await expect(page.locator('#v5-text')).toHaveValue('UNCHANGED DRAFT');await page.keyboard.press('Escape');await expect(page.locator('#near-status')).toHaveAttribute('data-status','ready');
 });
 for(const [width,height] of [[320,568],[390,844],[844,390]])for(const theme of ['light','dark'])test('Nearby GPS: responsive panel '+width+'x'+height+' '+theme,async({page},testInfo)=>{
+ await page.context().grantPermissions(['geolocation']);
  await page.addInitScript(theme=>{localStorage.setItem('illyrian_demo_ui_language_v1','sq');localStorage.setItem('illyrian_demo_v09_state',JSON.stringify({theme}));Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(ok){ok({coords:{latitude:45.4642,longitude:9.19,accuracy:10}})}}})},theme);
  await openDemo(page,width,height);await page.locator('#screen > .filters [data-val="Afër teje"]').click();const panel=page.locator('.near-panel');
  expect(await panel.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);await expect(panel.locator('[data-act="near-gps"]')).toBeVisible();await expect(panel.locator('#v9-near-city')).toBeVisible();
@@ -2086,6 +2094,7 @@ for(const [width,height] of [[320,568],[390,844],[844,390]])for(const theme of [
  await page.locator('#v9-near-city').focus();await page.keyboard.press('Tab');expect(await page.evaluate(()=>document.activeElement!==document.body)).toBe(true);
 });
 test('Nearby GPS: Story autoplay exits the filtered sequence and hidden pages clear the city',async({page})=>{
+ await page.context().grantPermissions(['geolocation']);
  await page.clock.install();await page.addInitScript(()=>{Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(ok){ok({coords:{latitude:45.4642,longitude:9.19,accuracy:10}})}}})});
  await openDemo(page,390,844);await page.locator('#screen > .filters [data-val="Afër teje"]').click();await page.locator('#screen .stories [data-act="story"]').click();
  await page.clock.fastForward(8100);await expect(page.locator('.story-overlay')).toHaveCount(0);
@@ -2094,6 +2103,7 @@ test('Nearby GPS: Story autoplay exits the filtered sequence and hidden pages cl
  await page.evaluate(()=>{Object.defineProperty(document,'visibilityState',{configurable:true,value:'visible'});document.dispatchEvent(new Event('visibilitychange'))});await expect(page.locator('#near-status')).toHaveAttribute('data-status','manual');
 });
 test('Nearby GPS: requesting from the GPS button preserves keyboard context while loading',async({page})=>{
+ await page.context().grantPermissions(['geolocation']);
  await page.addInitScript(()=>{Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(){}}})});
  await openDemo(page,390,844);await page.locator('.ily-compose-city').click();await page.locator('[data-act="near-gps"]').click();
  await expect(page.locator('#screen > .filters [data-val="Afër teje"]')).toBeFocused();

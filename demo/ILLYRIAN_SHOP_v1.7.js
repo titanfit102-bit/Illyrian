@@ -234,11 +234,12 @@
  }
  function saveBrowsePosition(button){if(state.view==='browse')browsePosition=readPosition(button)}
  function returnToBrowse(){shopTrail.length=0;state.view='browse';render();restorePosition(browsePosition);browsePosition=null}
- function visitShopView(view,button,changes={}){
-  const {business,selected,store,discovery,showAll}=state;
-  shopTrail.push({screen:{view:state.view,business,selected,store,discovery,showAll},position:readPosition(button)});
+ function visitShopView(nextView,button,changes={}){
+  const {view,business,selected,store,query,category,city,sort,discovery,showAll,showFilters,onlySaved}=state;
+  const screen={view,business,selected,store,query,category,city,sort,discovery,showAll,showFilters,onlySaved};
+  shopTrail.push({screen,position:readPosition(button)});
   if(shopTrail.length>16)shopTrail.shift();
-  Object.assign(state,changes,{view});render();
+  Object.assign(state,changes,{view:nextView});render();
  }
  function backInShop(){
   const page=shopTrail.pop();
