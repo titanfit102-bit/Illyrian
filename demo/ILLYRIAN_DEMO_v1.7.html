@@ -310,7 +310,15 @@ const $=sel=>document.querySelector(sel), esc=s=>String(s??'').replace(/[&<>"']/
 const seedPosts=[{id:'p1',name:'Arta K.',ava:'a2',city:'Tiranë',when:'2 orë më parë',text:'Një tjetër ditë e bukur në Tiranë ❤️',img:'arta',likes:1200,comments:48,share:12,verified:true},{id:'p2',name:'Leon M.',ava:'a3',city:'Milano',when:'4 orë më parë',text:'Kafe, miq të mirë dhe plane të reja ☕✨',img:'cafe',likes:326,comments:21,share:7,verified:true},{id:'p3',name:'Besa H.',ava:'a4',city:'Romë',when:'Dje',text:'Po organizojmë një takim të vogël këtë fundjavë. Kush dëshiron të bashkohet? 🤍',img:null,likes:98,comments:14,share:3,verified:false}];
 const people=[{id:'arta',name:'Arta K.',type:'Njerëz',sub:'Tiranë · Art dhe kulturë',ava:'a2'},{id:'leon',name:'Leon M.',type:'Njerëz',sub:'Milano · Teknologji',ava:'a3'},{id:'besa',name:'Besa H.',type:'Njerëz',sub:'Romë · Komunitete',ava:'a4'},{id:'dion',name:'Dion A.',type:'Njerëz',sub:'Berlin · Sport',ava:'a5'}];
 const businesses=[{id:'b1',name:'Alba Coffee',type:'Biznese',sub:'Milano · Kafe dhe shërbime',emoji:'☕'},{id:'b2',name:'Studio Arbër',type:'Biznese',sub:'Tiranë · Dizajn dhe teknologji',emoji:'✦'},{id:'b3',name:'Shije Shqip',type:'Biznese',sub:'Romë · Restorant',emoji:'🍽️'}];
-const jobs=[{id:'j1',name:'Front-end Developer',type:'Punë',sub:"Remote · Full-time · Oferta",emoji:'⌘'},{id:'j2',name:'Asistent Marketingu',type:'Punë',sub:"Milano · Kontratë · Oferta",emoji:'↗'}];
+const jobs=[
+ {id:'j1',name:'Front-end Developer',type:'Punë',store:'Studio Drita',workField:'tech',workMode:'remote',workSchedule:'full',price:1500,salaryMax:2500,salaryPeriod:'month',sub:'Remote · Full-time · Oferta',description:'Puno me ekipin e produktit për ndërfaqe web dhe përmirësime të aksesueshmërisë.',emoji:'⌘'},
+ {id:'j2',name:'Asistent Marketingu',type:'Punë',store:'Studio Lumi',city:'Milano',workField:'sales',workMode:'onsite',workSchedule:'contract',sub:'Milano · Kontratë · Oferta',description:'Përgatit përmbajtje dhe ndihmo në organizimin e fushatave lokale.',emoji:'↗'},
+ {id:'job-boutique',name:'Shitës/e në butik',type:'Punë',store:'Moda Maja',city:'Tiranë',workField:'sales',workMode:'onsite',workSchedule:'full',price:850,salaryMax:1100,description:'Asisto klientët dhe ndihmo me prezantimin e koleksioneve.',emoji:'◈'},
+ {id:'job-building',name:'Punëtor/e ndërtimi',type:'Punë',store:'Ndërtim Lisi',city:'Milano',workField:'construction',workMode:'onsite',workSchedule:'full',price:1600,salaryMax:2000,description:'Mbështet ekipin në punimet e ndërtimit dhe zbatimin e rregullave të sigurisë.',emoji:'◇'},
+ {id:'job-transport',name:'Shofer/e për shpërndarje',type:'Punë',store:'Rruga Express',city:'Durrës',workField:'transport',workMode:'onsite',workSchedule:'full',description:'Organizo dërgesat e ditës dhe dorëzo porositë sipas itinerarit.',emoji:'→'},
+ {id:'job-pets',name:'Kujdes për kafshë',type:'Punë',store:'Putra',city:'Tiranë',workField:'care',workMode:'onsite',workSchedule:'part',price:8,salaryMax:12,salaryPeriod:'hour',description:'Kujdesu për kafshët gjatë ditës dhe ndihmo me shëtitjet.',emoji:'♡'},
+ {id:'job-collab',name:'Bashkëpunim për faqe komuniteti',type:'Punë',workType:'collaboration',store:'Studio Drita',workField:'tech',workMode:'remote',workSchedule:'contract',description:'Kërkojmë një bashkëpunëtor për të përgatitur një faqe informuese për komunitetin.',emoji:'✦'}
+];
 const events=[{id:'e1',title:'Futboll me shqiptarët',city:'Milano',day:'E shtunë · 18:00',members:'7/12 vende',label:'Sport',emoji:'⚽',tone:'sport',desc:'Një ndeshje miqësore për t’u njohur dhe për të luajtur së bashku.'},{id:'e2',title:'Kafe dhe njohje të reja',city:'Romë',day:'E diel · 16:00',members:'5/10 vende',label:'Social',emoji:'☕',tone:'social',desc:'Një pasdite për biseda, njohje dhe ide të reja.'},{id:'e3',title:'Mbrëmje komunitare',city:'Tiranë',day:'E premte · 19:30',members:'12/24 vende',label:'Kulturë',emoji:'🎶',tone:'culture',desc:'Muzikë, biseda dhe komuniteti ynë, në një ambient të këndshëm.'}];
 const KEY='illyrian_demo_v09_state';let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('illyrian_demo_v08_state')||localStorage.getItem('illyrian_demo_v07_state')||localStorage.getItem('illyrian_demo_v06_state')||localStorage.getItem('illyrian_demo_v05_state')||localStorage.getItem('illyrian_demo_v04_state')||localStorage.getItem('illyrian_demo_v03_state')||localStorage.getItem('illyrian_demo_v02_state')||'{}')||{}}catch{}
 // A1-01: tolerate corrupt and older local-state shapes WITHOUT rewriting raw storage.
@@ -330,7 +338,8 @@ const safeProfile=isRecord(saved.profile)?{...saved.profile,name:typeof saved.pr
 const state={tab:'home',feed:['Për ty','Të ndjekur','Më të rejat','Afër teje'].includes(saved.feed)?saved.feed:'Për ty',category:'Të gjitha',search:'',theme:['auto','dark','light'].includes(saved.theme)?saved.theme:'auto',likes:safeIds(saved.likes),bookmarks:safeIds(saved.bookmarks),follows:safeIds(saved.follows,['arta']),requests:safeIds(saved.requests),posts:safePosts(saved.posts),comments:safeTextMap(saved.comments),messages:safeTextMap(saved.messages),profile:safeProfile,profileTab:'posts',modal:null,story:0};
 let coreExpectedRaw;try{coreExpectedRaw=localStorage.getItem(KEY)}catch{}
 function coreMessageFresh(input){try{if(localStorage.getItem(KEY)===coreExpectedRaw)return true}catch{}toast(window.IllyrianI18n?.t('messages:storageConflict')||'Copy your draft and reload: local data changed or is unavailable.');input?.focus();return false}
-function persist(){try{localStorage.setItem(KEY,JSON.stringify({theme:state.theme,feed:state.feed,v9NearCity:state.v9NearCity,v9RecentQueries:state.v9RecentQueries,v9CommentDrafts:state.v9CommentDrafts,v10PlansView:state.v10PlansView,likes:state.likes,bookmarks:state.bookmarks,follows:state.follows,requests:state.requests,posts:state.posts,comments:state.comments,messages:state.messages,profile:state.profile, intent:state.intent,intentExpiry:state.intentExpiry, joinedCommunities:state.joinedCommunities,applications:state.applications,marketSaved:state.marketSaved,acceptedPlans:state.acceptedPlans,groupMessages:state.groupMessages,blocked:state.blocked,muted:state.muted,alumniOptIn:state.alumniOptIn,activityLog:state.activityLog, hiddenPosts:state.hiddenPosts, reports:state.reports,v8EventStatuses:state.v8EventStatuses,reelLikes:state.reelLikes,reelSaved:state.reelSaved,v5AvatarChoice:state.v5AvatarChoice,v6ReadChats:state.v6ReadChats,v6ReadAlerts:state.v6ReadAlerts,v6Prefs:state.v6Prefs,v6StoryLikes:state.v6StoryLikes}));coreExpectedRaw=localStorage.getItem(KEY);return true}catch{return false}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify({theme:state.theme,feed:state.feed,v9NearCity:state.v9NearCity,v9RecentQueries:state.v9RecentQueries,v9CommentDrafts:state.v9CommentDrafts,v10PlansView:state.v10PlansView,likes:state.likes,bookmarks:state.bookmarks,follows:state.follows,requests:state.requests,posts:state.posts,comments:state.comments,messages:state.messages,profile:state.profile, intent:state.intent,intentExpiry:state.intentExpiry, joinedCommunities:state.joinedCommunities,applications:state.applications,workSaved:state.workSaved,marketSaved:state.marketSaved,acceptedPlans:state.acceptedPlans,groupMessages:state.groupMessages,blocked:state.blocked,muted:state.muted,alumniOptIn:state.alumniOptIn,activityLog:state.activityLog, hiddenPosts:state.hiddenPosts, reports:state.reports,v8EventStatuses:state.v8EventStatuses,reelLikes:state.reelLikes,reelSaved:state.reelSaved,v5AvatarChoice:state.v5AvatarChoice,v6ReadChats:state.v6ReadChats,v6ReadAlerts:state.v6ReadAlerts,v6Prefs:state.v6Prefs,v6StoryLikes:state.v6StoryLikes}));coreExpectedRaw=localStorage.getItem(KEY);return true}catch{return false}}
+state.workSaved=safeIds(saved.workSaved);
 const coreSaveFailed=()=>window.IllyrianI18n?.t('common:storageSaveFailed')||'Ndryshimi nuk u ruajt në këtë pajisje. Provo përsëri.';
 const coreResetText=(key,fallback)=>window.IllyrianI18n?.t('settings:'+key)||fallback;
 // Reuse the observed-snapshot guard; failed local writes never advance the UI.
@@ -496,7 +505,98 @@ function exploreSuggestions(){
  </section>`;
 }
 
+const workTypes=[
+ ['all','workAllOffers','Të gjitha ofertat','grid'],['jobs','jobs','Punë','briefcase'],
+ ['services','workServices','Shërbime','settings'],['collaboration','workCollaboration','Bashkëpunime','users']
+];
+const workFields=[
+ ['restaurant','workRestaurant','Restorant','coffee'],['sales','workSales','Shitje','briefcase'],
+ ['tech','workTech','IT & Teknologji','grid'],['construction','workConstruction','Ndërtim','home'],
+ ['transport','workTransport','Transport','pin'],['care','workCare','Kujdes','heart']
+];
+const workHours=[['full','workFull','Me kohë të plotë'],['part','workPart','Me kohë të pjesshme'],['contract','workContract','Me kontratë']];
+window.IllyrianWorkFields=Object.freeze(workFields.map(entry=>Object.freeze([...entry])));
+const workView={type:'all',field:'',city:'',mode:'',schedule:'',saved:false,filters:false};
+const workLabel=(key,fallback)=>socialText(key,fallback);
+const workText=(key,fallback)=>esc(workLabel(key,fallback));
+const workOption=(list,value)=>{const row=list.find(([id])=>id===value);return row?workLabel(row[1],row[2]):''};
+const jobFacts=(offer)=>{
+ const schedule=workOption(workHours,offer.workSchedule);
+ const city=offer.workMode==='remote'?workLabel('workRemote','Në distancë'):offer.city;
+ const price=Number(offer.price),maximum=Number(offer.salaryMax);
+ const money=new Intl.NumberFormat(window.IllyrianI18n?.language||'sq',{maximumFractionDigits:2});
+ const salary=price>0&&Number.isFinite(price)
+  ?'€'+money.format(price)+(maximum>price&&Number.isFinite(maximum)?'–'+money.format(maximum):'')+' '+(offer.salaryPeriod==='hour'?workLabel('workHour','/orë'):workLabel('workMonth','/muaj'))
+  :workLabel('workSalaryMissing','Paga nuk është publikuar');
+ return {city,schedule,salary};
+};
+function shopWorkRows(){
+ return (window.IllyrianShopTargets?.shop?.listings()||[]).filter(row=>typeof row.id==='string'&&typeof row.name==='string'&&['Punë','Shërbime'].includes(row.kind));
+}
+function workOffer(id){return jobs.find(item=>item.id===id)||shopWorkRows().find(item=>item.id===id&&item.kind==='Punë')}
+function workSaved(offer){return offer.kind?Boolean(window.IllyrianShopUI?.isSaved(offer.id)):state.workSaved.includes(offer.id)}
+function workType(offer){return offer.kind==='Shërbime'?'services':offer.workType==='collaboration'?'collaboration':'jobs'}
+function workMatch(offer){
+ const mode=offer.workMode||'';
+ const searchable=[offer.name,offer.store,offer.city,offer.description,offer.sub,workOption(workFields,offer.workField),workOption(workHours,offer.workSchedule),mode==='remote'?workLabel('workRemote','Në distancë')+' remote':''];
+ const normalize=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('sq');
+ const query=normalize(state.search).trim(),haystack=normalize(searchable.join(' '));
+ return (!query||query.split(/\s+/).every(word=>haystack.includes(word)))&&
+  (workView.type==='all'||workView.type===workType(offer))&&(!workView.field||workView.field===offer.workField)&&
+  (!workView.city||workView.city===offer.city)&&(!workView.mode||workView.mode===mode)&&
+  (!workView.schedule||workView.schedule===offer.workSchedule)&&(!workView.saved||workSaved(offer));
+}
+function workCard(offer){
+ const service=offer.kind==='Shërbime',facts=jobFacts(offer),saved=workSaved(offer);
+ const applied=!service&&state.applications.includes(offer.id);
+ const type=workType(offer);
+ const photo=workFields.some(([id])=>id===offer.workField)?'./assets/work/'+offer.workField+'.webp':'';
+ return `<article class="directory-card work-card">
+  <button type="button" class="work-card-open" data-act="${service?'work-service':'job-detail'}" data-id="${esc(offer.id)}">
+   <span class="work-card-photo" aria-hidden="true">${photo?`<img src="${photo}" alt="" loading="lazy">`:svg(service?'settings':'briefcase',25)}</span>
+   <span class="work-card-copy">
+    <strong data-user-content>${esc(offer.name)}</strong><span class="work-company" data-user-content>${safeMark(offer.store)}</span>
+    <span class="work-facts">${facts.city?`<span>${svg('pin',13)} ${safeMark(facts.city)}</span>`:''}
+     ${service?(Number(offer.price)>0?`<span>€${esc(offer.price)}</span>`:''):`<span>${facts.salary.startsWith('€')?esc(facts.salary):workText('workSalaryMissing','Paga nuk është publikuar')}</span>`}
+     ${facts.schedule?`<span>${esc(facts.schedule)}</span>`:''}
+    </span>
+    ${applied||type!=='jobs'||offer.workMode==='remote'?`<span class="work-tag" data-i18n-direct>${applied?workText('workApplied','Aplikuar'):type!=='jobs'?esc(workOption(workTypes,type)):workText('workRemote','Në distancë')}</span>`:''}
+   </span>
+  </button>
+  <button type="button" class="work-save" data-act="work-save" data-id="${esc(offer.id)}" aria-pressed="${saved}" data-i18n-direct aria-label="${workText(saved?'workUnsave':'workSave',saved?'Hiq nga të ruajturat':'Ruaj ofertën')} · ${esc(offer.name)}">${svg('bookmark',20,saved)}</button>
+ </article>`;
+}
+function workBoard(){
+ const entries=[...jobs,...shopWorkRows()];
+ const cities=[...new Set(entries.map(offer=>offer.city).filter(city=>typeof city==='string'&&city))].sort((a,b)=>a.localeCompare(b,'sq'));
+ const found=entries.filter(workMatch);
+ const chips=(items,active,action,css)=>`<div class="${css}" role="group" data-i18n-direct>${items.map(([id,key,label,icon])=>`<button type="button" data-act="${action}" data-val="${id}" aria-pressed="${id===active}">${svg(icon,20)}<span>${workText(key,label)}</span></button>`).join('')}</div>`;
+ const select=(field,title,options,current)=>`<label>${title}<select id="work-${field}">${options.map(([value,label])=>`<option value="${esc(value)}"${value===current?' selected':''}>${esc(label)}</option>`).join('')}</select></label>`;
+ return `<div class="explore-page work-board">
+  <div class="work-heading"><div><h2 id="work-title" tabindex="-1" data-i18n-direct>${workText('jobs','Punë')}</h2><p data-i18n-direct>${workText('workSubtitle','Gjej punë, ofro shërbime ose bashkëpuno.')}</p></div><button type="button" class="work-back" data-act="category" data-val="Të gjitha" data-i18n-direct>${workText('workBack','Kthehu te Kërko')}</button></div>
+  ${chips(workTypes,workView.type,'work-type','work-types')}
+  <div class="work-search"><label class="searchwrap">${svg('search',19)}<input id="finder" aria-label="${workText('workSearch','Kërko punë, kompani ose aftësi…')}" autocomplete="off" placeholder="${workText('workSearch','Kërko punë, kompani ose aftësi…')}" value="${esc(state.search)}" data-i18n-direct></label>
+  <button type="button" class="work-filter-button" data-act="work-filters" aria-controls="work-filters" aria-expanded="${workView.filters}" data-i18n-direct>${svg('settings',20)}<span class="sr-only">${workText('workFilters','Filtrat e punës')}</span></button></div>
+  ${chips([['','workAllFields','Të gjitha fushat','grid'],...workFields],workView.field,'work-field','work-fields')}
+  <div id="work-filters" class="work-filters" ${workView.filters?'':'hidden'} data-i18n-direct>
+   ${select('city',workText('workCity','Qyteti'),[['',workLabel('workAnyCity','Çdo qytet')],...cities.map(city=>[city,city])],workView.city)}
+   ${select('mode',workText('workMode','Mënyra e punës'),[['',workLabel('all','Të gjitha')],['remote',workLabel('workRemote','Në distancë')],['onsite',workLabel('workOnsite','Në vend')]],workView.mode)}
+   ${select('schedule',workText('workSchedule','Orari'),[['',workLabel('all','Të gjitha')],...workHours.map(([id,key,fallback])=>[id,workLabel(key,fallback)])],workView.schedule)}
+   <label class="work-saved-filter"><input type="checkbox" id="work-saved"${workView.saved?' checked':''}> ${workText('workSavedOnly','Vetëm të ruajturat')}</label>
+  </div>
+  <section class="explore-results work-results" aria-labelledby="explore-results-title">
+   <div class="directory-status"><h3 id="explore-results-title" tabindex="-1" data-i18n-direct>${found.length} ${workText('results','rezultate')} · ${esc(workOption(workTypes,workView.type))}</h3></div>
+   ${found.length?found.map(workCard).join(''):`<p class="empty" data-i18n-direct>${workText('workEmpty','Nuk ka oferta me këta filtra.')}</p>`}
+  </section>
+  <div class="work-post-row"><button type="button" class="button work-post" data-act="work-post" data-i18n-direct>${svg('plus',22)} ${workText('workPost','Posto')}</button></div>
+  ${exploreCategoryBar('Punë')}
+  <div class="explore-panel-links"></div>
+ </div>`;
+}
+
+const exploreCategoryBar=category=>`<div class="filters explore-categories" aria-label="${esc(socialText('searchCategories','Kategoritë e kërkimit'))}" role="group" data-i18n-direct>${exploreCategories.map(([type])=>`<button type="button" class="pill ${category===type?'active':''}" data-act="category" data-val="${esc(type)}" aria-pressed="${category===type}">${esc(exploreCategoryLabel(type))}</button>`).join('')}</div>`;
 function v3Explore(){
+ if(state.category==='Punë')return workBoard();
  const query=state.search.trim().toLocaleLowerCase('sq');
  const category=state.category;
  const includes=type=>category==='Të gjitha'||category===type;
@@ -536,7 +636,7 @@ function v3Explore(){
  return `<div class="explore-page">
   ${sectionsTitle('Zbulo komunitetin','Nga përmbajtja te njerëzit, planet dhe mundësitë.')}
   <label class="searchwrap">${svg('search',19)}<input id="finder" aria-label="Kërko në ILLYRIAN" autocomplete="off" placeholder="Kërko në ILLYRIAN..." value="${safeMark(state.search)}"></label>
-  <div class="filters explore-categories" aria-label="${esc(socialText('searchCategories','Kategoritë e kërkimit'))}" role="group" data-i18n-direct>${exploreCategories.map(([type])=>`<button type="button" class="pill ${category===type?'active':''}" data-act="category" data-val="${esc(type)}" aria-pressed="${category===type}">${esc(exploreCategoryLabel(type))}</button>`).join('')}</div>
+  ${exploreCategoryBar(category)}
   ${shortcuts}
   <section class="explore-results" aria-labelledby="explore-results-title">
    <div class="directory-status"><h3 id="explore-results-title" tabindex="-1" data-i18n-direct>${count} ${esc(socialText('results','rezultate'))} · ${esc(exploreCategoryLabel(category))}</h3>${sort}</div>
@@ -546,6 +646,13 @@ function v3Explore(){
  </div>`;
 }
 explore=v3Explore;
+window.addEventListener('illyrian:shop:closed',()=>{
+ if(state.tab!=='explore'||state.category!=='Punë')return;
+ const opener=document.activeElement,action=opener?.dataset.act,id=opener?.dataset.id;
+ render({scroll:true});
+ if(action==='work-post')$('#screen [data-act="work-post"]')?.focus({preventScroll:true});
+ if(action==='work-service')coreActionFocus(action,id);
+});
 function v3EventPage(){
  const labs=[['Të gjitha','notifications:all'],['Sport','plans:sport'],['Social','plans:social'],['Kulturë','plans:culture']];
  const label=(key,fallback)=>window.IllyrianI18n?.t(key)||fallback;
@@ -564,7 +671,16 @@ if(k==='explore-post'){
 }
 if(k==='business-detail'){const b=businesses.find(x=>x.id===id);if(!b)return '';return drawer(b.name,`<div class="v3-modal-card"><div class="v3-big-symbol">${b.emoji}</div><strong>${safeMark(b.name)}</strong><p>${safeMark(b.sub)}</p><span class="micro">PROFIL BIZNESI</span></div><div class="v3-info-row"><span>Shërbimi</span><b>${safeMark(b.name==='Alba Coffee'?'Kafe, takime dhe evente':b.name==='Studio Arbër'?'Dizajn dhe zhvillim':'Gastronomi')}</b></div><div class="v3-info-row"><span>Statusi</span><b>Shembull, jo i verifikuar</b></div><button class="button full" data-act="business-contact" data-id="${b.id}">✉ Kontakto biznesin </button><button class="button soft full" style="margin-top:9px" data-act="follow" data-id="${b.id}">${state.follows.includes(b.id)?'✓ Ndjekur':'Ndiq biznesin'}</button>`)}
 if(k==='market-detail'){const m=market.find(x=>x.id===id);if(!m)return '';return drawer(m.name,`<div class="v3-modal-card"><div class="v3-big-symbol">${m.emoji}</div><strong>${safeMark(m.price)}</strong><p>${safeMark(m.business)} · ${safeMark(m.city)}</p></div><p class="small" style="line-height:1.6">Listim shembull. Nuk ka pagesë, rezervim apo kontakt të jashtëm.</p><button class="button full" data-act="market-contact" data-id="${m.id}">Dërgo kërkesë </button><button class="button soft full" style="margin-top:9px" data-act="market-save" data-id="${m.id}">${state.marketSaved.includes(m.id)?'✓ Ruajtur':'Ruaje ofertën'}</button>`)}
-if(k==='job-detail'||k==='detail'){const j=jobs.find(x=>x.id===id);if(!j)return drawer("Oferta",'<p>Ky njoftim është vetëm demonstrim.</p>');const applied=state.applications.includes(j.id);return drawer(j.name,`<div class="v3-modal-card"><div class="v3-big-symbol">${j.emoji}</div><strong>${safeMark(j.name)}</strong><p>${safeMark(j.sub)}</p></div><p class="small" style="line-height:1.6">Ky është një njoftim fiktiv. Nuk dërgohet CV apo e dhënë personale te punëdhënësit.</p><div class="v3-info-row"><span>Kompensimi</span><b>Nuk është specifikuar</b></div><div class="v3-info-row"><span>Faza</span><b>${applied?"Aplikim i regjistruar":"I hapur lokalisht"}</b></div><button class="button full ${applied?'soft':''}" data-act="apply-job" data-id="${j.id}">${applied?"✓ Aplikimi u krye":'Provo aplikimin'}</button>`)}
+if(k==='job-detail'||k==='detail'){
+ const j=workOffer(id);if(!j)return drawer(workLabel('workUnavailable','Oferta nuk gjendet.'),'');
+ const applied=state.applications.includes(j.id),facts=jobFacts(j);
+ return drawer(j.name,`<div class="v3-modal-card work-detail"><strong data-user-content>${esc(j.store||j.name)}</strong><p data-user-content>${safeMark(j.description||j.sub)}</p></div>
+  <div class="v3-info-row"><span data-i18n-direct>${workText('workCity','Qyteti')}</span><b data-user-content>${safeMark(facts.city)}</b></div>
+  <div class="v3-info-row"><span data-i18n-direct>${workText('workPay','Paga')}</span><b data-i18n-direct>${esc(facts.salary)}</b></div>
+  ${facts.schedule?`<div class="v3-info-row"><span data-i18n-direct>${workText('workSchedule','Orari')}</span><b data-i18n-direct>${esc(facts.schedule)}</b></div>`:''}
+  <p class="small" data-i18n-direct>${workText('workApplyLocal','Aplikimi regjistrohet në këtë pajisje. Nuk dërgohet CV ose e dhënë personale.')}</p>
+  <button class="button full ${applied?'soft':''}" data-act="apply-job" data-id="${esc(j.id)}" aria-disabled="${applied}" data-i18n-direct>${applied?workText('workApplicationDone','✓ Aplikimi u krye'):workText('workApply','Apliko')}</button>`);
+}
 if(k==='alumni'||k==='privacy')return k==='alumni'?drawer('Alumni — lidhje të sigurta',`<p class="small" style="line-height:1.65">ILLYRIAN synon të lidhë ish-studentë të rritur. Nuk ka direktori publike të fëmijëve apo lista nxënësish të mitur.</p><label class="setting-row"><span style="flex:1"><b>Shfaq interesin tim për Alumni</b><br><small>Opsion vullnetar, pa publikim të të dhënave.</small></span><input id="alumni-flag" type="checkbox" ${state.alumniOptIn?'checked':''}></label><button class="button full" data-act="save-alumni">Ruaj zgjedhjen</button>`):drawer('Privatësia dhe siguria',`<div class="v3-info-row"><span>Vendndodhja personale</span><b>E çaktivizuar</b></div><div class="v3-info-row"><span>Shfaqje në hartë</span><b>Jo aktive</b></div><div class="v3-info-row"><span>Zona e kërkimit</span><b>Vetëm shembuj qytetesh</b></div><p class="small" style="line-height:1.65">ky aplikacion nuk kërkon GPS, email, password ose të dhëna reale. Preferencat ruhen vetëm lokalisht në shfletues.</p><button class="button soft full" data-act="modal" data-val="settings">Shko te cilësimet</button>`);
 if(k==='myactivity')return drawer('Aktiviteti im',`${state.activityLog.length?state.activityLog.map(a=>`<div class="v3-log"><span class="v3-log-icon">✓</span><div><strong>${safeMark(a.text)}</strong><small>${safeMark(a.time)}</small></div></div>`).join(''):'<div class="empty">Asnjë veprim ende. Provo të bashkohesh me një grup ose të aplikosh për një punë.</div>'}<p class="small" style="margin-top:12px">Këto veprime ruhen vetëm në pajisjen tënde.</p>`);
 if(k==='notifications')return drawer('Njoftimet',`<p class="small">Njoftime, jo komunikime reale.</p>${state.activityLog.slice(0,6).map(a=>`<div class="v3-log"><span class="v3-log-icon">✦</span><div><strong>${safeMark(a.text)}</strong><small>${safeMark(a.time)}</small></div></div>`).join('')||'<div class="empty">Nuk ke ende njoftime nga veprimet e tua.</div>'}<div class="message">${tinyAvatar('a3')}<div class="txt"><b>Leon M.</b><p>Një përshëndetje nga komuniteti </p></div></div>`);
@@ -580,6 +696,34 @@ function v3Action(action,id,v){
  if(action==='go-category'){state.category=v||'Të gjitha';state.tab='explore';state.modal=null;render();return true}
  if(action==='eventfilter'){state.eventFilter=v;render({scroll:true});return true}
  if(action==='join-community'){state.joinedCommunities=toggle(state.joinedCommunities,id);notice(state.joinedCommunities.includes(id)?"U bashkove me komunitetin":"Dole nga komuniteti");render({scroll:true});toast('Komuniteti u përditësua');return true}
+ if(action==='work-type'||action==='work-field'){
+  const choices=action==='work-type'?workTypes:workFields,field=action==='work-type'?'type':'field';
+  if(v!==''&&!choices.some(([key])=>key===v))return true;
+  workView[field]=v;render({scroll:true});
+  const selected=$('#screen [data-act="'+action+'"][aria-pressed="true"]');
+  selected?.focus({preventScroll:true});selected?.scrollIntoView({block:'nearest',inline:'nearest'});return true;
+ }
+ if(action==='work-filters'){
+  workView.filters=!workView.filters;render({scroll:true});$('#screen [data-act="work-filters"]')?.focus({preventScroll:true});return true;
+ }
+ if(action==='work-save'){
+  const offer=workOffer(id)||shopWorkRows().find(row=>row.id===id);
+  if(!offer)return true;
+  if(offer.kind){
+   if(!window.IllyrianShopUI?.toggleSaved(id)){toast(coreSaveFailed());return true}
+  }else if(!coreArrayToggle('workSaved',id,document.activeElement))return true;
+  render({scroll:true});coreActionFocus(action,id);return true;
+ }
+ if(action==='work-service'){
+  if(!shopWorkRows().some(row=>row.kind==='Shërbime'&&row.id===id)||!window.IllyrianShopTargets?.shop?.open('listing',id,'work')){
+   toast(workLabel('workUnavailable','Oferta nuk gjendet.'));
+  }
+  return true;
+ }
+ if(action==='work-post'){
+  if(!window.IllyrianShopUI?.openWorkForm(workView.type))toast(workLabel('workUnavailable','Oferta nuk gjendet.'));
+  return true;
+ }
  if(action==='business-detail'||action==='market-detail'||action==='job-detail'||action==='group-chat'){openModal(action,id);return true}
  if(action==='alumni-info'){openModal('alumni');return true}
  if(action==='save-intent'){
@@ -625,7 +769,7 @@ function v3Action(action,id,v){
   toast(isMarket?'Kërkesë — nuk u dërgua':'Kontakt — pa mesazh real');return true;
  }
  if(action==='apply-job'){
-  if(!jobs.some(j=>j.id===id))return true;
+  if(!workOffer(id))return true;
   if(state.applications.includes(id)){openModal('job-detail',id);return true}
   const input=document.activeElement;
   if(!coreMessageFresh(input))return true;
@@ -1151,13 +1295,18 @@ if(action==='closeStory'){close();return}
 if(action==='nextStory'||action==='prevStory'){state.story=action==='nextStory'?state.story===4?1:state.story+1:state.story===1?4:state.story-1;render({scroll:true});return}
 if(action==='feed'){state.feed=v;render({scroll:true});return}
 if(action==='explore-shortcut'){
- state.category=v;render({scroll:true});$('#explore-results-title')?.focus();return;
+ state.category=v;
+ if(v==='Punë'){render();$('#work-title')?.focus({preventScroll:true});return}
+ render({scroll:true});$('#explore-results-title')?.focus();return;
 }
 if(action==='explore-post'){
  const p=getPost(id);if(p&&homePostVisible(p))openModal(action,id);return;
 }
 if(action==='category'){
- state.category=v;render({scroll:true});
+ const leavingWork=state.category==='Punë'&&v!=='Punë';
+ state.category=v;
+ if(v==='Punë'){render();$('#work-title')?.focus({preventScroll:true});return}
+ render({scroll:!leavingWork});
  const active=$('.explore-categories [aria-pressed="true"]');
  active?.focus({preventScroll:true});
  active?.scrollIntoView({block:'nearest',inline:'nearest'});
@@ -1209,6 +1358,12 @@ function updateExploreFinder(source){
  const finder=$('#finder');finder?.focus({preventScroll:true});
  if(start!==null&&end!==null)try{finder?.setSelectionRange(start,end,direction)}catch{}
 }
+document.addEventListener('change',event=>{
+ const input=event.target,fields={'work-city':'city','work-mode':'mode','work-schedule':'schedule','work-saved':'saved'};
+ if(state.tab!=='explore'||state.category!=='Punë'||!Object.hasOwn(fields,input.id))return;
+ workView[fields[input.id]]=input.id==='work-saved'?input.checked:input.value;
+ render({scroll:true});document.getElementById(input.id)?.focus({preventScroll:true});
+});
 document.addEventListener('change',e=>{
  if(e.target.id!=='explore-sort')return;
  explorePostOrder=e.target.value;
@@ -1503,10 +1658,10 @@ tab=function(id){
 const v9BaseV8Action=v8Action;
 v8Action=function(action,id,v){
  if(action==='v9-query'){
-  state.tab='explore';state.search=v||'';state.category='Të gjitha';render();$('#finder')?.focus();return true;
+  state.tab='explore';state.search=v||'';if(state.category!=='Punë')state.category='Të gjitha';render();$('#finder')?.focus();return true;
  }
  if(action==='v9-clear-search'){
-  state.search='';state.category='Të gjitha';render({scroll:true});$('#finder')?.focus();return true;
+  state.search='';if(state.category!=='Punë')state.category='Të gjitha';render({scroll:true});$('#finder')?.focus();return true;
  }
  if(action==='send-comment'){
   const input=$('#comment-input'),text=input?.value.trim();if(!text)return true;

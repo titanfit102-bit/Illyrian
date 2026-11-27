@@ -2607,6 +2607,56 @@ for(const action of ['reel-like','reel-save']){
 }
 
 
+test('Work board filters remote jobs and keeps saved and applied states',async({page})=>{
+ await openDemo(page,390,844);
+ await page.locator('#navbar [data-val="explore"]').click();
+ await page.locator('.explore-shortcuts [data-val="Punë"]').click();
+ const work=page.locator('.work-board');
+ await expect(work).toBeVisible();
+ await work.locator('[data-act="work-filters"]').click();
+ await work.locator('#work-mode').selectOption('remote');
+ await expect(work.locator('.work-card [data-act="job-detail"][data-id="j1"]')).toBeVisible();
+ await expect(work.locator('.work-card [data-act="job-detail"][data-id="j2"]')).toHaveCount(0);
+ await work.locator('[data-act="work-save"][data-id="j1"]').click();
+ await expect(work.locator('[data-act="work-save"][data-id="j1"]')).toHaveAttribute('aria-pressed','true');
+ await work.locator('#work-saved').check();
+ await expect(work.locator('.work-card')).toHaveCount(1);
+ await work.locator('[data-act="job-detail"][data-id="j1"]').click();
+ await page.locator('#layer [data-act="apply-job"][data-id="j1"]').click();
+ await expect(page.locator('#layer [data-act="apply-job"]')).toContainText(await page.evaluate(()=>window.IllyrianI18n.t('discover:workApplicationDone')));
+ await page.keyboard.press('Escape');
+ await expect(work.locator('.work-card')).toContainText(/Aplikuar|Applied|Candidatura/);
+ await page.reload();
+ await page.locator('#navbar [data-val="explore"]').click();
+ await page.locator('.explore-shortcuts [data-val="Punë"]').click();
+ await expect(work.locator('[data-act="work-save"][data-id="j1"]')).toHaveAttribute('aria-pressed','true');
+ await expect(work.locator('.work-card').filter({hasText:'Front-end Developer'})).toContainText(/Aplikuar|Applied|Candidatura/);
+});
+
+test('Work services share Marketplace favorites and posting opens the matching form',async({page})=>{
+ await openDemo(page,390,844);
+ await page.locator('#navbar [data-val="explore"]').click();
+ await page.locator('.explore-shortcuts [data-val="Punë"]').click();
+ const work=page.locator('.work-board');
+ await work.locator('[data-act="work-type"][data-val="services"]').click();
+ await work.locator('[data-act="work-save"][data-id="s1"]').click();
+ await work.locator('[data-act="work-service"][data-id="s1"]').click();
+ const shop=page.locator('#illyrian-shop-layer');
+ await expect(shop.locator('.ils-description')).toContainText('Kërko ofertë');
+ await shop.locator('[data-ils="back"]').click();
+ await work.locator('[data-act="work-type"][data-val="collaboration"]').click();
+ await work.locator('[data-act="work-post"]').click();
+ const form=shop.locator('#ils-sell-form');
+ await expect(form.locator('[name="kind"]')).toHaveValue('Punë');
+ await expect(form.locator('[name="workType"]')).toHaveValue('collaboration');
+ await form.locator('[name="name"]').fill('Projekt i përbashkët');
+ await form.locator('[name="store"]').fill('Studio Test');
+ await form.locator('[type="submit"]').click();
+ await shop.locator('[data-ils="back"]').click();
+ await expect(work.locator('.work-card').filter({hasText:'Projekt i përbashkët'})).toBeVisible();
+ expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('illyrian_demo_v17_shop')).saved)).toContain('s1');
+});
+
 test('Explore discovery connects shortcuts, suggestions and content to existing actions',async({page})=>{
  await openDemo(page,390,844);
  await page.locator('#navbar [data-val="explore"]').click();
@@ -2963,7 +3013,7 @@ test('Opportunities job application rolls back quota and stale writes, then retr
  await openDemo(page,390,844);
  await page.evaluate(()=>window.IllyrianI18n.changeLanguage('sq'));
  await page.locator('#navbar [data-val="explore"]').click();
- await page.locator('#screen [data-act="job-detail"][data-id="j1"]').click();
+ await page.locator('#screen .explore-results [data-act="job-detail"][data-id="j1"]').click();
  const key='illyrian_demo_v09_state';
  const apply=page.locator('#layer [data-act="apply-job"][data-id="j1"]');
  const before=await page.evaluate(k=>localStorage.getItem(k),key);
@@ -2975,16 +3025,16 @@ test('Opportunities job application rolls back quota and stale writes, then retr
  await expect(page.locator('#toast-area')).toContainText('Ndryshimi nuk u ruajt');
  await expect(apply).toBeVisible();
  await expect(apply).toBeFocused();
- await expect(apply).toContainText('Provo aplikimin');
+ await expect(apply).toHaveText('Apliko');
  expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBe(before);
  await page.evaluate(()=>{Storage.prototype.setItem=window.__jobWrite;delete window.__jobWrite});
  await apply.click();
- await expect(page.locator('#layer [data-act="apply-job"][data-id="j1"]')).toContainText('Aplikimi u krye');
+ await expect(page.locator('#layer [data-act="apply-job"][data-id="j1"]')).toContainText(await page.evaluate(()=>window.IllyrianI18n.t('discover:workApplicationDone')));
  let applied=JSON.parse(await page.evaluate(k=>localStorage.getItem(k),key));
  expect(applied.applications).toContain('j1');
  expect(applied.activityLog[0].text).toBe('Aplikove për një punë');
  await page.keyboard.press('Escape');
- await page.locator('#screen [data-act="job-detail"][data-id="j2"]').click();
+ await page.locator('#screen .explore-results [data-act="job-detail"][data-id="j2"]').click();
  const stale=await page.evaluate(k=>{
   const record=JSON.parse(localStorage.getItem(k));
   record.comments={...record.comments,p1:['other tab keeps this']};
@@ -2996,13 +3046,13 @@ test('Opportunities job application rolls back quota and stale writes, then retr
  await second.click();
  await expect(second).toBeVisible();
  await expect(second).toBeFocused();
- await expect(second).toContainText('Provo aplikimin');
+ await expect(second).toHaveText('Apliko');
  expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBe(stale);
  await page.reload({waitUntil:'load'});
  await page.locator('#navbar [data-val="explore"]').click();
- await page.locator('#screen [data-act="job-detail"][data-id="j2"]').click();
+ await page.locator('#screen .explore-results [data-act="job-detail"][data-id="j2"]').click();
  await page.locator('#layer [data-act="apply-job"][data-id="j2"]').click();
- await expect(page.locator('#layer [data-act="apply-job"][data-id="j2"]')).toContainText('Aplikimi u krye');
+ await expect(page.locator('#layer [data-act="apply-job"][data-id="j2"]')).toContainText(await page.evaluate(()=>window.IllyrianI18n.t('discover:workApplicationDone')));
  applied=JSON.parse(await page.evaluate(k=>localStorage.getItem(k),key));
  expect(applied.applications).toEqual(['j1','j2']);
  expect(applied.comments.p1).toEqual(['other tab keeps this']);

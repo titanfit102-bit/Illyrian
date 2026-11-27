@@ -451,3 +451,41 @@
 .explore-page :is(button,select):focus-visible{outline:2px solid var(--red);outline-offset:1px}
 @container (max-width:310px){.explore-shortcuts > button{grid-template-columns:auto minmax(0,1fr);gap:5px}.explore-shortcuts > button > :last-child{display:none}}
 @container (min-width:580px){.explore-media,.explore-directory{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Work discovery, using the existing Explore route and theme. */
+.work-board{--work-accent:#db003d;padding-inline:12px}
+#phone.dark .work-board{--work-accent:#ff5277}
+.work-heading{display:flex;justify-content:space-between;align-items:start;gap:8px;padding:18px 0 13px}
+.work-heading h2{margin:0 0 4px;font-size:clamp(23px,7vw,32px);line-height:1.15;letter-spacing:-.04em}
+.work-heading p{margin:0;color:var(--muted);font-size:12px;line-height:1.4}
+.work-back{flex:0 1 auto;min-height:44px;padding:3px 0;border:0;background:none;color:var(--work-accent);font:inherit;font-size:11px;text-align:end;cursor:pointer}
+.work-types,.work-fields{display:flex;gap:7px;overflow-x:auto;scrollbar-width:thin;padding:2px 1px 8px}
+.work-types button,.work-fields button{flex:none;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--border);background:var(--card2);color:var(--ink);font:inherit;font-size:11px;font-weight:720;padding:6px 10px;cursor:pointer}
+.work-types button{border-radius:30px}
+.work-fields button{flex-direction:column;width:75px;min-height:62px;border-radius:12px;line-height:1.2;padding:5px;text-align:center}
+.work-types button[aria-pressed=true],.work-fields button[aria-pressed=true]{border-color:var(--work-accent);color:var(--work-accent);background:color-mix(in srgb,var(--card) 91%,var(--work-accent))}
+.work-search{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:7px;margin:3px 0 8px}
+.work-search .searchwrap{margin:0;min-width:0}
+.work-filter-button{display:grid;place-items:center;min-height:44px;border:1px solid var(--border);border-radius:12px;background:var(--card2);color:var(--ink);cursor:pointer}
+.work-filter-button[aria-expanded=true]{border-color:var(--work-accent);color:var(--work-accent)}
+.work-filters:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:6px 0 10px}
+.work-filters label{display:grid;min-width:0;gap:3px;color:var(--muted);font-size:11px}
+.work-filters select{width:100%;min-height:44px;border:1px solid var(--border);border-radius:10px;padding:0 4px;background:var(--card);color:var(--ink);font:inherit}
+.work-filters .work-saved-filter{display:flex;align-items:center;min-height:44px}
+.work-filters input{width:18px;height:18px;accent-color:#d6003b}
+.work-board .v9-search-tools{padding-inline:0}
+.work-board .work-results .work-card{position:relative;display:block;min-height:0;margin:0 0 9px;padding:0;border:1px solid var(--border);border-radius:14px;background:var(--card)}
+.work-card-open{width:100%;display:grid;align-items:center;grid-template-columns:clamp(53px,19cqw,90px) minmax(0,1fr);gap:9px;padding:9px 46px 9px 9px;border:0;background:transparent;color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+.work-card-photo{aspect-ratio:1;display:grid;place-items:center;overflow:hidden;border-radius:9px;background:var(--card2);color:var(--muted)}
+.work-card-photo img{width:100%;height:100%;object-fit:cover}
+.work-card-copy{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+.work-card-copy strong{font-size:.95rem;line-height:1.18}
+.work-company,.work-facts{color:var(--muted);font-size:.72rem;line-height:1.35}
+.work-facts{display:flex;align-items:center;flex-wrap:wrap;gap:3px 8px}
+.work-facts>span{display:inline-flex;align-items:center;gap:3px}
+.work-tag{justify-self:start;background:color-mix(in srgb,var(--card2) 89%,var(--work-accent));color:var(--ink);padding:3px 7px;border-radius:30px;font-size:.67rem}
+.work-save{position:absolute;top:2px;right:2px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:11px;background:transparent;color:var(--muted);cursor:pointer}
+.work-save[aria-pressed=true]{color:var(--work-accent)}
+.work-post-row{position:sticky;bottom:8px;display:flex;justify-content:flex-end;margin:8px 0;z-index:1;pointer-events:none}
+.work-post-row .work-post{min-height:44px;border-radius:28px;display:flex;align-items:center;gap:4px;padding-inline:13px;pointer-events:auto}
+.work-detail{padding-block:16px}

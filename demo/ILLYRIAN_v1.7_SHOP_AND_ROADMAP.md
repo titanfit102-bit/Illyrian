@@ -1,5 +1,11 @@
 # ILLYRIAN Demo v1.7 — Faza e zgjerimit dhe ILLYRIAN Shop
 
+### Punë — pamja e miratuar më 27 nëntor 2026
+
+- Kërko → Punë hap listën e ofertave me fotografi të fushës, kompani, qytet, mënyrë pune, orar dhe pagë vetëm kur është deklaruar. Lloji (Punë, Shërbime ose Bashkëpunime) dhe fusha janë filtra të pavarur. Kërkimi dhe filtri i të ruajturave përdorin të njëjtën listë.
+- Aplikimi nga detajet përdor gjendjen ekzistuese të aplikimeve lokale. Butoni **Posto** hap formularin aktual me llojin e zgjedhur. Shërbimet hapin të njëjtat ID, detaje dhe ruajtje të Tregut. Shpalljet e krijuara shfaqen nga katalogu ekzistues, duke përfshirë bashkëpunimet.
+- Shumat tregojnë njësinë e pagës, për muaj ose për orë. Kur paga mungon, kjo thuhet në kartë dhe në detaje. Nuk ka shenja verifikimi, kontakt real ose dërgim të CV-së.
+
 ### Mundësi — thjeshtimi i miratuar më 27 nëntor 2026
 
 - Menuja mban **Tregu** dhe **Interesat e mia**. Ky i fundit hap preferencën private ekzistuese dhe ruan zgjedhjen e afatin në shfletues.
