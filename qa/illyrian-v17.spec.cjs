@@ -2431,7 +2431,10 @@ test('Feed post report preserves modal on quota and stale storage, then saves lo
 test('Home audit: blocked and muted actors disappear from Stories and Reel navigation',async({page})=>{
  await page.addInitScript(()=>localStorage.setItem('illyrian_demo_v09_state',JSON.stringify({blocked:['arta'],muted:['leon']})));
  await openHomeAudit(page);
- await expect(page.locator('#screen .stories [data-act="story"]')).toHaveText(['Besa','Dion']);
+ const stories=page.locator('#screen .stories [data-act="story"]');
+ await expect(stories).toHaveCount(2);
+ await expect(stories.nth(0)).toHaveAccessibleName('Story e Besa');
+ await expect(stories.nth(1)).toHaveAccessibleName('Story e Dion');
  await expect(page.locator('#screen .story-reel-preview')).toHaveCount(1);
  await page.locator('#screen .stories [data-act="story"][data-val="3"]').click();
  await page.locator('[data-act="prevStory"]').click();await expect(page.locator('.story-user')).toContainText('Besa');
