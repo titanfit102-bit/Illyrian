@@ -208,6 +208,8 @@
   node.id='il4-entry';
   node.dataset.open=type;
   node.innerHTML='<div><strong data-i18n-direct>'+ui('entry','Privatësia, komunitetet dhe vendet')+'</strong><p>Profile private · Grupe · Hartë · Gjendja e planeve</p></div><button type="button" data-il4-entry="1" data-i18n-direct>'+ui('open','Eksploro →')+'</button>';
+  const links=screen.querySelector('.explore-panel-links');
+  if(links){links.append(node);return}
   const anchor=screen.querySelector('.section-header')||screen.querySelector('.v10-event-tabs')||screen.firstElementChild;
   anchor?.parentNode?.insertBefore(node,anchor.nextSibling);
  }

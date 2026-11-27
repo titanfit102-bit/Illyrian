@@ -132,6 +132,8 @@
    const explore=screen.querySelector('#finder');
    if(!explore)return;
    const entry=document.createElement('div');entry.className='ils-entry';entry.innerHTML=`<div><span>ILLYRIAN SHOP · v1.7</span><strong>Gjej produkte, makina dhe banesa.</strong><small>Kërko dhe krahaso listime nga dyqane të ndryshme.</small></div><button type="button" data-ilshop-open="1">Hap Shop →</button>`;
+   const links=screen.querySelector('.explore-panel-links');
+   if(links){links.append(entry);return}
    const heading=screen.querySelector('.section-header');(heading||explore.parentElement).insertAdjacentElement('afterend',entry)
  }
  const screen=document.getElementById('screen');if(!screen||!document.getElementById('phone'))return;

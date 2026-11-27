@@ -2476,6 +2476,54 @@ for(const action of ['reel-like','reel-save']){
 }
 
 
+test('Explore discovery connects shortcuts, suggestions and content to existing actions',async({page})=>{
+ await openDemo(page,390,844);
+ await page.locator('#navbar [data-val="explore"]').click();
+ const screen=page.locator('#screen');
+ const suggestions=screen.locator('.explore-suggestions');
+ await expect(suggestions).toBeVisible();
+ const follow=suggestions.locator('[data-act="follow"][data-id="arta"]');
+ const wasFollowing=await follow.getAttribute('aria-pressed');
+ await follow.click();
+ await expect(follow).toHaveAttribute('aria-pressed',wasFollowing==='true'?'false':'true');
+ await suggestions.locator('[data-act="v11-community-open"]').first().click();
+ await expect(page.locator('#layer [data-act="v11-community-toggle"]').first()).toBeVisible();
+ await page.keyboard.press('Escape');
+ await screen.locator('.explore-shortcuts [data-val="Punë"]').click();
+ await expect(screen.locator('.explore-categories [data-val="Punë"]')).toHaveAttribute('aria-pressed','true');
+ await screen.locator('.explore-results [data-act="job-detail"]').first().click();
+ await expect(page.locator('#layer .modal')).toBeVisible();
+ await page.keyboard.press('Escape');
+ await screen.locator('.explore-categories [data-val="Të gjitha"]').click();
+ await screen.locator('#finder').fill('Kafe dhe ide');
+ await expect(suggestions).toHaveCount(0);
+ await screen.locator('.explore-categories [data-val="Reels"]').click();
+ await screen.locator('.explore-results [data-act="open-reels"]').click();
+ await expect(page.locator('#layer .v4-reel-overlay')).toContainText('Kafe dhe ide');
+ await page.keyboard.press('Escape');
+ await expect(screen.locator('#finder')).toHaveValue('Kafe dhe ide');
+ await expect(screen.locator('.explore-categories [data-val="Reels"]')).toHaveAttribute('aria-pressed','true');
+});
+
+test('Explore post results count the visible cards and reuse the post viewer',async({page})=>{
+ await openDemo(page,320,720);
+ await page.locator('#navbar [data-val="explore"]').click();
+ const screen=page.locator('#screen');
+ await screen.locator('.explore-categories [data-val="Postime"]').click();
+ await screen.locator('#explore-sort').selectOption('liked');
+ await expect(screen.locator('#explore-sort')).toHaveValue('liked');
+ const posts=screen.locator('.explore-post');
+ expect(await posts.count()).toBeGreaterThan(0);
+ await expect(screen.locator('#explore-results-title')).toContainText(new RegExp('^'+await posts.count()+' '));
+ expect(await screen.evaluate(el=>el.scrollWidth)).toBeLessThanOrEqual(await screen.evaluate(el=>el.clientWidth));
+ const opener=posts.first().locator('[data-act="explore-post"]');
+ const postId=await opener.getAttribute('data-id');
+ await opener.click();
+ await expect(page.locator(`#layer [data-act="like"][data-id="${postId}"]`)).toBeVisible();
+ await page.keyboard.press('Escape');
+ await expect(screen.locator('#explore-sort')).toHaveValue('liked');
+});
+
 test('Explore audit: composing text does not detach the input before compositionend',async({page})=>{
  await openDemo(page,390,844);await page.locator('#navbar [data-val="explore"]').click();
  await page.evaluate(()=>{

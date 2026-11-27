@@ -405,7 +405,9 @@
   if(entry)return;
   const item=document.createElement('div');item.id='ig6-entry';
   item.innerHTML='<div><b>Besimi dhe menaxhimi</b><p>Raportime · Apelime · Biznese · Punë</p></div>'+b('open','Hap panelin →');
-  const first=screen.querySelector('.section-header')||screen.querySelector('.profile-banner')||screen.firstElementChild;
+  const links=screen.querySelector('.explore-panel-links');
+  if(links){links.append(item);return}
+  const first=screen.querySelector('.section-header')||screen.firstElementChild;
   first?.parentNode?.insertBefore(item,first.nextSibling);
  }
  window.IllyrianGovernance=Object.freeze({reportButton,flagStatus,openTrust:sourceOpener=>{open(sourceOpener);state.tab='trust';render();return true},openBusiness:(source,store)=>{const scope=businessOptions().find(s=>s.source===source&&s.store===store);if(!scope)return false;open();bizKey=scope.key;bizActor='owner';bizThread='t1';state.tab='work';state.role='business';render();return true;}});

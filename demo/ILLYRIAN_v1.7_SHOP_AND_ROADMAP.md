@@ -1,5 +1,11 @@
 # ILLYRIAN Demo v1.7 — Faza e zgjerimit dhe ILLYRIAN Shop
 
+### Kërko — referenca e miratuar më 27 nëntor 2026
+
+- Një fushë kërkimi dhe një rresht kategorish. Katër shkurtoret zgjedhin filtrat ekzistues. Sugjerimet shfaqen në pamjen fillestare dhe hiqen gjatë kërkimit.
+- Rezultatet përfshijnë postime dhe Reels përveç drejtorisë ekzistuese. Numri llogaritet nga kartat e shfaqura. Postimet në telefon të ngushtë rrinë në një kolonë dhe mund të renditen sipas kohës ose pëlqimeve.
+- Kartat hapin profile, komunitete, listime, vende pune, postime dhe Reels përmes rrjedhave ekzistuese. Ndjekja, anëtarësimi, aplikimet dhe ndërveprimet mbeten lokale. Kthimi nga një rezultat ruan kërkimin dhe filtrin. Shop, Privatësia/Harta dhe Besimi/Menaxhimi mbeten të arritshme pas rezultateve.
+
 ### Messages reference — 22 nëntor 2026
 
 | ID | Kriter i pranimit DEMO | Statusi |
