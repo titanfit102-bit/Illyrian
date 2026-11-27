@@ -117,7 +117,7 @@
     renderedLanguage=window.IllyrianI18n?.language||'en';
     sync();
   }
-  const open=(id)=>{if(state.open)return;trigger=document.activeElement;inertSnapshot=['#screen','#navbar','.head','.statusbar','.homebar','.island'].map(sel=>document.querySelector('#phone > '+sel)).filter(Boolean).map(el=>({el,was:el.inert}));inertSnapshot.forEach(({el})=>{el.inert=true});state.open=true;fromList=false;state.notice='';state.view=id?'detail':'list';if(id)state.id=id;render();root.querySelector('header button')?.focus()};
+  const open=(id,create=false)=>{if(state.open)return;trigger=document.activeElement;inertSnapshot=['#screen','#navbar','.head','.statusbar','.homebar','.island'].map(sel=>document.querySelector('#phone > '+sel)).filter(Boolean).map(el=>({el,was:el.inert}));inertSnapshot.forEach(({el})=>{el.inert=true});state.open=true;fromList=false;state.notice='';state.view=create?'form':id?'detail':'list';if(create){state.role='organizer';state.edit=null;draft=null}if(id)state.id=id;render();root.querySelector(create?'#ilp-form [name="title"]':'header button')?.focus()};
   const close=()=>{state.open=false;render();inertSnapshot.forEach(({el,was})=>{if(el.isConnected)el.inert=was});inertSnapshot=[];if(trigger?.isConnected)trigger.focus();window.dispatchEvent(new Event('illyrian:plans:closed'))};
   const notice=s=>{
     state.notice=s;
@@ -297,8 +297,8 @@
     root.addEventListener('click',e=>{const el=e.target.closest('[data-ilp]');if(!el)return;e.preventDefault();click(el)});
     root.addEventListener('submit',e=>{e.preventDefault();submit(e.target)});
     document.addEventListener('click',e=>{
-      const el=e.target.closest('[data-ilp-entry],[data-ilp-open]');if(!el)return;
-      e.preventDefault();open(el.dataset.ilpOpen||null)
+      const el=e.target.closest('[data-ilp-entry],[data-ilp-open],[data-ilp-create]');if(!el)return;
+      e.preventDefault();open(el.dataset.ilpOpen||null,el.hasAttribute('data-ilp-create'))
     },true);
     document.addEventListener('keydown',e=>{
       if(!state.open||root?.inert)return;

@@ -1,9 +1,10 @@
 # ILLYRIAN Demo v1.7 — Faza e zgjerimit dhe ILLYRIAN Shop
 
-### Kalendari — pamja e përditësuar më 27 nëntor 2026
+### Kalendari — referenca e miratuar më 28 nëntor 2026
 
-- Kalendari përdor të njëjtat karta, filtra dhe ngjyra Light/Dark si faqet e tjera të Illyrian. Skedat **Aktivitete**, **Kërkesat e mia** dhe **Të pranuara** ndajnë zbulimin nga pjesëmarrja. Kategoritë Sport, Social dhe Kulturë filtrojnë aktivitetet. Kartat shfaqin foto, qytet, ditë, orë dhe statusin ekzistues.
-- Detajet dhe shigjeta e kthimit ruajnë filtrin e zgjedhur. Aktivitetet e krijuara, paneli i organizatorit dhe Lidhjet mbeten në të njëjtën faqe. Përparësi në pamje kanë aktivitetet. Kërkesat dhe krijimi vazhdojnë me të dhënat lokale.
+- Kalendari përdor kartat e gjera me foto, qytet, ditë, orë, vende dhe profile të lidhura të pjesëmarrësve. Numri pranë fotove del nga vendet e zëna në shembull. **Shiko planin** hap detajet dhe kërkesat ekzistuese.
+- Tre rekomandimet fillestare zgjerohen në listën e plotë me **Shiko të gjitha**. Qyteti, dita dhe kategoria kombinohen te sugjerimet. Java lëviz me shigjetat. Prekja e përsëritur e datës heq filtrin. Ditët e shembujve llogariten kundrejt ditës së pajisjes kur hapet faqja.
+- **Krijo aktivitet** hap drejtpërdrejt formularin e Planeve. Butoni i ruajtjes përdor gjendjen lokale dhe aktiviteti shfaqet te **Të ruajtura**. **Kërkesat e mia**, **Të pranuara** dhe mjetet e organizatorit mbeten të arritshme.
 
 ### Kthimi dhe menuja poshtë — 27 nëntor 2026
 
@@ -44,7 +45,7 @@
 
 - Një fushë kërkimi dhe një rresht kategorish. Katër shkurtoret zgjedhin filtrat ekzistues. Sugjerimet shfaqen në pamjen fillestare dhe hiqen gjatë kërkimit.
 - Rezultatet përfshijnë postime dhe Reels përveç drejtorisë ekzistuese. Numri llogaritet nga kartat e shfaqura. Postimet në telefon të ngushtë rrinë në një kolonë dhe mund të renditen sipas kohës ose pëlqimeve.
-- **Biznese** filtron profilet e bizneseve dhe shërbimet që ofrojnë. Profili hap të dhënat e biznesit dhe kërkesën lokale të kontaktit. **Tregu** hap katalogun e ofertave, me listime, çmime dhe dyqane.
+- **Biznese** filtron profilet dhe shërbimet e bizneseve, me kërkesë kontakti lokale. **Tregu** hap katalogun me listime, çmime dhe dyqane. Dy hyrjet mbivendosen te zbulimi i dyqaneve dhe profilet e tyre. Drejtoria dhe katalogu në këtë version përdorin të dhëna shembull të veçanta. Për aplikacionin real, [SH1-A–D](#shop-1--marketplace) përcakton një model dhe katalog të përbashkët.
 - Kartat hapin profile, komunitete, listime, vende pune, postime dhe Reels përmes rrjedhave ekzistuese. Ndjekja, anëtarësimi, aplikimet dhe ndërveprimet mbeten lokale. Kthimi nga një rezultat ruan kërkimin dhe filtrin. Shop, Privatësia/Harta dhe Besimi/Menaxhimi mbeten të arritshme pas rezultateve.
 
 ### Messages reference — 22 nëntor 2026

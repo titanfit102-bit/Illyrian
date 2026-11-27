@@ -2682,6 +2682,49 @@ test('Bottom navigation reopens the chosen section at its start without clearing
  await expect(page.locator('.explore-shortcuts')).toBeVisible();
 });
 
+test('Calendar reference filters city and day, saves a plan and opens the shared activity form',async({page})=>{
+ await openDemo(page,390,844);
+ const open=()=>page.locator('.head [data-val="events"]').click();
+ await open();
+ const board=page.locator('.calendar-board'),cards=board.locator('.event-card');
+ const city=name=>board.locator('[data-act="calendar-city"][data-val="'+name+'"]');
+ const today=board.locator('[data-act="calendar-date"][data-today]');
+ await expect(today).toBeVisible({timeout:1500});
+ await page.evaluate(()=>window.IllyrianI18n.changeLanguage('sq'));
+ await expect(today).toContainText('Sot');
+ await expect(board.locator('[data-act="calendar-date"]').nth(1)).toContainText('Nesër');
+ await expect(board.locator('[data-act="calendar-date"]').nth(2)).toHaveAccessibleName(/^E /);
+ await city('Milano').click();
+ await today.click();
+ await expect(cards).toHaveCount(1);
+ await expect(cards).toContainText('Futboll me shqiptarët');
+ await city('Romë').click();
+ await expect(cards).toHaveCount(0);
+ await expect(board.locator('.calendar-empty')).toBeVisible();
+ await today.click();
+ await expect(cards).toHaveCount(1);
+ await cards.locator('[data-act="calendar-save"]').click();
+ await expect(cards.locator('[data-act="calendar-save"]')).toHaveAttribute('aria-pressed','true');
+ await page.reload();await open();
+ await board.locator('[data-act="v10-plans-view"][data-val="saved"]').click();
+ await expect(cards).toHaveCount(1);
+ await expect(cards).toContainText('Kafe dhe njohje të reja');
+ await cards.locator('[data-act="calendar-save"]').click();
+ await expect(cards).toHaveCount(0);
+ await board.locator('[data-ilp-create]').click();
+ await expect(page.locator('#ilp-form [name="title"]')).toHaveValue('');
+ await page.keyboard.press('Escape');
+ await expect(board.locator('[data-ilp-create]')).toBeFocused();
+ await board.locator('.v10-event-tabs [data-val="all"]').click();
+ const firstDate=await board.locator('[data-act="calendar-date"]').first().getAttribute('data-val');
+ await board.locator('[data-act="calendar-week"][data-val="1"]').click();
+ await expect(board.locator('[data-act="calendar-date"]').first()).not.toHaveAttribute('data-val',firstDate);
+ await board.locator('[data-act="calendar-week"][data-val="-1"]').click();
+ await expect(board.locator('[data-act="calendar-date"]').first()).toHaveAttribute('data-val',firstDate);
+ await board.locator('[data-act="calendar-more"]').click();
+ await expect(cards).toHaveCount(5);
+});
+
 test('Calendar planning board prioritizes activities and keeps filters and organizer reachable',async({page})=>{
  await openDemo(page,320,568);
  await page.locator('.head [data-val="events"]').click();
@@ -2689,8 +2732,8 @@ test('Calendar planning board prioritizes activities and keeps filters and organ
  await expect(board).toBeVisible({timeout:1500});
  const cards=board.locator('.event-card');
  await expect(cards).toHaveCount(3);
- await expect(cards.first().locator('img')).toHaveJSProperty('complete',true);
- expect(await cards.first().locator('img').evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
+ await expect(cards.first().locator('.event-art > img')).toHaveJSProperty('complete',true);
+ expect(await cards.first().locator('.event-art > img').evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
  const sport=board.locator('[data-act="eventfilter"][data-val="Sport"]');
  await sport.click();
  await expect(sport).toHaveAttribute('aria-pressed','true');

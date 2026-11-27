@@ -321,7 +321,10 @@ const jobs=[
  {id:'job-pets',name:'Kujdes për kafshë',type:'Punë',store:'Putra',city:'Tiranë',workField:'care',workMode:'onsite',workSchedule:'part',price:8,salaryMax:12,salaryPeriod:'hour',description:'Kujdesu për kafshët gjatë ditës dhe ndihmo me shëtitjet.',emoji:'♡'},
  {id:'job-collab',name:'Bashkëpunim për faqe komuniteti',type:'Punë',workType:'collaboration',store:'Studio Drita',workField:'tech',workMode:'remote',workSchedule:'contract',description:'Kërkojmë një bashkëpunëtor për të përgatitur një faqe informuese për komunitetin.',emoji:'✦'}
 ];
-const events=[{id:'e1',title:'Futboll me shqiptarët',city:'Milano',day:'E shtunë · 18:00',members:'7/12 vende',label:'Sport',emoji:'⚽',tone:'sport',desc:'Një ndeshje miqësore për t’u njohur dhe për të luajtur së bashku.'},{id:'e2',title:'Kafe dhe njohje të reja',city:'Romë',day:'E diel · 16:00',members:'5/10 vende',label:'Social',emoji:'☕',tone:'social',desc:'Një pasdite për biseda, njohje dhe ide të reja.'},{id:'e3',title:'Mbrëmje komunitare',city:'Tiranë',day:'E premte · 19:30',members:'12/24 vende',label:'Kulturë',emoji:'🎶',tone:'culture',desc:'Muzikë, biseda dhe komuniteti ynë, në një ambient të këndshëm.'}];
+const events=[{id:'e1',title:'Futboll me shqiptarët',city:'Milano',day:'E shtunë · 18:00',members:'7/12 vende',label:'Sport',emoji:'⚽',tone:'sport',desc:'Një ndeshje miqësore për t’u njohur dhe për të luajtur së bashku.'},{id:'e2',title:'Kafe dhe njohje të reja',city:'Romë',day:'E diel · 16:00',members:'5/10 vende',label:'Social',emoji:'☕',tone:'social',desc:'Një pasdite për biseda, njohje dhe ide të reja.'},{id:'e3',title:'Mbrëmje komunitare',city:'Tiranë',day:'E premte · 19:30',members:'12/24 vende',label:'Kulturë',emoji:'🎶',tone:'culture',desc:'Muzikë, biseda dhe komuniteti ynë, në një ambient të këndshëm.'},
+ {id:'e4',title:'Takim për ide dhe karrierë',city:'Milano',day:'18:30',members:'4/10 vende',label:'Punë',emoji:'💼',tone:'work',desc:'Ndaj ide, njih njerëz të rinj dhe diskuto për bashkëpunime.'},
+ {id:'e5',title:'Shëtitje me komunitetin',city:'Tiranë',day:'10:00',members:'6/16 vende',label:'Komunitet',emoji:'🧩',tone:'community',desc:'Një shëtitje e lehtë dhe kohë për të biseduar me grupin.'}
+];
 const KEY='illyrian_demo_v09_state';let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('illyrian_demo_v08_state')||localStorage.getItem('illyrian_demo_v07_state')||localStorage.getItem('illyrian_demo_v06_state')||localStorage.getItem('illyrian_demo_v05_state')||localStorage.getItem('illyrian_demo_v04_state')||localStorage.getItem('illyrian_demo_v03_state')||localStorage.getItem('illyrian_demo_v02_state')||'{}')||{}}catch{}
 // A1-01: tolerate corrupt and older local-state shapes WITHOUT rewriting raw storage.
 // The invalid original value remains inspectable and recoverable until a real user edit.
@@ -340,8 +343,9 @@ const safeProfile=isRecord(saved.profile)?{...saved.profile,name:typeof saved.pr
 const state={tab:'home',feed:['Për ty','Të ndjekur','Më të rejat','Afër teje'].includes(saved.feed)?saved.feed:'Për ty',category:'Të gjitha',search:'',theme:['auto','dark','light'].includes(saved.theme)?saved.theme:'auto',likes:safeIds(saved.likes),bookmarks:safeIds(saved.bookmarks),follows:safeIds(saved.follows,['arta']),requests:safeIds(saved.requests),posts:safePosts(saved.posts),comments:safeTextMap(saved.comments),messages:safeTextMap(saved.messages),profile:safeProfile,profileTab:'posts',modal:null,story:0};
 let coreExpectedRaw;try{coreExpectedRaw=localStorage.getItem(KEY)}catch{}
 function coreMessageFresh(input){try{if(localStorage.getItem(KEY)===coreExpectedRaw)return true}catch{}toast(window.IllyrianI18n?.t('messages:storageConflict')||'Copy your draft and reload: local data changed or is unavailable.');input?.focus();return false}
-function persist(){try{localStorage.setItem(KEY,JSON.stringify({theme:state.theme,feed:state.feed,v9NearCity:state.v9NearCity,v9RecentQueries:state.v9RecentQueries,v9CommentDrafts:state.v9CommentDrafts,v10PlansView:state.v10PlansView,likes:state.likes,bookmarks:state.bookmarks,follows:state.follows,requests:state.requests,posts:state.posts,comments:state.comments,messages:state.messages,profile:state.profile, intent:state.intent,intentExpiry:state.intentExpiry, joinedCommunities:state.joinedCommunities,createdCommunities,applications:state.applications,workSaved:state.workSaved,marketSaved:state.marketSaved,acceptedPlans:state.acceptedPlans,groupMessages:state.groupMessages,blocked:state.blocked,muted:state.muted,alumniOptIn:state.alumniOptIn,activityLog:state.activityLog, hiddenPosts:state.hiddenPosts, reports:state.reports,v8EventStatuses:state.v8EventStatuses,reelLikes:state.reelLikes,reelSaved:state.reelSaved,v5AvatarChoice:state.v5AvatarChoice,v6ReadChats:state.v6ReadChats,v6ReadAlerts:state.v6ReadAlerts,v6Prefs:state.v6Prefs,v6StoryLikes:state.v6StoryLikes}));coreExpectedRaw=localStorage.getItem(KEY);return true}catch{return false}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify({theme:state.theme,feed:state.feed,v9NearCity:state.v9NearCity,v9RecentQueries:state.v9RecentQueries,v9CommentDrafts:state.v9CommentDrafts,v10PlansView:state.v10PlansView,likes:state.likes,bookmarks:state.bookmarks,follows:state.follows,requests:state.requests,posts:state.posts,comments:state.comments,messages:state.messages,profile:state.profile, intent:state.intent,intentExpiry:state.intentExpiry, joinedCommunities:state.joinedCommunities,createdCommunities,applications:state.applications,workSaved:state.workSaved,calendarSaved:state.calendarSaved,marketSaved:state.marketSaved,acceptedPlans:state.acceptedPlans,groupMessages:state.groupMessages,blocked:state.blocked,muted:state.muted,alumniOptIn:state.alumniOptIn,activityLog:state.activityLog, hiddenPosts:state.hiddenPosts, reports:state.reports,v8EventStatuses:state.v8EventStatuses,reelLikes:state.reelLikes,reelSaved:state.reelSaved,v5AvatarChoice:state.v5AvatarChoice,v6ReadChats:state.v6ReadChats,v6ReadAlerts:state.v6ReadAlerts,v6Prefs:state.v6Prefs,v6StoryLikes:state.v6StoryLikes}));coreExpectedRaw=localStorage.getItem(KEY);return true}catch{return false}}
 state.workSaved=safeIds(saved.workSaved);
+state.calendarSaved=[...new Set(safeIds(saved.calendarSaved).filter(id=>events.some(event=>event.id===id)))];
 const coreSaveFailed=()=>window.IllyrianI18n?.t('common:storageSaveFailed')||'Ndryshimi nuk u ruajt në këtë pajisje. Provo përsëri.';
 const coreResetText=(key,fallback)=>window.IllyrianI18n?.t('settings:'+key)||fallback;
 // Reuse the observed-snapshot guard; failed local writes never advance the UI.
@@ -394,16 +398,79 @@ function post(p){const liked=state.likes.includes(p.id),savedPost=state.bookmark
 function home(){let posts=allPosts().filter(homePostVisible);if(state.feed==='Më të rejat')posts=[...posts].sort((a,b)=>v9PostTime(b)-v9PostTime(a));if(state.feed==='Të ndjekur')posts=posts.filter(p=>p.id.toString().startsWith('my')||state.follows.includes(postActor(p)));if(state.feed==='Afër teje')posts=posts.filter(nearPostAllowed);return `<div class="stories"><button class="story-btn" data-act="modal" data-val="compose"><div class="ring self">${tinyAvatar('a1','avatar')}<span class="story-plus">+</span></div><span class="storyname">Story im</span></button>${[['a2','Arta','arta'],['a3','Leon','leon'],['a4','Besa','besa'],['a5','Dion','dion']].map(([a,name,id],index)=>!nearStoryAllowed(index+1)?'':`<div class="story-btn ily-story-person"><button type="button" class="ring ily-story-open" data-act="story" data-val="${index+1}" aria-label="${esc(socialText('personStory','Story e ')+name)}">${tinyAvatar(a,'avatar')}</button>${knownPersonLink(id,name,'storyname')}</div>`).join('')}</div><div class="compose">${tinyAvatar('a1','avatar sm')}<button class="compose-prompt" data-act="modal" data-val="compose">Çfarë po mendon?</button><button class="icon-button red-icon" data-act="modal" data-val="compose" aria-label="Shto fotografi">${svg('image',23)}</button><button type="button" class="icon-button ily-compose-reel" data-act="v15-open" data-val="reel" aria-label="Reel nga foto">${svg('play',21)}</button><button type="button" class="icon-button ily-compose-city" data-act="near-manual" data-val="Afër teje" aria-label="Qyteti manual">${svg('pin',21)}</button></div>${pills(['Për ty','Të ndjekur','Më të rejat','Afër teje'],state.feed,'feed')}${posts.length?posts.map(post).join(''):`<div class="empty">${svg('user',36)}Nuk ka postime në këtë kategori. Provo një tjetër.</div>`}`}
 function resultItem(r){const following=state.follows.includes(r.id);return `<div class="result">${r.ava?tinyAvatar(r.ava,'avatar lg'):`<div class="result-symbol">${r.emoji||'✦'}</div>`}<div class="result-info"><strong>${esc(r.name)}</strong><p>${esc(r.sub)}</p></div>${r.type==='Punë'?`<button class="button tiny" data-act="detail" data-id="${r.id}">Shiko</button>`:`<button class="button tiny ${following?'soft':''}" data-act="follow" data-id="${r.id}">${following?'✓ Ndjek':'Ndiq'}</button>`}</div>`}
 function explore(){let items=[...people,...businesses,...jobs].filter(p=>(state.category==='Të gjitha'||state.category===p.type)&&(`${p.name} ${p.sub}`).toLocaleLowerCase('sq').includes(state.search.toLocaleLowerCase('sq')));return `<div class="section-header"><h2>Zbulo komunitetin</h2><p>Njerëz, biznese dhe mundësi në një vend.</p></div><label class="searchwrap">${svg('search',19)}<input id="finder" autocomplete="off" placeholder="Kërko njerëz, biznese, punë..." value="${esc(state.search)}"></label>${pills(['Të gjitha','Njerëz','Biznese','Punë'],state.category,'category')}${items.length?items.map(resultItem).join(''):`<div class="empty">${svg('search',36)}Nuk u gjet asnjë rezultat për këtë kërkim.</div>`}<div class="hint">${tag()} &nbsp; Kërkimi përmban vetëm profile dhe biznese shembull.</div>`}
-const calendarPhotos={sport:'./assets/calendar/football.webp',social:'./assets/profiles/sample-coffee.webp',culture:'./assets/profiles/sample-cover.webp'};
-const calendarCategoryKeys={Sport:'plans:sport',Social:'plans:social','Kulturë':'plans:culture'};
+const calendarPhotos={sport:'./assets/calendar/football.webp',social:'./assets/calendar/coffee.webp',culture:'./assets/calendar/music.webp',work:'./assets/work/tech.webp',community:'./assets/profiles/sample-coast.webp'};
+const calendarCategoryKeys={Sport:'plans:sport',Social:'plans:social','Kulturë':'plans:culture','Punë':'discover:jobs',Komunitet:'plans:calendarCommunity'};
+const calendarCities=['Tiranë','Milano','Romë'];
+const calendarView={city:'',date:'',week:0,all:false};
+const calendarToday=new Date();
+calendarToday.setHours(12,0,0,0);
+const calendarOffsets={e1:0,e2:(7-calendarToday.getDay())%7||7,e3:(12-calendarToday.getDay())%7||7,e4:3,e5:4};
+function calendarDate(offset){
+ const date=new Date(calendarToday);
+ date.setDate(date.getDate()+offset);
+ return date;
+}
+function calendarDateKey(date){
+ return [date.getFullYear(),date.getMonth()+1,date.getDate()].map((part,index)=>index?String(part).padStart(2,'0'):part).join('-');
+}
+const calendarWeekdays={
+ sq:{long:['E diel','E hënë','E martë','E mërkurë','E enjte','E premte','E shtunë'],short:['Die','Hën','Mar','Mër','Enj','Pre','Sht']},
+ en:{long:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],short:['Sun','Mon','Tue','Wed','Thu','Fri','Sat']},
+ it:{long:['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'],short:['Dom','Lun','Mar','Mer','Gio','Ven','Sab']}
+};
+function calendarWeekday(date,length){
+ const locale=window.IllyrianI18n?.language||'sq';
+ return (calendarWeekdays[locale]||calendarWeekdays.sq)[length][date.getDay()];
+}
+function calendarDateLabel(date){
+ return `${calendarWeekday(date,'long')}, ${date.getDate()}/${date.getMonth()+1}/${date.getFullYear()}`;
+}
+function calendarDayLabel(offset){
+ if(offset===0)return v10PlanText('calendarToday','Sot');
+ if(offset===1)return v10PlanText('calendarTomorrow','Nesër');
+ return calendarWeekday(calendarDate(offset),'long');
+}
+function calendarWhen(e){
+ const offset=calendarOffsets[e.id],time=e.day.split(' · ').at(-1);
+ return `${calendarDayLabel(offset)}, ${time}`;
+}
+function calendarDateText(offset){
+ const date=calendarDate(offset);
+ return `<small>${esc(calendarDayLabel(offset))}</small><strong>${date.getDate()}</strong><small>${esc(calendarWeekday(date,'short'))}</small>`;
+}
+function calendarBookmarkLabel(on){
+ return v10PlanText(on?'calendarUnsave':'calendarSave',on?'Hiq nga të ruajturat':'Ruaj aktivitetin');
+}
+function calendarCreateButton(){
+ return `<button type="button" class="button calendar-create" data-ilp-create data-i18n-direct>${svg('calendar',20)}<span data-v10-all-copy="calendarCreate">${esc(v10PlanText('calendarCreate','Krijo aktivitet'))}</span></button>`;
+}
+const calendarChevron=direction=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${direction<0?'m15 18-6-6 6-6':'m9 18 6-6-6-6'}"/></svg>`;
+function calendarDates(){
+ const nav=(direction,key,fallback)=>`<button type="button" class="calendar-week-button" data-act="calendar-week" data-val="${direction}" data-calendar-aria="${key}" aria-label="${esc(v10PlanText(key,fallback))}" ${calendarView.week===direction*52?'disabled':''}>${calendarChevron(direction)}</button>`;
+ const days=Array.from({length:7},(_,i)=>{
+  const offset=calendarView.week*7+i,date=calendarDate(offset),key=calendarDateKey(date);
+  return `<button type="button" data-act="calendar-date" data-val="${key}" data-calendar-day="${offset}" ${offset===0?'data-today':''} aria-pressed="${calendarView.date===key}" aria-label="${esc(calendarDateLabel(date))}">${calendarDateText(offset)}</button>`;
+ }).join('');
+ return `<div class="calendar-week">${nav(-1,'calendarPrev','Java e mëparshme')}<div class="calendar-days" role="group" data-calendar-aria="calendarDates" aria-label="${esc(v10PlanText('calendarDates','Datat'))}">${days}</div>${nav(1,'calendarNext','Java tjetër')}</div>`;
+}
+function calendarAttendees(e){
+ const members=Number(e.members.split('/')[0]);
+ if(state.v8EventStatuses[e.id]==='cancelled')return '';
+ const peopleInCard=(v13Links[e.id]?.people||[]).slice(0,3).map(v13Person).filter(Boolean);
+ if(!peopleInCard.length)return '';
+ const remaining=Math.max(0,members-peopleInCard.length);
+ return `<div class="calendar-attendees">${peopleInCard.map(person=>`<button type="button" data-act="v13-person" data-id="${esc(person.id)}" data-v13-profile-aria aria-label="${esc(v13Text('connectedProfileAriaPrefix','Hap profilin e ')+person.name)}">${tinyAvatar(person.ava)}</button>`).join('')}${remaining?`<span>+${remaining}</span>`:''}</div>`;
+}
 function eventCard(e){
- const requested=state.requests.includes(e.id),key=calendarCategoryKeys[e.label];
+ const requested=state.requests.includes(e.id),key=calendarCategoryKeys[e.label],saved=state.calendarSaved.includes(e.id);
  return `<article class="event-card"><div class="event-art">
   <img src="${esc(calendarPhotos[e.tone])}" alt="" loading="lazy">
-  <span class="label" data-val="${esc(e.label)}" data-v10-all-filter="${esc(key)}" data-i18n-direct>${esc(window.IllyrianI18n?.t(key)||e.label)}</span>
+  <span class="label"><span aria-hidden="true">${e.emoji}</span> <span data-val="${esc(e.label)}" data-v10-all-filter="${esc(key)}" data-i18n-direct>${esc(window.IllyrianI18n?.t(key)||e.label)}</span></span>
+  <button type="button" class="calendar-save" data-act="calendar-save" data-id="${esc(e.id)}" aria-pressed="${saved}" aria-label="${esc(calendarBookmarkLabel(saved))}">${svg('bookmark',22,saved)}</button>
+  ${calendarAttendees(e)}
  </div><div class="event-body"><h3 data-user-content>${esc(e.title)}</h3>
-  <div class="event-desc"><div class="calendar-meta"><span>${svg('pin',15)} ${esc(e.city)}</span><span>${svg('calendar',15)} ${esc(e.day)}</span></div><p data-user-content>${esc(e.desc)}</p></div>
-  <div class="event-foot"><span class="event-info">${esc(e.members)}</span><button type="button" class="button tiny ${requested?'soft':''}" data-act="event" data-id="${e.id}">${requested?'✓ Kërkesë dërguar':'Shiko planin →'}</button></div>
+  <div class="event-desc"><div class="calendar-meta"><span>${svg('pin',15)} ${esc(e.city)}</span><span>${svg('calendar',15)} <span data-calendar-when="${esc(e.id)}" data-i18n-direct>${esc(calendarWhen(e))}</span></span><span>${svg('users',15)} ${esc(e.members)}</span></div><p data-user-content>${esc(e.desc)}</p></div>
+  <div class="event-foot"><button type="button" class="button tiny ${requested?'soft':''}" data-act="event" data-id="${e.id}">${requested?'✓ Kërkesë dërguar':'Shiko planin →'}</button></div>
  </div></article>`;
 }
 function eventPage(){return `<div class="section-header"><h2>Plane që na bashkojnë</h2><p>Njihu me njerëz përmes aktiviteteve reale.</p></div>${pills(['Për ty','Afër teje','Të ardhshme'],'Për ty','eventfilter')}${events.map(eventCard).join('')}<div class="hint">${tag()} &nbsp; Kërkesat nuk dërgohen te organizatorë realë; ky aplikacion simulon procesin e pjesëmarrjes.</div>`}
@@ -417,7 +484,7 @@ if(k==='notifications')return drawer('Njoftimet',`<div class="message">${tinyAva
 if(k==='inbox')return drawer('Mesazhet',`<p class="small" style="margin-bottom:14px">${tag()} Biseda shembull. Mesazhet ruhen vetëm në shfletues.</p>${[['leon','a3','Leon M.','Përshëndetje! Si po shkon?'],['arta','a2','Arta K.','Shihemi në event!'],['besa','a4','Besa H.','Faleminderit për ftesën.']].map(([id,a,n,s])=>`<button class="message" data-act="openchat" data-id="${id}">${tinyAvatar(a)}<div class="txt"><b>${n}</b><p>${s}</p></div>${svg('arrow',17)}</button>`).join('')}`);
 if(k==='chat'){const id=m.id||'leon', p=people.find(x=>x.id===id)||people[1];const initial={leon:'Përshëndetje! Si po shkon?',arta:'Shihemi në event!',besa:'Faleminderit për ftesën.'}[id]||'Përshëndetje!';return drawer('Bisedë me '+p.name,`<div class="chatbox" id="chatbox"><div class="bubble">${esc(initial)}</div>${(state.messages[id]||[]).map(s=>`<div class="bubble me">${esc(s)}</div>`).join('')}</div><div class="chatbar"><input class="field" id="msg-input" maxlength="280" placeholder="Shkruaj një mesazh..."><button class="button" data-act="send-message" data-id="${id}" aria-label="Dërgo">${svg('send',18)}</button></div><p class="small">Bisedë — nuk dërgohen mesazhe reale.</p>`)}
 if(k==='comments'){const p=getPost(m.id)||seedPosts[0];const custom=state.comments[p.id]||[];return drawer('Komentet',`<div class="small" style="margin-bottom:12px">${knownPersonLink(postActor(p),p.name)} · ${esc(p.text.slice(0,80))}</div><div class="chatbox" style="max-height:260px;min-height:120px"><div class="bubble">${knownPersonLink(p.id==='p3'?'leon':'besa',p.id==='p3'?'Leon M.':'Besa H.')}<br>Shumë bukur! ❤️</div>${custom.map(x=>`<div class="bubble me">${esc(x)}</div>`).join('')}</div><div class="chatbar"><input class="field" id="comment-input" maxlength="240" placeholder="Shkruaj një koment..."><button class="button" data-act="send-comment" data-id="${esc(p.id)}">${svg('send',18)}</button></div>${window.IllyrianGovernance?.reportButton('social','commentThread',p.id,'Comments · '+p.id)||''}${p.communityId?`<button class="button soft full" data-act="v11-community-open" data-id="${esc(p.communityId)}" data-i18n-direct>${esc(socialText('backCommunity','Kthehu te komuniteti'))}</button>`:''}`)}
-if(k==='event'){const e=events.find(x=>x.id===m.id)||events[0], requested=state.requests.includes(e.id);return drawer(e.title,`<div class="event-art" style="border-radius:13px;margin-bottom:14px"><span class="pictogram">${e.emoji}</span></div><div class="small" style="margin-bottom:12px">${esc(e.city)} · ${esc(e.day)} · ${esc(e.members)}</div><p style="font-size:13px;line-height:1.6">${esc(e.desc)}</p><div class="switch-info">Organizatori duhet të pranojë kërkesën tënde për pjesëmarrje. në këtë pajisje kërkesa regjistrohet vetëm lokalisht.</div><button class="button full ${requested?'soft':''}" data-act="request" data-id="${e.id}" style="margin-top:18px">${requested?'Anulo kërkesën':'Kërko të bashkohesh'}</button>`)}
+if(k==='event'){const e=events.find(x=>x.id===m.id)||events[0], requested=state.requests.includes(e.id);return drawer(e.title,`<div class="event-art" style="border-radius:13px;margin-bottom:14px"><span class="pictogram">${e.emoji}</span></div><div class="small" style="margin-bottom:12px">${esc(e.city)} · ${esc(calendarWhen(e))} · ${esc(e.members)}</div><p style="font-size:13px;line-height:1.6">${esc(e.desc)}</p><div class="switch-info">Organizatori duhet të pranojë kërkesën tënde për pjesëmarrje. në këtë pajisje kërkesa regjistrohet vetëm lokalisht.</div><button class="button full ${requested?'soft':''}" data-act="request" data-id="${e.id}" style="margin-top:18px">${requested?'Anulo kërkesën':'Kërko të bashkohesh'}</button>`)}
 if(k==='detail'){let job=jobs.find(x=>x.id===m.id)||jobs[0];return drawer(job.name,`<p class="small">${esc(job.sub)}</p><p style="font-size:13px;line-height:1.6">Ky pozicion pune është pjesë e demonstrimit. Në aplikacionin real do të mund të shikosh kushtet dhe të aplikosh.</p><button class="button full" data-act="demo-job">Provo aplikimin</button>`)}
 if(k==='postmenu'){return drawer('Opsionet e postimit',`<button class="button soft full" data-act="save" data-id="${esc(m.id)}">${state.bookmarks.includes(m.id)?'Hiq nga të ruajturat':'Ruaj postimin'}</button><button class="button soft full" data-act="report" style="margin-top:10px">Raporto përmbajtjen </button>`)}
 return ''}
@@ -789,15 +856,26 @@ window.addEventListener('illyrian:shop:closed',()=>{
 function v3EventPage(menu=''){
  const filters=[['Të gjitha','notifications:all'],...Object.entries(calendarCategoryKeys)];
  const label=(key,fallback)=>window.IllyrianI18n?.t(key)||fallback;
- const list=events.filter(e=>state.eventFilter==='Të gjitha'||e.label===state.eventFilter);
+ const filtered=calendarView.city||calendarView.date||state.eventFilter!=='Të gjitha';
+ const list=events.filter(e=>(state.eventFilter==='Të gjitha'||e.label===state.eventFilter)&&
+  (!calendarView.city||e.city===calendarView.city)&&
+  (!calendarView.date||calendarDateKey(calendarDate(calendarOffsets[e.id]))===calendarView.date));
+ const featured=!filtered&&!calendarView.all;
+ const visible=featured?list.slice(0,3):list;
  return `<div class="section-header calendar-heading"><div><h2 data-v10-all-copy="togetherTitle" data-i18n-direct>${esc(label('plans:togetherTitle','Plane që na bashkojnë'))}</h2>
   <p data-v10-all-copy="togetherSubtitle" data-i18n-direct>${esc(label('plans:togetherSubtitle','Takime dhe aktivitete të komunitetit.'))}</p>
- </div><span class="calendar-heading-icon">${svg('calendar',23)}</span></div>
+ </div>${calendarCreateButton()}</div>
  ${menu}
- <div class="filters calendar-filters" role="group" aria-label="${esc(label('plans:activityFilters','Kategoritë e aktiviteteve'))}" data-i18n-direct>
-  ${filters.map(([value,key])=>`<button type="button" class="pill ${state.eventFilter===value?'active':''}" data-act="eventfilter" data-val="${esc(value)}" data-v10-all-filter="${key}" aria-pressed="${state.eventFilter===value}" data-i18n-direct>${esc(label(key,value))}</button>`).join('')}
+ <div class="filters calendar-filters calendar-cities" role="group" data-calendar-aria="calendarCities" aria-label="${esc(v10PlanText('calendarCities','Qytetet'))}">
+  ${['',...calendarCities].map(city=>`<button type="button" class="pill" data-act="calendar-city" data-val="${esc(city)}" aria-pressed="${calendarView.city===city}">${svg('pin',16)} ${city?esc(city):`<span data-i18n-direct data-v10-all-copy="calendarAllCities">${esc(v10PlanText('calendarAllCities','Të gjitha'))}</span>`}</button>`).join('')}
  </div>
- <div class="calendar-cards">${list.map(eventCard).join('')}</div>
+ ${calendarDates()}
+ <div class="filters calendar-filters" role="group" aria-label="${esc(label('plans:activityFilters','Kategoritë e aktiviteteve'))}" data-i18n-direct>
+  ${filters.map(([value,key])=>`<button type="button" class="pill ${state.eventFilter===value?'active':''}" data-act="eventfilter" data-val="${esc(value)}" aria-pressed="${state.eventFilter===value}" data-i18n-direct><span data-val="${esc(value)}" data-v10-all-filter="${key}">${esc(label(key,value))}</span></button>`).join('')}
+ </div>
+ <div class="calendar-list-heading"><h3 data-v10-all-copy="${featured?'calendarRecommended':'calendarEvents'}" data-i18n-direct>${esc(v10PlanText(featured?'calendarRecommended':'calendarEvents',featured?'Evente të rekomanduara':'Aktivitetet'))}</h3>
+ ${!filtered?`<button type="button" class="calendar-more" data-act="calendar-more" aria-pressed="${calendarView.all}" data-i18n-direct data-v10-all-copy="${featured?'calendarMore':'calendarShowRecommended'}">${esc(v10PlanText(featured?'calendarMore':'calendarShowRecommended',featured?'Shiko të gjitha →':'Të rekomanduara'))}</button>`:''}</div>
+ <div class="calendar-cards">${visible.length?visible.map(eventCard).join(''):`<p class="calendar-empty empty" data-v10-all-copy="calendarEmpty" data-i18n-direct>${esc(v10PlanText('calendarEmpty','Nuk ka aktivitete për këta filtra.'))}</p>`}</div>
  <div class="event-hero"><div><h3 data-v10-all-copy="postBecomesPlan" data-i18n-direct>${esc(label('plans:postBecomesPlan','Një postim mund të bëhet një plan.'))}</h3>
   <p data-v10-all-copy="heroHelp" data-i18n-direct>${esc(label('plans:heroHelp','Kërko pjesëmarrje, prit konfirmimin, pastaj bisedo me grupin.'))}</p></div>${svg('users',25)}</div>`;
 }
@@ -825,7 +903,7 @@ if(k==='job-detail'||k==='detail'){
 if(k==='alumni'||k==='privacy')return k==='alumni'?drawer('Alumni — lidhje të sigurta',`<p class="small" style="line-height:1.65">ILLYRIAN synon të lidhë ish-studentë të rritur. Nuk ka direktori publike të fëmijëve apo lista nxënësish të mitur.</p><label class="setting-row"><span style="flex:1"><b>Shfaq interesin tim për Alumni</b><br><small>Opsion vullnetar, pa publikim të të dhënave.</small></span><input id="alumni-flag" type="checkbox" ${state.alumniOptIn?'checked':''}></label><button class="button full" data-act="save-alumni">Ruaj zgjedhjen</button>`):drawer('Privatësia dhe siguria',`<div class="v3-info-row"><span>Vendndodhja personale</span><b>E çaktivizuar</b></div><div class="v3-info-row"><span>Shfaqje në hartë</span><b>Jo aktive</b></div><div class="v3-info-row"><span>Zona e kërkimit</span><b>Vetëm shembuj qytetesh</b></div><p class="small" style="line-height:1.65">ky aplikacion nuk kërkon GPS, email, password ose të dhëna reale. Preferencat ruhen vetëm lokalisht në shfletues.</p><button class="button soft full" data-act="modal" data-val="settings">Shko te cilësimet</button>`);
 if(k==='myactivity')return drawer('Aktiviteti im',`${state.activityLog.length?state.activityLog.map(a=>`<div class="v3-log"><span class="v3-log-icon">✓</span><div><strong>${safeMark(a.text)}</strong><small>${safeMark(a.time)}</small></div></div>`).join(''):'<div class="empty">Asnjë veprim ende. Provo të bashkohesh me një grup ose të aplikosh për një punë.</div>'}<p class="small" style="margin-top:12px">Këto veprime ruhen vetëm në pajisjen tënde.</p>`);
 if(k==='notifications')return drawer('Njoftimet',`<p class="small">Njoftime, jo komunikime reale.</p>${state.activityLog.slice(0,6).map(a=>`<div class="v3-log"><span class="v3-log-icon">✦</span><div><strong>${safeMark(a.text)}</strong><small>${safeMark(a.time)}</small></div></div>`).join('')||'<div class="empty">Nuk ke ende njoftime nga veprimet e tua.</div>'}<div class="message">${tinyAvatar('a3')}<div class="txt"><b>Leon M.</b><p>Një përshëndetje nga komuniteti </p></div></div>`);
-if(k==='event'){const e=events.find(x=>x.id===id);if(!e)return '';const requested=state.requests.includes(e.id),accepted=state.acceptedPlans.includes(e.id);return drawer(e.title,`<div class="event-art v3-event-modal"><img src="${esc(calendarPhotos[e.tone])}" alt=""></div><p class="small" style="margin:12px 0">${safeMark(e.city)} · ${safeMark(e.day)} · ${safeMark(e.members)}</p><p class="v3-event-desc">${safeMark(e.desc)}</p><div class="v3-flow"><div class="${requested?'done':''}">① Kërkesë</div><span>›</span><div class="${accepted?'done':''}">② Pranim</div><span>›</span><div class="${accepted?'done':''}">③ Grupi</div></div>${accepted?`<div class="switch-info">Organizatori e ka pranuar kërkesën në këtë simulim. Tani mund të hysh në bisedën e grupit.</div><button class="button full" data-act="group-chat" data-id="${e.id}">Hap bisedën e grupit →</button>`:requested?`<div class="switch-info">Kërkesa është në pritje. Ky është një simulim — organizatori nuk është person real.</div><button class="button full" data-act="approve-sim" data-id="${e.id}">Simulo pranimin nga organizatori</button><button class="button soft full" style="margin-top:8px" data-act="request" data-id="${e.id}">Anulo kërkesën</button>`:`<div class="switch-info">Për t'u bashkuar, fillimisht dërgohet kërkesë. Nuk hapet automatikisht biseda private.</div><button class="button full" data-act="request" data-id="${e.id}">Kërko të bashkohesh</button>`}`)}
+if(k==='event'){const e=events.find(x=>x.id===id);if(!e)return '';const requested=state.requests.includes(e.id),accepted=state.acceptedPlans.includes(e.id);return drawer(e.title,`<div class="event-art v3-event-modal"><img src="${esc(calendarPhotos[e.tone])}" alt=""></div><p class="small" style="margin:12px 0">${safeMark(e.city)} · ${safeMark(calendarWhen(e))} · ${safeMark(e.members)}</p><p class="v3-event-desc">${safeMark(e.desc)}</p><div class="v3-flow"><div class="${requested?'done':''}">① Kërkesë</div><span>›</span><div class="${accepted?'done':''}">② Pranim</div><span>›</span><div class="${accepted?'done':''}">③ Grupi</div></div>${accepted?`<div class="switch-info">Organizatori e ka pranuar kërkesën në këtë simulim. Tani mund të hysh në bisedën e grupit.</div><button class="button full" data-act="group-chat" data-id="${e.id}">Hap bisedën e grupit →</button>`:requested?`<div class="switch-info">Kërkesa është në pritje. Ky është një simulim — organizatori nuk është person real.</div><button class="button full" data-act="approve-sim" data-id="${e.id}">Simulo pranimin nga organizatori</button><button class="button soft full" style="margin-top:8px" data-act="request" data-id="${e.id}">Anulo kërkesën</button>`:`<div class="switch-info">Për t'u bashkuar, fillimisht dërgohet kërkesë. Nuk hapet automatikisht biseda private.</div><button class="button full" data-act="request" data-id="${e.id}">Kërko të bashkohesh</button>`}`)}
 if(k==='group-chat'){const e=events.find(x=>x.id===id);if(!e||!state.acceptedPlans.includes(e.id))return drawer('Kërkohet pranimi','<p>Duhet të pranohesh në grup përpara se të shkruash.</p>');const list=state.groupMessages[id]||[];return drawer('Grupi · '+e.title,`<div class="group-header">${e.emoji} &nbsp; ${safeMark(e.city)} grup </div><div class="chatbox v3-group-chat" id="groupchat"><div class="bubble">Përshëndetje! Mirë se erdhe në grupin e aktivitetit.</div>${list.map(t=>`<div class="bubble me">${safeMark(t)}</div>`).join('')}</div><div class="chatbar"><input class="field" maxlength="280" id="group-input" placeholder="Mesazh në grup..."><button class="button" data-act="group-send" data-id="${e.id}">${svg('send',17)}</button></div><p class="small">Asnjë mesazh nuk dërgohet jashtë këtij shfletuesi.</p>`)}
 if(k==='postmenu'){const mSaved=state.bookmarks.includes(id);return drawer('Veprime për këtë postim',`<button class="button soft full" data-act="save" data-id="${safeMark(id)}">${mSaved?'Hiq nga të ruajturat':'Ruaj postimin'}</button><button class="button soft full" style="margin-top:9px" data-act="hide-post" data-id="${safeMark(id)}">Fshihe nga Feed-i im</button><button class="button soft full" style="margin-top:9px" data-act="report-post" data-id="${safeMark(id)}">Raporto postimin </button><p class="small" style="margin-top:13px">Moderimi real kërkon server dhe staf. Këtu ruhet vetëm statusi.</p>`)}
 return legacyModal()}
@@ -835,6 +913,22 @@ storyContent=v3Story;
 function v3Action(action,id,v){
  if(v8Action(action,id,v))return true; if(v7Action(action,id,v))return true; if(v6Action(action,id,v))return true; if(v5Action(action,id,v))return true; if(v4Action(action,id,v))return true;
  if(action==='go-category'){rememberScreen(document.activeElement);state.category=v||'Të gjitha';tab('explore',true);return true}
+ if(['calendar-date','calendar-city','calendar-week','calendar-more','calendar-save'].includes(action)){
+  const days=document.querySelector('.calendar-days'),scroll=days?.scrollLeft||0;
+  if(action==='calendar-date')calendarView.date=calendarView.date===v?'':v;
+  if(action==='calendar-city'&&(v===''||calendarCities.includes(v)))calendarView.city=v;
+  if(action==='calendar-week'&&['-1','1'].includes(v)){
+   calendarView.week=Math.max(-52,Math.min(52,calendarView.week+Number(v)));
+   calendarView.date='';
+  }
+  if(action==='calendar-more')calendarView.all=!calendarView.all;
+  if(action==='calendar-save'&&(!events.some(event=>event.id===id)||!coreArrayToggle('calendarSaved',id,document.activeElement)))return true;
+  render({scroll:true});
+  const nextDays=document.querySelector('.calendar-days');if(nextDays&&action!=='calendar-week')nextDays.scrollLeft=scroll;
+  const next=[...document.querySelectorAll('#screen [data-act="'+action+'"]')].find(node=>node.dataset.val===v&&node.dataset.id===id&&!node.disabled);
+  (next||document.querySelector('#screen .v10-event-tabs button.selected'))?.focus({preventScroll:true});
+  return true;
+ }
  if(action==='eventfilter'){
   state.eventFilter=v;render({scroll:true});
   document.querySelector('#screen [data-act="eventfilter"][aria-pressed="true"]')?.focus({preventScroll:true});
@@ -1794,7 +1888,7 @@ modalContent=function(){const m=state.modal;if(!m)return v8OldModal();
  <h3>🛡️ Siguria</h3><p>Te profili i një personi provo bllokimin dhe zhbllokimin. Raportimi i postimeve mbetet vetëm një simulim lokal.</p>
  </div>`);
  if(m.type==='event'&&state.v8EventStatuses[m.id]){const e=events.find(x=>x.id===m.id);if(!e)return drawer('Aktiviteti','Aktiviteti nuk u gjet.');const full=state.v8EventStatuses[m.id]==='full';
- return drawer(e.title,`<div class="v8-state-card"><span>${full?'⏳':'⚠'}</span><h3>${full?'Vendet janë plotësuar':'Ky aktivitet është anuluar'}</h3><p>${full?'Për këtë simulim nuk mund të dërgosh një kërkesë të re.':'Organizatori e anuloi planin në këtë demonstrim. Nuk pranohen kërkesa të reja.'}</p></div><p class="small">${esc(e.city)} · ${esc(e.day)} Demonstrim lokal</p><button class="button soft full" data-act="tab" data-val="events">Kthehu te aktivitetet</button>`);
+ return drawer(e.title,`<div class="v8-state-card"><span>${full?'⏳':'⚠'}</span><h3>${full?'Vendet janë plotësuar':'Ky aktivitet është anuluar'}</h3><p>${full?'Për këtë simulim nuk mund të dërgosh një kërkesë të re.':'Organizatori e anuloi planin në këtë demonstrim. Nuk pranohen kërkesa të reja.'}</p></div><p class="small">${esc(e.city)} · ${esc(calendarWhen(e))} Demonstrim lokal</p><button class="button soft full" data-act="tab" data-val="events">Kthehu te aktivitetet</button>`);
  }
  if(m.type==='chat'&&state.blocked.includes(m.id)){const p=people.find(x=>x.id===m.id);return drawer('Biseda e bllokuar',`<div class="v8-state-card"><span>🔒</span><h3>Kontakti është i bllokuar</h3><p>Nuk mund të dërgosh mesazhe te ${esc(p?.name||'ky profil')} gjatë këtij simulimi.</p></div><button class="button soft full" data-act="user-profile" data-id="${esc(m.id)}">Shiko profilin / zhblloko</button>`)}
  let html=v8OldModal();
@@ -2013,10 +2107,13 @@ document.head.appendChild(v9Style);
 
 // ILLYRIAN v1.0 — Social clarity and connected activity journeys.
 // Important: UI-only simulation. No real ranking model, moderation, identity or messaging backend.
-state.v10PlansView=['all','mine','accepted'].includes(saved.v10PlansView)?saved.v10PlansView:'all';
+state.v10PlansView=['all','mine','accepted','saved'].includes(saved.v10PlansView)?saved.v10PlansView:'all';
 // Home activity summary moved to the existing Mundësi route (v10-my-plans).
 function v10PlanText(key,fallback,options){return window.IllyrianI18n?.t('plans:'+key,options)||fallback}
-function v10SelectedPlans(){return events.filter(e=>state.v10PlansView==='accepted'?state.acceptedPlans.includes(e.id):state.requests.includes(e.id))}
+function v10SelectedPlans(){
+ const ids=state.v10PlansView==='saved'?state.calendarSaved:state.v10PlansView==='accepted'?state.acceptedPlans:state.requests;
+ return events.filter(e=>ids.includes(e.id));
+}
 function v10PlanCount(){
  const count=v10SelectedPlans().length;
  return v10PlanText(state.v10PlansView==='accepted'?'acceptedCount':'requestCount',String(count),{count});
@@ -2028,19 +2125,23 @@ function v10PlanStatusLabel(code){
 }
 const v10BaseEventPage=eventPage;
 function v10PlanTabLabel(view){
- const translations={all:['discover:activities','Aktivitetet'],mine:['plans:myRequests','Kërkesat e mia'],accepted:['plans:approvedPlural','Të pranuara']};
+ const translations={all:['discover:activities','Aktivitetet'],mine:['plans:myRequests','Kërkesat e mia'],accepted:['plans:approvedPlural','Të pranuara'],saved:['plans:calendarSaved','Të ruajtura']};
  const [key,fallback]=translations[view]||translations.all;
  const label=window.IllyrianI18n?.t(key)||fallback;
- const count=view==='mine'?state.requests.length:view==='accepted'?state.acceptedPlans.length:0;
+ const count=view==='mine'?state.requests.length:view==='accepted'?state.acceptedPlans.length:view==='saved'?state.calendarSaved.length:0;
  return label+(count?' · '+count:'');
 }
+function v10EmptyPlans(){
+ if(state.v10PlansView==='saved')return v10PlanText('calendarEmptySaved','Nuk ke aktivitete të ruajtura.');
+ return state.v10PlansView==='mine'?v10PlanText('emptyRequests','Nuk ke kërkesa pjesëmarrjeje ende.'):v10PlanText('emptyAccepted','Nuk ke plane të pranuara ende.');
+}
 eventPage=function(){
- const tabs=['all','mine','accepted'];
+ const tabs=['all','mine','accepted','saved'];
  const menu=`<div class="v10-event-tabs" role="group" aria-label="${esc(v10PlanText('tabViewAria','Pamja e planeve'))}">${tabs.map(value=>`<button type="button" data-i18n-direct class="${state.v10PlansView===value?'selected':''}" data-act="v10-plans-view" data-val="${value}" aria-pressed="${state.v10PlansView===value}">${esc(v10PlanTabLabel(value))}</button>`).join('')}</div>`;
  if(state.v10PlansView==='all')return `<div class="calendar-board">${v10BaseEventPage(menu)}<div class="calendar-tools"></div></div>`;
  const mine=v10SelectedPlans();
- const empty=state.v10PlansView==='mine'?v10PlanText('emptyRequests','Nuk ke kërkesa pjesëmarrjeje ende.'):v10PlanText('emptyAccepted','Nuk ke plane të pranuara ende.');
- return `<div class="calendar-board"><div class="section-header calendar-heading"><div><h2 data-v10-plan-title data-i18n-direct>${esc(v10PlanText('myPlansTitle','Planet e mia'))}</h2><p data-v10-plan-subtitle data-i18n-direct>${esc(v10PlanText('myPlansSubtitle','Shiko kërkesat dhe pjesëmarrjen në aktivitetet e demonstrimit.'))}</p></div><span class="calendar-heading-icon">${svg('calendar',23)}</span></div>${menu}<div class="v10-plans-count" data-i18n-direct>${esc(v10PlanCount())}</div><div class="calendar-cards">${mine.length?mine.map(eventCard).join(''):`<div class="v10-empty"><span>${svg('calendar',30)}</span><strong data-v10-plan-empty-title data-i18n-direct>${esc(empty)}</strong><p data-v10-plan-empty-hint data-i18n-direct>${esc(v10PlanText('emptyHelp','Provo një aktivitet, dërgo kërkesë dhe ndiq statusin e saj.'))}</p><button class="button" data-i18n-direct data-v10-plan-discover data-act="v10-plans-view" data-val="all">${esc(v10PlanText('discoverActivities','Zbulo aktivitetet →'))}</button></div>`}</div><div class="calendar-tools"></div></div>`;
+ const empty=v10EmptyPlans();
+ return `<div class="calendar-board"><div class="section-header calendar-heading"><div><h2 data-v10-plan-title data-i18n-direct>${esc(v10PlanText('myPlansTitle','Planet e mia'))}</h2><p data-v10-plan-subtitle data-i18n-direct>${esc(v10PlanText('myPlansSubtitle','Shiko kërkesat dhe pjesëmarrjen në aktivitetet e demonstrimit.'))}</p></div>${calendarCreateButton()}</div>${menu}${state.v10PlansView==='saved'?'':`<div class="v10-plans-count" data-i18n-direct>${esc(v10PlanCount())}</div>`}<div class="calendar-cards">${mine.length?mine.map(eventCard).join(''):`<div class="v10-empty"><span>${svg('calendar',30)}</span><strong data-v10-plan-empty-title data-i18n-direct>${esc(empty)}</strong><p data-v10-plan-empty-hint data-i18n-direct>${esc(v10PlanText('emptyHelp','Provo një aktivitet, dërgo kërkesë dhe ndiq statusin e saj.'))}</p><button class="button" data-i18n-direct data-v10-plan-discover data-act="v10-plans-view" data-val="all">${esc(v10PlanText('discoverActivities','Zbulo aktivitetet →'))}</button></div>`}</div><div class="calendar-tools"></div></div>`;
 };
 window.addEventListener('illyrian:language-changed',()=>{
  document.querySelectorAll('#screen .v10-event-tabs [data-act="v10-plans-view"]').forEach(button=>{
@@ -2049,6 +2150,18 @@ window.addEventListener('illyrian:language-changed',()=>{
  const tabs=document.querySelector('#screen .v10-event-tabs');
  if(tabs)tabs.setAttribute('aria-label',v10PlanText('tabViewAria','Pamja e planeve'));
  document.querySelector('#screen .calendar-filters')?.setAttribute('aria-label',v10PlanText('activityFilters','Kategoritë e aktiviteteve'));
+ document.querySelectorAll('#screen [data-calendar-aria]').forEach(el=>el.setAttribute('aria-label',v10PlanText(el.dataset.calendarAria,el.getAttribute('aria-label'))));
+ document.querySelectorAll('#screen [data-calendar-day]').forEach(el=>{
+  const offset=Number(el.dataset.calendarDay);
+  el.setAttribute('aria-label',calendarDateLabel(calendarDate(offset)));
+  el.innerHTML=calendarDateText(offset);
+ });
+ document.querySelectorAll('#screen [data-calendar-when]').forEach(el=>{
+  const event=events.find(item=>item.id===el.dataset.calendarWhen);
+  if(event)el.textContent=calendarWhen(event);
+ });
+ document.querySelectorAll('#screen [data-act="calendar-save"]').forEach(el=>el.setAttribute('aria-label',calendarBookmarkLabel(el.getAttribute('aria-pressed')==='true')));
+
  document.querySelectorAll('#screen [data-v10-all-copy]').forEach(el=>{
   const key=el.dataset.v10AllCopy;
   el.textContent=v10PlanText(key,el.textContent);
@@ -2060,7 +2173,7 @@ window.addEventListener('illyrian:language-changed',()=>{
   ['[data-v10-plan-title]',v10PlanText('myPlansTitle','Planet e mia')],
   ['[data-v10-plan-subtitle]',v10PlanText('myPlansSubtitle','Shiko kërkesat dhe pjesëmarrjen në aktivitetet e demonstrimit.')],
   ['#screen .v10-plans-count',v10PlanCount()],
-  ['[data-v10-plan-empty-title]',v10PlanText(state.v10PlansView==='mine'?'emptyRequests':'emptyAccepted','Nuk ke plane ende.')],
+  ['[data-v10-plan-empty-title]',v10EmptyPlans()],
   ['[data-v10-plan-empty-hint]',v10PlanText('emptyHelp','Provo një aktivitet, dërgo kërkesë dhe ndiq statusin e saj.')],
   ['[data-v10-plan-discover]',v10PlanText('discoverActivities','Zbulo aktivitetet →')]
  ];
@@ -2102,7 +2215,7 @@ v8Action=function(action,id,v){
   const previous=state.v10PlansView;
   const selected=action==='v10-my-plans'
    ?(state.requests.length?'mine':'all')
-   :(['all','mine','accepted'].includes(v)?v:'all');
+   :(['all','mine','accepted','saved'].includes(v)?v:'all');
   if(selected!==previous){
    state.v10PlansView=selected;
    if(!persist()){state.v10PlansView=previous;toast(coreSaveFailed());input?.focus();return true}
@@ -2455,7 +2568,9 @@ document.head.appendChild(v12Style);
 const v13Links={
  e1:{community:'c1',organizer:'leon',people:['leon','arta','dion'],category:'Sport'},
  e2:{community:'c3',organizer:'arta',people:['arta','besa','leon'],category:'Social'},
- e3:{community:'c2',organizer:'besa',people:['besa','dion','arta'],category:'Kulturë'}
+ e3:{community:'c2',organizer:'besa',people:['besa','dion','arta'],category:'Kulturë'},
+ e4:{community:'c2',organizer:'elira',people:['elira','leon','dion'],category:'Punë'},
+ e5:{community:'c-tirana',organizer:'arta',people:['arta','besa','elira'],category:'Komunitet'}
 };
 const v13Text=(key,fallback)=>window.IllyrianI18n?.t('plans:'+key)||fallback;
 function v13Person(id){return people.find(p=>p.id===id)}
@@ -2511,7 +2626,7 @@ modalContent=function(){
   if(!c)return base;
   const list=events.filter(e=>v13Links[e.id]?.community===c.id);
   if(!list.length)return base;
-  const panel=`<section class="v13-community-plans" aria-label="${esc(v13Text('connectedCommunityActivities','Aktivitetet e komunitetit'))}" data-v13-aria="connectedCommunityActivities"><div class="v13-section-header"><strong data-i18n-direct data-v13-copy="connectedCommunityActivities">${esc(v13Text('connectedCommunityActivities','Aktivitetet e komunitetit'))}</strong><small data-i18n-direct data-v13-copy="connectedCommunityJoin">${esc(v13Text('connectedCommunityJoin','Kalo nga komuniteti te pjesëmarrja'))}</small></div>${list.map(e=>`<button type="button" data-act="v13-plan" data-id="${esc(e.id)}"><span class="v13-plan-symbol">${e.emoji}</span><span><strong data-user-content>${safeMark(e.title)}</strong><small>${safeMark(e.city)} · ${safeMark(e.day)}</small><em data-i18n-direct data-v13-status="${esc(e.id)}">${esc(v13Status(e.id))}</em></span><b>›</b></button>`).join('')}</section>`;
+  const panel=`<section class="v13-community-plans" aria-label="${esc(v13Text('connectedCommunityActivities','Aktivitetet e komunitetit'))}" data-v13-aria="connectedCommunityActivities"><div class="v13-section-header"><strong data-i18n-direct data-v13-copy="connectedCommunityActivities">${esc(v13Text('connectedCommunityActivities','Aktivitetet e komunitetit'))}</strong><small data-i18n-direct data-v13-copy="connectedCommunityJoin">${esc(v13Text('connectedCommunityJoin','Kalo nga komuniteti te pjesëmarrja'))}</small></div>${list.map(e=>`<button type="button" data-act="v13-plan" data-id="${esc(e.id)}"><span class="v13-plan-symbol">${e.emoji}</span><span><strong data-user-content>${safeMark(e.title)}</strong><small>${safeMark(e.city)} · ${safeMark(calendarWhen(e))}</small><em data-i18n-direct data-v13-status="${esc(e.id)}">${esc(v13Status(e.id))}</em></span><b>›</b></button>`).join('')}</section>`;
   return base.replace('<p class="v11-disclaimer">',panel+'<p class="v11-disclaimer">');
  }
  return v13BaseModal();
@@ -2602,7 +2717,7 @@ post=function(p){
  // Replace the stale legacy football illustration for a coffee event; do not duplicate cards.
  const originalCard=/<div class="post-context">[\s\S]*?<\/div><button[^>]*>[^<]*<\/button><\/div>/;
  html=html.replace(originalCard,'');
- const link=`<div class="v14-post-context"><span class="v14-link-kicker" data-i18n-direct>${esc(v14Copy("linkedPostKicker","NGA POSTIMI TE PLANI"))}</span><div class="v14-post-connection"><div class="v14-plan-emoji">${e.emoji}</div><div class="v14-plan-details"><strong>${esc(e.title)}</strong><small>${esc(e.city)} · ${esc(e.day)}</small><span>${esc(v13Status(e.id))}</span></div><button type="button" data-act="v14-plan" data-id="${e.id}" data-val="post" data-i18n-direct aria-label="${esc(v14OpenAria(e))}">${esc(v14Copy("linkedViewAction","Shiko →"))}</button></div></div>`;
+ const link=`<div class="v14-post-context"><span class="v14-link-kicker" data-i18n-direct>${esc(v14Copy("linkedPostKicker","NGA POSTIMI TE PLANI"))}</span><div class="v14-post-connection"><div class="v14-plan-emoji">${e.emoji}</div><div class="v14-plan-details"><strong>${esc(e.title)}</strong><small>${esc(e.city)} · ${esc(calendarWhen(e))}</small><span>${esc(v13Status(e.id))}</span></div><button type="button" data-act="v14-plan" data-id="${e.id}" data-val="post" data-i18n-direct aria-label="${esc(v14OpenAria(e))}">${esc(v14Copy("linkedViewAction","Shiko →"))}</button></div></div>`;
  return html.replace('</article>',link+'</article>');
 };
 const v14StoryOriginal=storyContent;
@@ -2614,7 +2729,7 @@ storyContent=function(){
  const e=events.find(x=>x.id===eid);
  if(!e)return html;
  // Reuse the existing contextual slot, retaining a single action within the Story.
- const card=`<div class="story-to-plan v14-story-context"><span data-i18n-direct>${esc(v14Copy("linkedStoryKicker","PËRMBLEDHJE E PLANIT"))}</span><button type="button" data-act="v14-plan" data-id="${e.id}" data-val="story" data-i18n-direct aria-label="${esc(v14OpenAria(e))}">${e.emoji} ${esc(e.title)} →</button><small>${esc(e.city)} · ${esc(e.day)}</small></div>`;
+ const card=`<div class="story-to-plan v14-story-context"><span data-i18n-direct>${esc(v14Copy("linkedStoryKicker","PËRMBLEDHJE E PLANIT"))}</span><button type="button" data-act="v14-plan" data-id="${e.id}" data-val="story" data-i18n-direct aria-label="${esc(v14OpenAria(e))}">${e.emoji} ${esc(e.title)} →</button><small>${esc(e.city)} · ${esc(calendarWhen(e))}</small></div>`;
  if(html.includes('<div class="story-to-plan">'))return html.replace(/<div class="story-to-plan">[\s\S]*?<\/div>/,card);
  return html.replace('<div class="story-arrows">',card+'<div class="story-arrows">');
 };
@@ -2628,7 +2743,7 @@ reelContent=function(){
  const e=events.find(x=>x.id===eid);
  if(!e)return html;
  const legacy=`<button data-act="reel-plan" data-id="${eid}">Shiko planin e lidhur →</button>`;
- const replacement=`<div class="v14-reel-context"><span data-i18n-direct>${esc(v14Copy("linkedReelKicker","NGA REEL TE PJESËMARRJA"))}</span><button type="button" data-act="v14-plan" data-id="${eid}" data-val="reel" data-i18n-direct aria-label="${esc(v14OpenAria(e))}">${e.emoji} ${esc(e.title)} →</button><small>${esc(e.city)} · ${esc(e.day)}</small></div>`;
+ const replacement=`<div class="v14-reel-context"><span data-i18n-direct>${esc(v14Copy("linkedReelKicker","NGA REEL TE PJESËMARRJA"))}</span><button type="button" data-act="v14-plan" data-id="${eid}" data-val="reel" data-i18n-direct aria-label="${esc(v14OpenAria(e))}">${e.emoji} ${esc(e.title)} →</button><small>${esc(e.city)} · ${esc(calendarWhen(e))}</small></div>`;
  return html.includes(legacy)?html.replace(legacy,replacement):html;
 };
 const v14ModalOriginal=modalContent;
