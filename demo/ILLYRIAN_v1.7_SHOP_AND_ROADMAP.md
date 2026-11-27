@@ -1,5 +1,11 @@
 # ILLYRIAN Demo v1.7 — Faza e zgjerimit dhe ILLYRIAN Shop
 
+### Komunitete — pamja e miratuar më 27 nëntor 2026
+
+- Kërko → Komunitete hap kërkimin dhe kategoritë me foto. Në telefon, kategoritë lëvizin horizontalisht dhe komunitetet shfaqen njëri pas tjetrit. «Shiko të gjitha» hap gjithë zgjedhjen e kategorive.
+- «Të gjitha» nis me grupet e përzgjedhura. «Të rekomanduara» u jep përparësi kategorive të lidhura me interesin aktiv dhe përdor madhësinë e grupit për renditjen pasuese. «Të rejat» rendit sipas krijimit dhe «Të miat» shfaq anëtarësimet lokale. Bashkimi ose largimi përditëson kartën, numrin e anëtarëve dhe listën personale.
+- Emri dhe fotoja hapin profilin e komunitetit me diskutime, raportim dhe lidhje te aktivitetet ekzistuese. Butoni **+** kërkon emër, kategori e përshkrim, me kopertinë opsionale. Krijuesi bëhet anëtar, hapet profili i ri dhe grupi shfaqet te «Të miat». Grupet, kopertinat dhe anëtarësimet ruhen në shfletues. Planet e ruajtura përdorin ID-në e të njëjtit komunitet.
+
 ### Punë — pamja e miratuar më 27 nëntor 2026
 
 - Kërko → Punë hap listën e ofertave me fotografi të fushës, kompani, qytet, mënyrë pune, orar dhe pagë vetëm kur është deklaruar. Lloji (Punë, Shërbime ose Bashkëpunime) dhe fusha janë filtra të pavarur. Kërkimi dhe filtri i të ruajturave përdorin të njëjtën listë.

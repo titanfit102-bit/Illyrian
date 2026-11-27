@@ -164,7 +164,7 @@
     const data=new FormData(form);
     const v={title:String(data.get('title')||'').trim().slice(0,90),kind:String(data.get('kind')),city:String(data.get('city')),place:String(data.get('place')||'').trim().slice(0,100),date:String(data.get('date')),time:String(data.get('time')),capacity:Number(data.get('capacity')),price:Number(data.get('price')),privacy:String(data.get('privacy')),conditions:String(data.get('conditions')||'').trim().slice(0,240)};
     const sourceCommunity=state.edit?event(state.edit)?.communityId:draft?.communityId;
-    if(['c1','c2','c3','c4'].includes(sourceCommunity))v.communityId=sourceCommunity;
+    if(window.IllyrianCommunityDirectory?.has(sourceCommunity))v.communityId=sourceCommunity;
     const error=s=>{const el=root.querySelector('#ilp-error');if(el)el.textContent=s};
     if(v.title.length<5||v.place.length<3)return error(feedback('titlePlaceError','Titulli ose vendi janë tepër të shkurtër.'));
     if(!cities.includes(v.city)||!kinds.includes(v.kind)||!['public','private'].includes(v.privacy))return error(feedback('codesError','Qyteti, kategoria ose dukshmëria nuk njihen.'));
@@ -305,7 +305,7 @@
       const title=String(d.title||'Takim komuniteti').slice(0,90);
       const kind=kinds.includes(d.kind)?d.kind:kinds[0];
       const city=cities.includes(d.city)?d.city:cities[0];
-      draft={...(['c1','c2','c3','c4'].includes(d.communityId)?{communityId:d.communityId}:{}),title,kind,city,place:'',date:'',time:'17:00',capacity:8,price:0,privacy:'public',conditions:String(d.conditions||'').slice(0,240)};
+      draft={...(window.IllyrianCommunityDirectory?.has(d.communityId)?{communityId:d.communityId}:{}),title,kind,city,place:'',date:'',time:'17:00',capacity:8,price:0,privacy:'public',conditions:String(d.conditions||'').slice(0,240)};
       state.edit=null;
       state.role='organizer';
       open();

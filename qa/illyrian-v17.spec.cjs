@@ -1491,7 +1491,10 @@ test('Profile completion: following opens stored people and communities open fro
  await expect(page.locator('[data-p17-action="following"]')).toHaveCount(1);
  await page.locator('[data-p17-action="following"]').click();await expect(page.locator('[data-p17-action="network-person"]')).toHaveCount(1);
  await page.locator('[data-p17-action="network-person"]').click();await expect(page.locator('#layer .v11-person-hero')).toContainText('Arta');
- await page.keyboard.press('Escape');await page.locator('[data-ily-profile-settings]').click();await page.locator('#layer [data-val="communities"]').click();
+ await page.keyboard.press('Escape');
+ await expect(page.locator('#layer [data-p17-action="network-person"]')).toBeFocused();
+ await page.keyboard.press('Escape');
+ await page.locator('[data-ily-profile-settings]').click();await page.locator('#layer [data-val="communities"]').click();
  await expect(page.locator('#layer [data-act="v11-community-open"][data-id="c4"]')).toBeVisible();
  expect(await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'))).toBe(before);
 });
@@ -2606,6 +2609,92 @@ for(const action of ['reel-like','reel-save']){
  });
 }
 
+
+test('Communities filter discovery and update My communities when joining and leaving',async({page})=>{
+ await page.addInitScript(()=>localStorage.setItem('illyrian_demo_v09_state',JSON.stringify({intent:'Sport dhe aktivitete'})));
+ await openDemo(page,390,844);
+ await page.locator('#navbar [data-val="explore"]').click();
+ await page.locator('.explore-shortcuts [data-val="Komunitete"]').click();
+ const board=page.locator('.community-board');
+ await expect(board).toBeVisible();
+ await board.locator('[data-act="community-view"][data-val="recommended"]').click();
+ await expect(board.locator('.community-board-card').first()).toHaveAttribute('data-community','c-travel');
+ await board.locator('[data-act="community-view"][data-val="new"]').click();
+ await expect(board.locator('.community-board-card').first()).toHaveAttribute('data-community','c-tirana');
+ await board.locator('#finder').fill('udhetime');
+ await expect(board.locator('.community-board-card')).toHaveCount(1);
+ await board.locator('#finder').clear();
+ await board.locator('[data-act="community-category"][data-val="travel"]').click();
+ const trip=board.locator('.community-board-card[data-community="c-travel"]');
+ await expect(board.locator('.community-board-card')).toHaveCount(1);
+ const members=Number(await trip.locator('[data-community-members]').getAttribute('data-community-members'));
+ await trip.locator('[data-act="community-board-toggle"]').click();
+ await expect(trip.locator('[data-community-members]')).toHaveAttribute('data-community-members',String(members+1));
+ await board.locator('[data-act="community-view"][data-val="mine"]').click();
+ await expect(trip).toBeVisible();
+ await trip.locator('[data-act="v11-community-open"]').click();
+ await expect(page.locator('#layer [data-act="v11-community-tab"][data-val="posts"]')).toBeVisible();
+ await page.keyboard.press('Escape');
+ await trip.locator('[data-act="community-board-toggle"]').click();
+ await expect(trip).toHaveCount(0);
+});
+
+test('Created community keeps its cover and membership after reload',async({page})=>{
+ await openDemo(page,390,844);
+ const navigate=async()=>{
+  await page.locator('#navbar [data-val="explore"]').click();
+  await page.locator('.explore-shortcuts [data-val="Komunitete"]').click();
+ };
+ await navigate();
+ await page.locator('[data-act="community-create"]').click();
+ const form=page.locator('#community-create-form');
+ await form.locator('[name="name"]').fill('Ecje fundjave');
+ await form.locator('[name="category"]').selectOption('travel');
+ await form.locator('[name="description"]').fill('Ide për ecje dhe aktivitete të përbashkëta.');
+ const photo=form.locator('.community-cover-preview');
+ await expect(photo).toHaveAttribute('src','./assets/profiles/sample-coast.webp');
+ await form.locator('#community-cover-input').setInputFiles('demo/assets/profiles/sample-coast.webp');
+ await expect(photo).toHaveAttribute('src',/^data:image\/jpeg;base64,/);
+ const photoSource=await photo.getAttribute('src');
+ const originalState=await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'));
+ await page.evaluate(()=>{
+  const original=Storage.prototype.setItem;
+  Storage.prototype.setItem=function(key,value){
+   if(key==='illyrian_demo_v09_state')throw new DOMException('Storage full','QuotaExceededError');
+   return original.call(this,key,value);
+  };
+  window.restoreCommunityStorage=()=>{Storage.prototype.setItem=original};
+ });
+ await form.locator('[type="submit"]').click();
+ await expect(form.locator('[name="name"]')).toHaveValue('Ecje fundjave');
+ await expect(photo).toHaveAttribute('src',photoSource);
+ expect(await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'))).toBe(originalState);
+ await page.evaluate(()=>window.restoreCommunityStorage());
+ await form.locator('[type="submit"]').click();
+ await expect(page.locator('#layer .modalhead h2')).toHaveText('Ecje fundjave');
+ await expect(page.locator('#layer .community-detail-cover')).toHaveAttribute('src',photoSource);
+ await page.keyboard.press('Escape');
+ await expect(page.locator('.community-board [data-act="community-view"][data-val="mine"]')).toHaveAttribute('aria-pressed','true');
+ await page.reload();
+ await navigate();
+ await page.locator('.community-board [data-act="community-view"][data-val="mine"]').click();
+ await expect(page.locator('.community-board-card')).toContainText('Ecje fundjave');
+ const created=page.locator('.community-board-card');
+ await expect(created.locator('img')).toHaveAttribute('src',photoSource);
+ const communityId=await created.getAttribute('data-community');
+ await created.locator('[data-act="v11-community-open"]').click();
+ await page.locator('#layer [data-act="community-plan-draft"]').click();
+ const plan=page.locator('#ilp-form');
+ await expect(plan.locator('[name="title"]')).toHaveValue('Ecje fundjave');
+ await plan.locator('[name="place"]').fill('Parku i Liqenit');
+ await plan.locator('[name="date"]').fill('2099-06-01');
+ await plan.locator('[type="submit"]').click();
+ const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('illyrian_demo_v17_plans')).events[0]);
+ expect(saved.communityId).toBe(communityId);
+ await page.keyboard.press('Escape');
+ await created.locator('[data-act="v11-community-open"]').click();
+ await expect(page.locator('#layer [data-act="community-plan-open"]')).toHaveAttribute('data-id',saved.id);
+});
 
 test('Work board filters remote jobs and keeps saved and applied states',async({page})=>{
  await openDemo(page,390,844);

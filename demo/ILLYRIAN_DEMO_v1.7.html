@@ -338,7 +338,7 @@ const safeProfile=isRecord(saved.profile)?{...saved.profile,name:typeof saved.pr
 const state={tab:'home',feed:['Për ty','Të ndjekur','Më të rejat','Afër teje'].includes(saved.feed)?saved.feed:'Për ty',category:'Të gjitha',search:'',theme:['auto','dark','light'].includes(saved.theme)?saved.theme:'auto',likes:safeIds(saved.likes),bookmarks:safeIds(saved.bookmarks),follows:safeIds(saved.follows,['arta']),requests:safeIds(saved.requests),posts:safePosts(saved.posts),comments:safeTextMap(saved.comments),messages:safeTextMap(saved.messages),profile:safeProfile,profileTab:'posts',modal:null,story:0};
 let coreExpectedRaw;try{coreExpectedRaw=localStorage.getItem(KEY)}catch{}
 function coreMessageFresh(input){try{if(localStorage.getItem(KEY)===coreExpectedRaw)return true}catch{}toast(window.IllyrianI18n?.t('messages:storageConflict')||'Copy your draft and reload: local data changed or is unavailable.');input?.focus();return false}
-function persist(){try{localStorage.setItem(KEY,JSON.stringify({theme:state.theme,feed:state.feed,v9NearCity:state.v9NearCity,v9RecentQueries:state.v9RecentQueries,v9CommentDrafts:state.v9CommentDrafts,v10PlansView:state.v10PlansView,likes:state.likes,bookmarks:state.bookmarks,follows:state.follows,requests:state.requests,posts:state.posts,comments:state.comments,messages:state.messages,profile:state.profile, intent:state.intent,intentExpiry:state.intentExpiry, joinedCommunities:state.joinedCommunities,applications:state.applications,workSaved:state.workSaved,marketSaved:state.marketSaved,acceptedPlans:state.acceptedPlans,groupMessages:state.groupMessages,blocked:state.blocked,muted:state.muted,alumniOptIn:state.alumniOptIn,activityLog:state.activityLog, hiddenPosts:state.hiddenPosts, reports:state.reports,v8EventStatuses:state.v8EventStatuses,reelLikes:state.reelLikes,reelSaved:state.reelSaved,v5AvatarChoice:state.v5AvatarChoice,v6ReadChats:state.v6ReadChats,v6ReadAlerts:state.v6ReadAlerts,v6Prefs:state.v6Prefs,v6StoryLikes:state.v6StoryLikes}));coreExpectedRaw=localStorage.getItem(KEY);return true}catch{return false}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify({theme:state.theme,feed:state.feed,v9NearCity:state.v9NearCity,v9RecentQueries:state.v9RecentQueries,v9CommentDrafts:state.v9CommentDrafts,v10PlansView:state.v10PlansView,likes:state.likes,bookmarks:state.bookmarks,follows:state.follows,requests:state.requests,posts:state.posts,comments:state.comments,messages:state.messages,profile:state.profile, intent:state.intent,intentExpiry:state.intentExpiry, joinedCommunities:state.joinedCommunities,createdCommunities,applications:state.applications,workSaved:state.workSaved,marketSaved:state.marketSaved,acceptedPlans:state.acceptedPlans,groupMessages:state.groupMessages,blocked:state.blocked,muted:state.muted,alumniOptIn:state.alumniOptIn,activityLog:state.activityLog, hiddenPosts:state.hiddenPosts, reports:state.reports,v8EventStatuses:state.v8EventStatuses,reelLikes:state.reelLikes,reelSaved:state.reelSaved,v5AvatarChoice:state.v5AvatarChoice,v6ReadChats:state.v6ReadChats,v6ReadAlerts:state.v6ReadAlerts,v6Prefs:state.v6Prefs,v6StoryLikes:state.v6StoryLikes}));coreExpectedRaw=localStorage.getItem(KEY);return true}catch{return false}}
 state.workSaved=safeIds(saved.workSaved);
 const coreSaveFailed=()=>window.IllyrianI18n?.t('common:storageSaveFailed')||'Ndryshimi nuk u ruajt në këtë pajisje. Provo përsëri.';
 const coreResetText=(key,fallback)=>window.IllyrianI18n?.t('settings:'+key)||fallback;
@@ -423,12 +423,131 @@ Object.assign(state,{
  hiddenPosts:Array.isArray(saved.hiddenPosts)?saved.hiddenPosts:[],reports:Array.isArray(saved.reports)?saved.reports:[],
  eventFilter:'Të gjitha'
 });
-const communities=[
- {id:'c1',name:'Shqiptarët në Milano',city:'Milano',members:1840,emoji:'🌆',desc:'Komunitet për aktivitete, miqësi dhe informacione të dobishme.'},
- {id:'c2',name:'Krijuesit shqiptarë',city:'Global',members:625,emoji:'✦',desc:'Dizajn, art, video, fotografi dhe bashkëpunime.'},
- {id:'c3',name:'Shqiptarët në Romë',city:'Romë',members:932,emoji:'🏛️',desc:'Njohje, iniciativa dhe lidhje me diasporën.'},
- {id:'c4',name:'Shkolla & Universiteti',city:'Global',members:0,emoji:'🎓',desc:"Hapësirë për mësim, studentë dhe alumni."}
+const communityCategories=[
+ ['fitness','groupFitness','Fitnes','./assets/market/sport.webp'],
+ ['travel','groupTravel','Udhëtime','./assets/profiles/sample-coast.webp'],
+ ['tech','groupTech','Teknologji','./assets/work/tech.webp'],
+ ['cars','groupCars','Makina','./assets/market/cars.webp'],
+ ['city','groupCity','Qyteti','./assets/profiles/sample-cover.webp'],
+ ['creative','groupCreative','Krijimtari','./assets/profiles/sample-coffee.webp'],
+ ['education','groupEducation','Arsim','./assets/work/sales.webp']
 ];
+const communityCovers=new Map(communityCategories.map(([id,,,photo])=>[id,photo]));
+const isCommunityPhoto=value=>typeof value==='string'&&value.length<=145000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(value);
+const communityCover=c=>isCommunityPhoto(c.photo)?c.photo:communityCovers.get(c.category)||communityCovers.get('city');
+const communityCategoryLabel=id=>{
+ const row=communityCategories.find(([key])=>key===id);
+ return row?socialText(row[1],row[2]):'';
+};
+const createdCommunities=(Array.isArray(saved.createdCommunities)?saved.createdCommunities:[]).filter(c=>
+ isRecord(c)&&typeof c.id==='string'&&/^local-community-[a-z0-9-]{1,68}$/.test(c.id)&&
+ typeof c.name==='string'&&c.name.trim().length>=3&&c.name.length<=60&&
+ typeof c.desc==='string'&&c.desc.trim().length>=8&&c.desc.length<=240&&communityCovers.has(c.category)
+).slice(0,16).map(c=>({
+ id:c.id,name:c.name,desc:c.desc,category:c.category,city:'Global',members:0,emoji:'✦',
+ photo:isCommunityPhoto(c.photo)?c.photo:'',
+ createdAt:Number.isFinite(c.createdAt)?c.createdAt:0
+}));
+const communities=[
+ {id:'c1',name:'Shqiptarët në Milano',city:'Milano',members:1840,emoji:'🌆',category:'city',createdAt:Date.UTC(2026,9,20),desc:'Komunitet për aktivitete, miqësi dhe informacione të dobishme.'},
+ {id:'c2',name:'Krijuesit shqiptarë',city:'Global',members:625,emoji:'✦',category:'creative',createdAt:Date.UTC(2026,9,23),desc:'Dizajn, art, video, fotografi dhe bashkëpunime.'},
+ {id:'c3',name:'Shqiptarët në Romë',city:'Romë',members:932,emoji:'🏛️',category:'city',createdAt:Date.UTC(2026,9,25),desc:'Njohje, iniciativa dhe lidhje me diasporën.'},
+ {id:'c4',name:'Shkolla & Universiteti',city:'Global',members:0,emoji:'🎓',category:'education',createdAt:Date.UTC(2026,9,26),desc:'Hapësirë për mësim, studentë dhe alumni.'},
+ {id:'c-travel',name:'Udhëtime në Shqipëri',city:'Tiranë',members:48,emoji:'🌄',category:'travel',createdAt:Date.UTC(2026,10,3),desc:'Zbulo vende, ndaj përvoja dhe gjej shoqëri për udhëtime.'},
+ {id:'c-fitness',name:'Fitnes & Shëndet',city:'Tiranë',members:32,emoji:'🏋️',category:'fitness',createdAt:Date.UTC(2026,10,5),desc:'Stërvitje, ushqyerje dhe motivim për rutinën e përditshme.'},
+ {id:'c-tech',name:'Teknologji & AI',city:'Global',members:41,emoji:'💻',category:'tech',createdAt:Date.UTC(2026,10,8),desc:'Diskutime, ndihmë dhe projekte në teknologji.'},
+ {id:'c-cars',name:'Pasioni për makina',city:'Durrës',members:26,emoji:'🚗',category:'cars',createdAt:Date.UTC(2026,10,10),desc:'Këshilla, mirëmbajtje dhe biseda mes të apasionuarve pas makinave.'},
+ {id:'c-tirana',name:'Tirana',city:'Tiranë',members:53,emoji:'🌆',category:'city',createdAt:Date.UTC(2026,10,13),desc:'Ngjarje, takime dhe rekomandime nga qyteti.'},
+ ...createdCommunities
+];
+window.IllyrianCommunityDirectory=Object.freeze({has:id=>communities.some(c=>c.id===id)});
+const communityView={tab:'all',category:'',showCategories:false};
+const communityTabs=[
+ ['all','groupAll','Të gjitha'],['recommended','groupRecommended','Të rekomanduara'],
+ ['new','groupNew','Të rejat'],['mine','groupMine','Të miat']
+];
+const communityFeatured=['c-travel','c-fitness','c-tech','c-cars','c-tirana'];
+const communityInterests=new Map([
+ ['Miqësi dhe komunitet',['city','travel']],['Sport dhe aktivitete',['fitness','travel']],
+ ['Punë dhe bashkëpunim',['tech','creative']],['Evente dhe kulturë',['creative','education','city']],
+ ['Shërbime dhe biznese',['tech','cars']]
+]);
+function communityRecommendations(){
+ const expires=state.intentExpiry?Date.parse(state.intentExpiry):null;
+ return expires!==null&&(!Number.isFinite(expires)||expires<=Date.now())?[]:communityInterests.get(state.intent)||[];
+}
+const communityMemberCount=c=>c.members+Number(state.joinedCommunities.includes(c.id));
+const communityCountLabel=n=>`${n.toLocaleString(window.IllyrianI18n?.language||'sq')} ${socialText('communityMembersLabel','Anëtarë').toLocaleLowerCase()}`;
+function toggleCommunityMembership(c,input){
+ const joined=state.joinedCommunities.includes(c.id);
+ const message=(joined?'U largove nga ':'U bashkove me ')+c.name;
+ if(!coreArrayToggle('joinedCommunities',c.id,input,message))return false;
+ toast(joined?socialText('communityLeaveSaved','U largove nga komuniteti'):socialText('communityJoinSaved','Komuniteti u shtua te Profili yt'));
+ return true;
+}
+function communityBoardCard(c){
+ const joined=state.joinedCommunities.includes(c.id),count=communityMemberCount(c);
+ return `<article class="directory-card community-board-card" data-community="${esc(c.id)}">
+  <button type="button" class="community-board-open" data-act="v11-community-open" data-id="${esc(c.id)}">
+   <img src="${esc(communityCover(c))}" alt="" loading="lazy">
+   <span class="community-board-copy"><strong data-user-content>${esc(communityTitle(c))}</strong>
+    <span class="community-board-summary" data-user-content>${esc(communityDescription(c))}</span>
+    <span class="community-board-meta" data-i18n-direct><span data-community-members="${count}">${esc(communityCountLabel(count))}</span><span class="community-tag">${esc(communityCategoryLabel(c.category))}</span></span>
+   </span>
+  </button>
+  <button type="button" class="community-board-join" data-act="community-board-toggle" data-id="${esc(c.id)}" aria-pressed="${joined}" data-i18n-direct>${esc(joined?socialText('groupMember','Anëtar'):socialText('groupJoin','Bashkohu'))}</button>
+ </article>`;
+}
+function communityBoard(){
+ const text=(key,fallback)=>esc(socialText(key,fallback));
+ const normalize=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('sq');
+ const search=normalize(state.search.trim());
+ const preferred=communityRecommendations();
+ const found=communities.filter(c=>(!communityView.category||c.category===communityView.category)&&
+  (communityView.tab!=='mine'||state.joinedCommunities.includes(c.id))&&
+  normalize(`${communityTitle(c)} ${communityDescription(c)} ${c.city} ${communityCategoryLabel(c.category)}`).includes(search));
+ if(communityView.tab==='all'){
+  const rank=c=>communityFeatured.includes(c.id)?communityFeatured.indexOf(c.id):communityFeatured.length;
+  found.sort((a,b)=>rank(a)-rank(b));
+ }
+ if(communityView.tab==='new')found.sort((a,b)=>b.createdAt-a.createdAt);
+ if(communityView.tab==='recommended')found.sort((a,b)=>Number(preferred.includes(b.category))-Number(preferred.includes(a.category))||communityMemberCount(b)-communityMemberCount(a));
+ const categoryCards=communityCategories.map(([id,key,label,photo])=>{
+  const count=communities.reduce((total,c)=>total+(c.category===id?communityMemberCount(c):0),0);
+  return `<button type="button" class="community-category-card" data-act="community-category" data-val="${id}" aria-pressed="${communityView.category===id}" data-i18n-direct>
+    <img src="${photo}" alt="" loading="lazy"><span><strong>${text(key,label)}</strong><small>${esc(communityCountLabel(count))}</small></span>
+   </button>`;
+ }).join('');
+ const currentTab=communityTabs.find(([id])=>id===communityView.tab);
+ return `<div class="explore-page community-board">
+  <div class="community-board-heading"><div><h2 id="community-board-title" tabindex="-1" data-i18n-direct>${text('communities','Komunitete')}</h2><p data-i18n-direct>${text('groupSubtitle','Gjej njerëz me interesa të njëjta dhe bëhu pjesë e diskutimeve.')}</p></div>
+   <button type="button" class="button community-create-button" data-act="community-create" aria-label="${text('groupCreate','Krijo komunitet')}" data-i18n-direct>${svg('plus',23)}</button></div>
+  <label class="searchwrap">${svg('search',19)}<input id="finder" aria-label="${text('groupSearch','Kërko komunitete…')}" autocomplete="off" placeholder="${text('groupSearch','Kërko komunitete…')}" value="${esc(state.search)}" data-i18n-direct></label>
+  <div class="community-board-tabs" role="group" aria-label="${text('communities','Komunitete')}" data-i18n-direct>${communityTabs.map(([id,key,label])=>`<button type="button" data-act="community-view" data-val="${id}" aria-pressed="${communityView.tab===id}">${text(key,label)}</button>`).join('')}</div>
+  ${search?'':`<section class="community-category-section" aria-labelledby="community-categories-title">
+   <div class="community-board-section-head"><h3 id="community-categories-title" data-i18n-direct>${text('groupCategories','Kategoritë')}</h3>
+   <button type="button" class="community-board-link" data-act="community-show-categories" aria-expanded="${communityView.showCategories}" aria-controls="community-category-list" data-i18n-direct>${communityView.showCategories?text('groupCompactCategories','Shfaq më pak'):text('seeResults','Shiko të gjitha')}</button></div>
+   <div class="community-category-list${communityView.showCategories?' expanded':''}" id="community-category-list">${categoryCards}</div>
+  </section>`}
+  ${communityView.category?`<button type="button" class="community-board-link" data-act="community-category" data-val="" data-i18n-direct>${esc(communityCategoryLabel(communityView.category))} ×</button>`:''}
+  <section class="explore-results community-board-results" aria-labelledby="explore-results-title">
+   <div class="community-board-section-head"><h3 id="explore-results-title" tabindex="-1" data-i18n-direct>${communityView.tab==='all'?text('communities','Komunitete'):text(currentTab[1],currentTab[2])}</h3><small data-i18n-direct>${found.length} ${text('results','rezultate')}</small></div>
+   ${found.length?found.map(communityBoardCard).join(''):`<p class="empty" data-i18n-direct>${text('groupEmpty','Nuk ka komunitete me këta filtra.')}</p>`}
+  </section>
+  ${exploreCategoryBar('Komunitete')}<div class="explore-panel-links"></div>
+ </div>`;
+}
+function communityCreateForm(dialog){
+ const text=(key,fallback)=>esc(socialText(key,fallback));
+ return drawer(socialText('groupCreate','Krijo komunitet'),`<form id="community-create-form" class="community-create-form">
+  <label>${text('groupName','Emri')}<input name="name" class="field" required minlength="3" maxlength="60" autocomplete="off"></label>
+  <label>${text('groupCategory','Kategoria')}<select name="category" class="field">${communityCategories.map(([id,key,label])=>`<option value="${id}">${text(key,label)}</option>`).join('')}</select></label>
+  <label>${text('groupDescription','Përshkrimi')}<textarea name="description" class="field" required minlength="8" maxlength="240"></textarea></label>
+  <label>${text('groupPhoto','Fotoja e komunitetit')}<input type="file" id="community-cover-input" accept="image/jpeg,image/png,image/webp"></label>
+  <img class="community-cover-preview" src="${esc(dialog.photo||communityCovers.get('fitness'))}" alt="">
+  <button type="submit" class="button full">${text('groupCreate','Krijo komunitet')}</button>
+ </form>`);
+}
 const market=[
  {id:'m1',name:'Fotografi eventi',category:'Shërbime',price:'Nga €75',city:'Milano',emoji:'📷',business:'Studio Arbër'},
  {id:'m2',name:'Kurs italishtje — grup',category:'Mësim',price:'Oferta në kërkesë',city:'Romë',emoji:'📚',business:'Komuniteti Romë'},
@@ -597,6 +716,7 @@ function workBoard(){
 const exploreCategoryBar=category=>`<div class="filters explore-categories" aria-label="${esc(socialText('searchCategories','Kategoritë e kërkimit'))}" role="group" data-i18n-direct>${exploreCategories.map(([type])=>`<button type="button" class="pill ${category===type?'active':''}" data-act="category" data-val="${esc(type)}" aria-pressed="${category===type}">${esc(exploreCategoryLabel(type))}</button>`).join('')}</div>`;
 function v3Explore(){
  if(state.category==='Punë')return workBoard();
+ if(state.category==='Komunitete')return communityBoard();
  const query=state.search.trim().toLocaleLowerCase('sq');
  const category=state.category;
  const includes=type=>category==='Të gjitha'||category===type;
@@ -966,7 +1086,8 @@ function v5Action(action,id,v){
    toast('Postimi nuk u ruajt në këtë pajisje. Provo përsëri.');
    return true;
   }
-  state.tab='home';state.feed='Për ty';state.modal=communityId?{type:'v11-community',id:communityId}:null;if(communityId){state.v11CommunityTab='posts';state.communityQuery=''}
+  if(!communityId||state.tab!=='explore'||state.category!=='Komunitete')state.tab='home';
+  state.feed='Për ty';state.modal=communityId?{type:'v11-community',id:communityId}:null;if(communityId){state.v11CommunityTab='posts';state.communityQuery=''}
   state.v5Draft={text:'',city:d.city,audience:'Publik',plan:'',photoData:'',sample:''};
   render();toast("Postimi u publikua vetëm në këtë pajisje");return true;
  }
@@ -1003,6 +1124,63 @@ document.addEventListener('change',async e=>{
   if(compressed.length>720000){toast('Fotoja nuk u ngjesh mjaftueshëm. Zgjidh një tjetër.');return}
   draft.photoData=compressed;draft.sample='';render({scroll:true});toast('Fotografia është gati për postim');
  }catch{toast('Nuk u hap fotografia. Provo një tjetër.');}
+});
+document.addEventListener('change',async event=>{
+ const form=event.target.closest?.('#community-create-form'),dialog=state.modal;
+ if(!form||dialog?.type!=='community-create')return;
+ const preview=form.querySelector('.community-cover-preview');
+ if(event.target.name==='category'&&!dialog.photo){
+  preview.src=communityCovers.get(event.target.value);return;
+ }
+ if(event.target.id!=='community-cover-input')return;
+ const file=event.target.files?.[0];if(!file)return;
+ event.target.value='';
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>6*1024*1024){
+  toast(socialText('groupPhotoInvalid','Zgjidh një foto JPG, PNG ose WebP deri në 6 MB.'));return;
+ }
+ const job={};dialog.photoJob=job;const submit=form.querySelector('[type="submit"]');
+ submit.disabled=true;
+ const current=()=>state.modal===dialog&&dialog.photoJob===job&&form.isConnected;
+ try{
+  const photo=await v53Photo(file,'community-cover',image=>{
+   if(image.naturalWidth*image.naturalHeight>32000000)throw new Error('Photo size');
+   const scale=Math.min(1,560/Math.max(image.naturalWidth,image.naturalHeight)),canvas=document.createElement('canvas');
+   canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
+   canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+   const context=canvas.getContext('2d');if(!context)throw new Error('Canvas');
+   context.drawImage(image,0,0,canvas.width,canvas.height);
+   const high=canvas.toDataURL('image/jpeg',.75);
+   return isCommunityPhoto(high)?high:canvas.toDataURL('image/jpeg',.55);
+  },current);
+  if(!current())return;
+  if(!isCommunityPhoto(photo))throw new Error('Photo size');
+  dialog.photo=photo;preview.src=photo;
+ }catch{if(current())toast(socialText('groupPhotoInvalid','Zgjidh një foto JPG, PNG ose WebP deri në 6 MB.'))}
+ finally{if(current()){dialog.photoJob=null;submit.disabled=false}}
+});
+document.addEventListener('submit',event=>{
+ const form=event.target,dialog=state.modal;
+ if(form.id!=='community-create-form'||dialog?.type!=='community-create')return;
+ event.preventDefault();
+ if(dialog.photoJob)return;
+ const fields=new FormData(form),name=String(fields.get('name')||'').trim(),desc=String(fields.get('description')||'').trim();
+ const category=String(fields.get('category')||'');
+ if(name.length<3||name.length>60||desc.length<8||desc.length>240||!communityCovers.has(category)){
+  toast(socialText('groupInvalid','Kontrollo emrin, kategorinë dhe përshkrimin.'));return;
+ }
+ if(createdCommunities.length>=16){toast(socialText('groupLimit','Në këtë pajisje mund të krijosh deri në 16 komunitete.'));return}
+ if(!coreMessageFresh(document.activeElement))return;
+ const id='local-community-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
+ const c={id,name,desc,category,city:'Global',members:0,emoji:'✦',photo:dialog.photo||'',createdAt:Date.now()};
+ const previous=state.joinedCommunities;
+ createdCommunities.unshift(c);state.joinedCommunities=[...previous,id];
+ if(!persist()){
+  createdCommunities.shift();state.joinedCommunities=previous;
+  toast(coreSaveFailed());return;
+ }
+ communities.unshift(c);
+ communityView.tab='mine';communityView.category='';state.search='';state.communityQuery='';state.v11CommunityTab='overview';
+ openModal('v11-community',id);
 });
 document.addEventListener('input',e=>{if(['v5-text','v5-city','v5-audience','v5-plan'].includes(e.target.id))v5DraftFromFields()});
 document.addEventListener('change',e=>{if(['v5-city','v5-audience','v5-plan'].includes(e.target.id))v5DraftFromFields()});
@@ -1296,17 +1474,17 @@ if(action==='nextStory'||action==='prevStory'){state.story=action==='nextStory'?
 if(action==='feed'){state.feed=v;render({scroll:true});return}
 if(action==='explore-shortcut'){
  state.category=v;
- if(v==='Punë'){render();$('#work-title')?.focus({preventScroll:true});return}
+ if(v==='Punë'||v==='Komunitete'){render();$(v==='Punë'?'#work-title':'#community-board-title')?.focus({preventScroll:true});return}
  render({scroll:true});$('#explore-results-title')?.focus();return;
 }
 if(action==='explore-post'){
  const p=getPost(id);if(p&&homePostVisible(p))openModal(action,id);return;
 }
 if(action==='category'){
- const leavingWork=state.category==='Punë'&&v!=='Punë';
+ const leavingBoard=['Punë','Komunitete'].includes(state.category)&&state.category!==v;
  state.category=v;
- if(v==='Punë'){render();$('#work-title')?.focus({preventScroll:true});return}
- render({scroll:!leavingWork});
+ if(v==='Punë'||v==='Komunitete'){render();$(v==='Punë'?'#work-title':'#community-board-title')?.focus({preventScroll:true});return}
+ render({scroll:!leavingBoard});
  const active=$('.explore-categories [aria-pressed="true"]');
  active?.focus({preventScroll:true});
  active?.scrollIntoView({block:'nearest',inline:'nearest'});
@@ -1658,10 +1836,10 @@ tab=function(id){
 const v9BaseV8Action=v8Action;
 v8Action=function(action,id,v){
  if(action==='v9-query'){
-  state.tab='explore';state.search=v||'';if(state.category!=='Punë')state.category='Të gjitha';render();$('#finder')?.focus();return true;
+  state.tab='explore';state.search=v||'';if(!['Punë','Komunitete'].includes(state.category))state.category='Të gjitha';render();$('#finder')?.focus();return true;
  }
  if(action==='v9-clear-search'){
-  state.search='';if(state.category!=='Punë')state.category='Të gjitha';render({scroll:true});$('#finder')?.focus();return true;
+  state.search='';if(!['Punë','Komunitete'].includes(state.category))state.category='Të gjitha';render({scroll:true});$('#finder')?.focus();return true;
  }
  if(action==='send-comment'){
   const input=$('#comment-input'),text=input?.value.trim();if(!text)return true;
@@ -1911,12 +2089,13 @@ const v11PreviousModal=modalContent;
 modalContent=function(){
  if(!state.modal)return v11PreviousModal();
  const m=state.modal;
+ if(m.type==='community-create')return communityCreateForm(m);
  if(m.type==='v11-community'){
   const c=communities.find(x=>x.id===m.id);if(!c)return drawer('Komuniteti nuk u gjet','<p class="small">Provo një komunitet tjetër.</p>');
-  const d=v11CommunityDetails[c.id];const joined=state.joinedCommunities.includes(c.id);
+  const d=v11CommunityDetails[c.id]||{theme:communityCategoryLabel(c.category),topics:[communityCategoryLabel(c.category)],intro:c.desc};const joined=state.joinedCommunities.includes(c.id);
   const content=state.v11CommunityTab==='posts'?communityDiscussions(c):
   `<p class="v11-community-intro">${safeMark(c.id==='c4'?socialText('educationIntro',d.intro):d.intro)}</p><div class="v11-topicrow">${d.topics.map((x,i)=>`<span>${safeMark(c.id==='c4'?socialText(['educationLearning','educationStudents','educationAlumni'][i],x):x)}</span>`).join('')}</div><div class="v11-info-item"><span>${esc(socialText('communityZoneLabel','Zona'))}</span><strong>${safeMark(c.city)}</strong></div><div class="v11-info-item"><span>${esc(socialText('communityMembersLabel','Anëtarë'))}</span><strong>${(c.members+(joined?1:0)).toLocaleString('it-IT')} </strong></div>${d.event?`<button type="button" class="v11-plan-link" data-act="v11-community-event" data-id="${d.event}"><span>⚡</span><span><strong>${esc(socialText('communityRelatedActivity','Aktivitet i lidhur'))}</strong><small>${safeMark(events.find(e=>e.id===d.event)?.title||'Shiko planin')}</small></span><b>Shiko →</b></button>`:`<p class="v11-muted">${esc(socialText('communityNoActivities','Përgatit një aktivitet të ri me butonin më poshtë.'))}</p>`}`;
-  return drawer(communityTitle(c),`<div class="v11-community-hero"><span>${c.emoji}</span><div><small>${esc(socialText('communityHeaderLabel',"KOMUNITET"))}</small><h3>${safeMark(communityTitle(c))}</h3><p>${safeMark(c.id==='c4'?communityTitle(c):d.theme)}</p></div></div><div class="v11-community-buttonrow"><button type="button" class="button ${joined?'soft':''}" data-act="v11-community-toggle" data-id="${c.id}">${esc(joined?socialText('communityJoinedLeave','✓ Anëtar · Dil nga komuniteti'):socialText('communityJoinButton','＋ Bashkohu në komunitet'))}</button></div><div class="v11-modal-tabs" role="group" aria-label="${esc(socialText('communitySectionsAria','Seksionet e komunitetit'))}"><button type="button" class="${state.v11CommunityTab==='overview'?'selected':''}" data-act="v11-community-tab" data-id="${c.id}" data-val="overview" aria-pressed="${state.v11CommunityTab==='overview'}">${esc(socialText('communityAboutTab','Rreth komunitetit'))}</button><button type="button" class="${state.v11CommunityTab==='posts'?'selected':''}" data-act="v11-community-tab" data-id="${c.id}" data-val="posts" aria-pressed="${state.v11CommunityTab==='posts'}">${esc(socialText('communityPostsTab','Postime dhe diskutime'))}</button></div>${content}${window.IllyrianGovernance?.reportButton('communities','community',c.id,communityTitle(c))||''}${communityActivities(c)}<p class="v11-disclaimer">${esc(socialText('communityDisclaimer',"Anëtarësimi dhe postimet janë të dhëna lokale. Nuk ka komunikim me përdorues të tjerë."))}</p>`);
+  return drawer(communityTitle(c),`<img class="community-detail-cover" src="${esc(communityCover(c))}" alt=""><div class="v11-community-hero"><span>${c.emoji}</span><div><small>${esc(socialText('communityHeaderLabel',"KOMUNITET"))}</small><h3>${safeMark(communityTitle(c))}</h3><p>${safeMark(c.id==='c4'?communityTitle(c):d.theme)}</p></div></div><div class="v11-community-buttonrow"><button type="button" class="button ${joined?'soft':''}" data-act="v11-community-toggle" data-id="${c.id}">${esc(joined?socialText('communityJoinedLeave','✓ Anëtar · Dil nga komuniteti'):socialText('communityJoinButton','＋ Bashkohu në komunitet'))}</button></div><div class="v11-modal-tabs" role="group" aria-label="${esc(socialText('communitySectionsAria','Seksionet e komunitetit'))}"><button type="button" class="${state.v11CommunityTab==='overview'?'selected':''}" data-act="v11-community-tab" data-id="${c.id}" data-val="overview" aria-pressed="${state.v11CommunityTab==='overview'}">${esc(socialText('communityAboutTab','Rreth komunitetit'))}</button><button type="button" class="${state.v11CommunityTab==='posts'?'selected':''}" data-act="v11-community-tab" data-id="${c.id}" data-val="posts" aria-pressed="${state.v11CommunityTab==='posts'}">${esc(socialText('communityPostsTab','Postime dhe diskutime'))}</button></div>${content}${window.IllyrianGovernance?.reportButton('communities','community',c.id,communityTitle(c))||''}${communityActivities(c)}<p class="v11-disclaimer">${esc(socialText('communityDisclaimer',"Anëtarësimi dhe postimet janë të dhëna lokale. Nuk ka komunikim me përdorues të tjerë."))}</p>`);
  }
  if(m.type==='user-profile'){
   const p=people.find(person=>person.id===m.id);
@@ -1993,15 +2172,33 @@ v8Action=function(action,id,v){
   }
   if(action==='v11-community-open'){state.communityQuery='';state.v11CommunityTab='overview';openModal('v11-community',id);return true}
  if(action==='v11-community-tab'){const next=v==='posts'?'posts':'overview';state.v11CommunityTab=next;openModal('v11-community',id);document.querySelector('#layer [data-act="v11-community-tab"][data-val="'+next+'"]')?.focus({preventScroll:true});return true}
- if(action==='v11-community-toggle'){
-   const c=communities.find(x=>x.id===id);if(!c)return true;
-   if(!coreMessageFresh())return true;
-   const previous=state.joinedCommunities,previousLog=state.activityLog;
-   state.joinedCommunities=toggle(previous,id);
-   const message=state.joinedCommunities.includes(id)?'U bashkove me '+c.name+"":'U largove nga '+c.name+"";
-   state.activityLog=[{id:Date.now()+Math.random(),text:message,time:'Tani',createdAt:new Date().toISOString()},...previousLog].slice(0,15);
-   if(persist()===false){state.joinedCommunities=previous;state.activityLog=previousLog;toast(window.IllyrianI18n?.t('common:storageSaveFailed')||'Not saved. Try again.');return true}
-   openModal('v11-community',id);document.querySelector('#layer [data-act="v11-community-toggle"]')?.focus({preventScroll:true});toast(state.joinedCommunities.includes(id)?socialText('communityJoinSaved','Komuniteti u shtua te Profili yt'):socialText('communityLeaveSaved','U largove nga komuniteti'));return true;
+ if(action==='community-create'){openModal('community-create');$('#community-create-form [name="name"]')?.focus({preventScroll:true});return true}
+ if(action==='community-view'||action==='community-category'||action==='community-show-categories'){
+   if(action==='community-view'){
+    if(!communityTabs.some(([key])=>key===v))return true;
+    communityView.tab=v;
+   }else if(action==='community-category'){
+    if(v!==''&&!communityCovers.has(v))return true;
+    communityView.category=v;
+   }else communityView.showCategories=!communityView.showCategories;
+   const rails=['.community-board-tabs','.community-category-list'];
+   const positions=rails.map(selector=>$(selector)?.scrollLeft||0);
+   render({scroll:true});
+   rails.forEach((selector,i)=>{const rail=$(selector);if(rail)rail.scrollLeft=positions[i]});
+   const buttons=[...document.querySelectorAll('#screen [data-act="'+action+'"]')];
+   (buttons.find(button=>button.dataset.val===v)||$('#explore-results-title'))?.focus({preventScroll:true});
+   return true;
+ }
+ if(action==='v11-community-toggle'||action==='community-board-toggle'){
+   const c=communities.find(x=>x.id===id);
+   if(!c||!toggleCommunityMembership(c,document.activeElement))return true;
+   if(action==='v11-community-toggle'){
+    openModal('v11-community',id);$('#layer [data-act="v11-community-toggle"]')?.focus({preventScroll:true});
+   }else{
+    render({scroll:true});
+    ($('#screen [data-act="community-board-toggle"][data-id="'+CSS.escape(id)+'"]')||$('#explore-results-title'))?.focus({preventScroll:true});
+   }
+   return true;
  }
  if(action==='v11-community-event'){state.tab='events';openModal('event',id);return true}
  if(action==='v11-profile-open'){state.v11PersonTab='posts';openModal('user-profile',id);return true}
@@ -3652,7 +3849,7 @@ let hasVisitorReturn=()=>false;
   trail.push({
    target,external,modal:state.modal,story:state.story,paused:state.v6StoryPaused,section:state.v11PersonTab,menu:state.visitorMenu,
    scrolls:['.modal','#v6-chat-scroll','.n17-list','#v6-inbox-list'].map(selector=>[selector,layer.querySelector(selector)?.scrollTop||0]),
-   action:el?.dataset.act,item:el?.dataset.id,value:el?.dataset.val,
+   action:el?.dataset.act,profileAction:el?.dataset.p17Action,item:el?.dataset.id,value:el?.dataset.val,
    fields:[...layer.querySelectorAll('input[id]:not([type=file]),textarea[id]')].map(input=>[input.id,input.value])
   });
   if(trail.length>8)trail.shift();
@@ -3672,7 +3869,7 @@ let hasVisitorReturn=()=>false;
    for(const [element,inert] of background)if(element.isConnected)element.inert=inert;
    panel.hidden=false;panel.inert=false;opener.focus({preventScroll:true});
   }else{
-   [...layer.querySelectorAll('[data-act]')].find(node=>node.dataset.act===from.action&&node.dataset.id===from.item&&node.dataset.val===from.value)?.focus({preventScroll:true});
+   [...layer.querySelectorAll('[data-act],[data-p17-action]')].find(node=>node.dataset.act===from.action&&node.dataset.p17Action===from.profileAction&&node.dataset.id===from.item&&node.dataset.val===from.value)?.focus({preventScroll:true});
   }
   return true;
  }
