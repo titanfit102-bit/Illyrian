@@ -292,7 +292,7 @@
   const oldForm=preserveForm?root.querySelector('form'):null,oldFields=oldForm?[...oldForm.elements].filter(e=>e.name).map(e=>({name:e.name,value:e.value})):[];
   const before=document.activeElement,act=before?.dataset?.ig6,focusId=before?.id,focusName=before?.name,formId=before?.form?.id;
   root.innerHTML='<div class="ig6-shade" data-ig6="close"></div><section class="ig6-panel" role="dialog" aria-modal="true" aria-label="'+clean(feedback('title','Besimi dhe menaxhimi'))+'">'+
-   "<header><div><small>ILLYRIAN · v1.7</small><h2>Besimi dhe menaxhimi</h2></div>"+b('close','✕ Mbyll')+'</header>'+
+   "<header><div><small>ILLYRIAN · v1.7</small><h2>Besimi dhe menaxhimi</h2></div>"+b('close','✕ Mbyll','aria-label="'+clean(window.IllyrianI18n?.t('common:back')||'Kthehu')+'"')+'</header>'+
    '<p class="ig6-warning">Asnjë rol nuk është i verifikuar; kjo faqe nuk kryen moderim, pagesa ose vendime reale.</p>'+tabs()+
    notice()+view()+'<footer>Vetëm demonstrim në pajisje. Për prodhim kërkohen audit, autorizime dhe proces apelimi i sigurt.</footer></section>';
   restoreBusiness();

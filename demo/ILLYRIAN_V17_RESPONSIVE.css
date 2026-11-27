@@ -4,20 +4,19 @@
  * the rule is owned here instead so layout is not coupled to that module.
  */
 
-/* Keep the close control independent from the Reel title, counter,
-   and optional 'Krijo Reel' action which can wrap on narrow viewports. */
+/* Keep the Reel back and create controls in their own touch areas. */
 #phone .v4-reel-overlay .v4-reel-header{
   flex-wrap:wrap;
   justify-content:flex-start;
   gap:6px 10px;
-  padding-right:68px;
+  padding-inline:62px 89px;
   min-height:64px;
   align-content:start;
 }
 #phone .v4-reel-overlay .v4-reel-header [data-act="reel-close"]{
   position:absolute;
   top:calc(8px + env(safe-area-inset-top,0px));
-  right:calc(8px + env(safe-area-inset-right,0px));
+  left:calc(8px + env(safe-area-inset-left,0px));
   z-index:15;
   display:inline-grid;
   place-items:center;
@@ -37,11 +36,10 @@
   cursor:pointer;
   touch-action:manipulation;
 }
-/* Legacy v1.5 positioned Krijo Reel 45px from the right, directly
-   underneath the new close X. Reserve separate non-overlapping slots. */
+
 #phone .v4-reel-overlay .v4-reel-header .v15-reel-create{
   position:absolute!important;
-  right:calc(64px + env(safe-area-inset-right,0px))!important;
+  right:calc(8px + env(safe-area-inset-right,0px))!important;
   top:calc(8px + env(safe-area-inset-top,0px))!important;
   z-index:7;
   max-width:calc(100% - 130px);
@@ -87,18 +85,18 @@
 @media (orientation:landscape) and (max-height:520px){
   #phone .v4-reel-overlay .v4-reel-header{
     min-height:50px;
-    padding:7px 66px 4px 10px;
+    padding:7px 100px 4px 62px;
     gap:2px 7px;
     font-size:14px;
     line-height:1.1;
   }
   #phone .v4-reel-overlay .v4-reel-header [data-act="reel-close"]{
     top:calc(3px + env(safe-area-inset-top,0px));
-    right:calc(8px + env(safe-area-inset-right,0px));
+    left:calc(8px + env(safe-area-inset-left,0px));
   }
   #phone .v4-reel-overlay .v4-reel-header .v15-reel-create{
     top:calc(3px + env(safe-area-inset-top,0px))!important;
-    right:calc(64px + env(safe-area-inset-right,0px))!important;
+    right:calc(8px + env(safe-area-inset-right,0px))!important;
     padding:6px 9px!important;
   }
   #phone .overlay .modal{
@@ -529,3 +527,51 @@
 .community-create-form :is(input,textarea,select){max-width:100%;min-width:0}
 .community-create-form textarea{min-height:84px;resize:vertical}
 .community-cover-preview{width:100%;height:94px;object-fit:cover;border-radius:10px}
+
+
+#phone .ily-back{
+  display:inline-grid;
+  place-items:center;
+  flex:0 0 44px;
+  width:44px;
+  height:44px;
+  padding:0;
+  border-radius:12px;
+}
+#phone .ily-back[hidden]{display:none}
+#phone > .head:has(.ily-screen-back:not([hidden])){column-gap:5px}
+#phone > .head .ily-screen-back{margin-inline-start:-6px}
+#phone .ily-inbox-brand{display:flex;align-items:center;gap:4px;min-width:0}
+#phone .v17-messages-top .ily-back{color:inherit;margin-inline-start:-7px}
+#phone .modalhead:has(.ily-drawer-back){
+  justify-content:flex-start;
+  gap:6px;
+}
+#phone .modalhead .ily-drawer-back{margin-inline-start:-6px}
+#phone .modalhead:has(.ily-drawer-back) h2{flex:1;min-width:0}
+
+
+/* Module headers use their existing close actions and the same back affordance. */
+#phone :is(#ilp-root .ilp-panel,#ilc-root .ilc-sheet,#il4-root .il4-panel,#ig6-root .ig6-panel,#isp-root .isp-panel) > header{
+  justify-content:flex-start;
+  align-items:center;
+}
+#phone :is(#ilp-root .ilp-panel,#ilc-root .ilc-sheet,#il4-root .il4-panel,#ig6-root .ig6-panel,#isp-root .isp-panel) > header > button{
+  order:-1;
+  flex:0 0 44px;
+  width:44px;
+  min-width:44px;
+  height:44px;
+  padding:0;
+  border-radius:12px;
+  font-size:0;
+}
+#phone :is(#ilp-root .ilp-panel,#ilc-root .ilc-sheet,#il4-root .il4-panel,#ig6-root .ig6-panel,#isp-root .isp-panel) > header > button::before{
+  content:"";
+  display:inline-block;
+  width:8px;
+  height:8px;
+  border-left:2px solid currentColor;
+  border-bottom:2px solid currentColor;
+  transform:rotate(45deg);
+}

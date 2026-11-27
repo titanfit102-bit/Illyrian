@@ -20,7 +20,7 @@
     attendance:Array.isArray(stored.attendance)?stored.attendance.slice(-100).filter(x=>typeof x==='string'):[],
     open:false,view:'list',role:'organizer',id:'demo-football',edit:null,notice:''
   };
-  let root,trigger,draft=null,inertSnapshot=[],renderedLanguage=null;
+  let root,trigger,draft=null,inertSnapshot=[],renderedLanguage=null,fromList=false;
   const event=id=>state.events.find(x=>x.id===id);
   const requests=id=>state.requests.filter(r=>r.eventId===id);
   const accepted=id=>requests(id).filter(r=>r.status==='accepted');
@@ -108,15 +108,16 @@
     if(!root)return;
     root.hidden=!state.open;
     if(!state.open){sync();return}
+    const back=state.view==='form'&&state.edit?'detail:'+state.edit:state.view!=='list'&&fromList?'list':'close';
     root.innerHTML=`<div class="ilp-shade" data-ilp="close"></div><div class="ilp-panel" role="dialog" aria-modal="true" aria-label="${ui('title','Aktivitetet dhe organizatori')}">
-    <header><div><small>${ui('heading','ILLYRIAN · PLANE')}</small><h2 data-i18n-direct>${ui('title','Aktivitetet dhe organizatori')}</h2></div>${button('close','✕')}</header>
+    <header><div><small>${ui('heading','ILLYRIAN · PLANE')}</small><h2 data-i18n-direct>${ui('title','Aktivitetet dhe organizatori')}</h2></div>${button(back,'✕','aria-label="'+escape(window.IllyrianI18n?.t('common:back')||'Kthehu')+'"')}</header>
     <nav aria-label="${ui('role','Roli i demonstrimit')}">${button('role:organizer',feedback('organizer','Si organizator'),state.role==='organizer'?'class="chosen"':'')}${button('role:participant',feedback('participant','Si pjesëmarrës'),state.role==='participant'?'class="chosen"':'')}</nav>
     ${state.notice?`<p class="ilp-notice" role="status">${escape(state.notice)}</p>`:''}
     ${content()}<p class="ilp-muted ilp-foot" data-i18n-direct>${ui("demoFootnote","PROTOTIP · Asnjë pjesëmarrje, pagesë ose mesazh real.")}</p></div>`;
     renderedLanguage=window.IllyrianI18n?.language||'en';
     sync();
   }
-  const open=(id)=>{if(state.open)return;trigger=document.activeElement;inertSnapshot=['#screen','#navbar','.head','.statusbar','.homebar','.island'].map(sel=>document.querySelector('#phone > '+sel)).filter(Boolean).map(el=>({el,was:el.inert}));inertSnapshot.forEach(({el})=>{el.inert=true});state.open=true;state.notice='';state.view=id?'detail':'list';if(id)state.id=id;render();root.querySelector('header button')?.focus()};
+  const open=(id)=>{if(state.open)return;trigger=document.activeElement;inertSnapshot=['#screen','#navbar','.head','.statusbar','.homebar','.island'].map(sel=>document.querySelector('#phone > '+sel)).filter(Boolean).map(el=>({el,was:el.inert}));inertSnapshot.forEach(({el})=>{el.inert=true});state.open=true;fromList=false;state.notice='';state.view=id?'detail':'list';if(id)state.id=id;render();root.querySelector('header button')?.focus()};
   const close=()=>{state.open=false;render();inertSnapshot.forEach(({el,was})=>{if(el.isConnected)el.inert=was});inertSnapshot=[];if(trigger?.isConnected)trigger.focus();window.dispatchEvent(new Event('illyrian:plans:closed'))};
   const notice=s=>{
     state.notice=s;
@@ -131,8 +132,8 @@
     if(k==='close'){close();return}
     if(k==='list'){state.view='list';state.notice='';render();return}
     if(k.startsWith('role:')){state.role=k.slice(5);state.view='list';state.notice='';render();return}
-    if(k==='new'&&owner){state.edit=null;draft=null;state.view='form';render();return}
-    if(k.startsWith('detail:')){state.id=k.slice(7);state.view='detail';state.notice='';render();return}
+    if(k==='new'&&owner){fromList=state.view==='list';state.edit=null;draft=null;state.view='form';render();return}
+    if(k.startsWith('detail:')){if(state.view==='list')fromList=true;state.id=k.slice(7);state.view='detail';state.notice='';render();return}
     if(!e)return;
     if(k==='edit'&&owner&&!closed(e)){state.edit=e.id;draft=null;state.view='form';render();return}
     if(k==='cancel'&&owner&&!closed(e)){if(!window.confirm(feedback('cancelConfirm',"Anulo aktivitetin?")))return;e.cancelled=true;notice(feedback('cancelled','Aktiviteti u anulua.'));return}

@@ -1,5 +1,11 @@
 # ILLYRIAN Demo v1.7 — Faza e zgjerimit dhe ILLYRIAN Shop
 
+### Kthimi dhe menuja poshtë — 27 nëntor 2026
+
+- Shigjeta lart majtas kthen një hap në Kërko dhe nënfaqet, te Kalendari, në pamjet e dialogëve, Mesazhe dhe Reels. Kthimi te pamja e burimit ruan kërkimin, filtrat dhe pozicionin kur ka një hap të ruajtur. Tregu rikthen katalogun ose dyqanin nga i cili u hap oferta.
+- Ikonat poshtë hapin ekranin përkatës nga fillimi, edhe kur ikona është aktive. Kjo pastron filtrat e përkohshëm, hap faqen në krye dhe ruan postimet, pëlqimet, listimet e ruajtura, anëtarësimet dhe preferencat e ruajtura në shfletues.
+- Kalendari hap Plane & Aktivitete. Faqja shfaq aktivitetet nga lista, kërkesat e pjesëmarrjes dhe aktivitetet ku je pranuar. Paneli i organizatorit përdor rrjedhën ekzistuese të krijimit, menaxhimit të vendeve dhe bisedës në grup pas pranimit.
+
 ### Komunitete — pamja e miratuar më 27 nëntor 2026
 
 - Kërko → Komunitete hap kërkimin dhe kategoritë me foto. Në telefon, kategoritë lëvizin horizontalisht dhe komunitetet shfaqen njëri pas tjetrit. «Shiko të gjitha» hap gjithë zgjedhjen e kategorive.

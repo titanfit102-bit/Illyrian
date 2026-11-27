@@ -338,6 +338,8 @@ for(const lang of ['sq','en','it']){
   await languageSettings(page);
   await page.locator('#layer [data-illyrian-language="'+lang+'"]').click();
   await page.locator('#layer [data-act="close"]').click();
+  await expect(page.locator('#layer [data-act="v6-settings-section"][data-val="language"]')).toBeVisible();
+  await page.locator('#layer [data-act="close"]').click();
   await page.locator('#navbar [data-act="tab"][data-val="home"]').click();
   await openShop(page);
   await expect(page.locator('#illyrian-shop-layer')).toBeVisible();
@@ -405,18 +407,20 @@ for(const [lang,tag] of [['sq','sq'],['en','en'],['it','it']]){
 
 
 for(const [lang,expected] of Object.entries({
- sq:{shop:'Kërko nga të gjitha dyqanet',plans:'Aktivitetet dhe organizatori',privacy:'Privatësia dhe harta',governance:'Besimi dhe menaxhimi'},
- en:{shop:'Search across all shops',plans:'Activities and organizer',privacy:'Privacy and map',governance:'Trust and management'},
- it:{shop:'Cerca in tutti i negozi',plans:'Attività e organizzatore',privacy:'Privacy e mappa',governance:'Fiducia e gestione'}
+ sq:{shop:'Tregu',plans:'Aktivitetet dhe organizatori',privacy:'Privatësia dhe harta',governance:'Besimi dhe menaxhimi'},
+ en:{shop:'Marketplace',plans:'Activities and organizer',privacy:'Privacy and map',governance:'Trust and management'},
+ it:{shop:'Mercato',plans:'Attività e organizzatore',privacy:'Privacy e mappa',governance:'Fiducia e gestione'}
 })){
  test('i18n translated modal headings for '+lang,async({page})=>{
    await ready(page);
    await languageSettings(page);
    await page.locator('#layer [data-illyrian-language="'+lang+'"]').click();
    await page.locator('#layer [data-act="close"]').click();
+   await expect(page.locator('#layer [data-act="v6-settings-section"][data-val="language"]')).toBeVisible();
+   await page.locator('#layer [data-act="close"]').click();
    await page.locator('#navbar [data-act="tab"][data-val="home"]').click();
    await openShop(page);
-   await expect(page.locator('#illyrian-shop-layer .ils-top small')).toHaveText(expected.shop);
+   await expect(page.locator('#illyrian-shop-layer .ils-top strong')).toHaveText(expected.shop);
    await page.keyboard.press('Escape');
    await page.locator('.head [data-act="tab"][data-val="events"]').click();
    await page.locator('[data-ilp-entry]').first().click();

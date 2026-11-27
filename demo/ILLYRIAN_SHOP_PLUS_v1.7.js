@@ -280,7 +280,7 @@
   state.tab==='respond'?respond():state.tab==='report'?report():state.tab==='moderation'?moderation():checkout();
  const render=()=>{if(!overlay||!state.open)return;
   overlay.innerHTML='<div class="isp-shade" data-isp="close"></div><section class="isp-panel" role="dialog" aria-modal="true" aria-label="'+ui('dialogLabel','ILLYRIAN Shop i avancuar')+'">'+
-  "<header><div><small>ILLYRIAN · v1.7</small><h2 data-i18n-direct>"+ui('title','Shop i avancuar')+'</h2></div>'+btn('close',feedback('closeDialog','✕ Mbyll'),'data-i18n-direct')+'</header>'+
+  "<header><div><small>ILLYRIAN · v1.7</small><h2 data-i18n-direct>"+ui('title','Shop i avancuar')+'</h2></div>'+btn('close',feedback('closeDialog','✕ Mbyll'),'data-i18n-direct aria-label="'+esc(window.IllyrianI18n?.t('common:back')||'Kthehu')+'"')+'</header>'+
   '<nav class="isp-nav">'+[['catalog',feedback('search','Kërko')],['stores',feedback('stores','Dyqanet')],['needs',feedback('needs','Kërkoj…')],['checkout',feedback('orders','Porositë')],['moderation',feedback('reports','Raportime')]].map(([a,b])=>btn('tab:'+a,b,'data-i18n-direct '+(state.tab===a?'aria-current="page"':''))).join('')+'</nav>'+
   (state.notice?'<p class="isp-notice" role="status">'+esc(state.notice)+'</p>':'')+
   page()+'<footer data-i18n-direct>'+ui('footer','Të dhëna fiktive · Nuk ka pagesa, rezervime, dërgesa ose kontakte reale.')+'</footer></section>';

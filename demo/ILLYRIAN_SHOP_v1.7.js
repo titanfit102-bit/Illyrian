@@ -34,6 +34,7 @@
   orders:Array.isArray(restored.orders)?restored.orders.slice(0,20):[],
   requests:Array.isArray(restored.requests)?restored.requests.slice(0,30):[]};
  let opener=null, layer=null, toastTimer=null, browsePosition=null, workPreset=null, openedFromWork=false;
+ const shopTrail=[];
  const all=()=>[...state.listings,...SEED];
  const clean=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const shopMessage=(key,fallback)=>window.IllyrianI18n?.t('shop:'+key)||fallback;
@@ -232,9 +233,23 @@
   [...layer.querySelectorAll('[data-ils]')].find(button=>button.dataset.ils===position.action&&button.dataset.id===position.id&&button.dataset.value===position.value)?.focus({preventScroll:true});
  }
  function saveBrowsePosition(button){if(state.view==='browse')browsePosition=readPosition(button)}
- function returnToBrowse(){state.view='browse';render();restorePosition(browsePosition);browsePosition=null}
+ function returnToBrowse(){shopTrail.length=0;state.view='browse';render();restorePosition(browsePosition);browsePosition=null}
+ function visitShopView(view,button,changes={}){
+  const {business,selected,store,discovery,showAll}=state;
+  shopTrail.push({screen:{view:state.view,business,selected,store,discovery,showAll},position:readPosition(button)});
+  if(shopTrail.length>16)shopTrail.shift();
+  Object.assign(state,changes,{view});render();
+ }
+ function backInShop(){
+  const page=shopTrail.pop();
+  if(page){
+   Object.assign(state,page.screen);
+   render();restorePosition(page.position);return;
+  }
+  if(state.view==='browse'||openedFromWork)close();else returnToBrowse();
+ }
  function notify(message){if(!layer)return;const old=layer.querySelector('.ils-toast');if(old)old.remove();const div=document.createElement('div');div.className='ils-toast';div.role='status';div.textContent=message;layer.appendChild(div);if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(()=>div.remove(),3500)}
- function show(){opener=document.activeElement;state.open=true;state.view='browse';Object.assign(state,{store:'',query:'',category:'Të gjitha',city:'Të gjitha',sort:'relevance',discovery:'offers',showFilters:false,showAll:false,onlySaved:false});browsePosition=null;workPreset=null;openedFromWork=false;layer=document.createElement('section');layer.id='illyrian-shop-layer';layer.className='ils-overlay';layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');layer.setAttribute('aria-label','ILLYRIAN Shop');document.querySelector('#phone')?.appendChild(layer);for(const sel of ['#screen','#navbar','.head']){const el=document.querySelector('#phone > '+sel);if(el)el.inert=true}render();layer.querySelector('[data-ils="back"]')?.focus({preventScroll:true});}
+ function show(){opener=document.activeElement;state.open=true;state.view='browse';Object.assign(state,{store:'',query:'',category:'Të gjitha',city:'Të gjitha',sort:'relevance',discovery:'offers',showFilters:false,showAll:false,onlySaved:false});browsePosition=null;workPreset=null;openedFromWork=false;shopTrail.length=0;layer=document.createElement('section');layer.id='illyrian-shop-layer';layer.className='ils-overlay';layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');layer.setAttribute('aria-label','ILLYRIAN Shop');document.querySelector('#phone')?.appendChild(layer);for(const sel of ['#screen','#navbar','.head']){const el=document.querySelector('#phone > '+sel);if(el)el.inert=true}render();layer.querySelector('[data-ils="back"]')?.focus({preventScroll:true});}
  function close(){state.open=false;layer?.remove();layer=null;for(const sel of ['#screen','#navbar','.head']){const el=document.querySelector('#phone > '+sel);if(el)el.inert=false}if(opener?.isConnected)opener.focus({preventScroll:true});else document.querySelector('[data-ilshop-open],#navbar button')?.focus({preventScroll:true});window.dispatchEvent(new CustomEvent('illyrian:shop:closed',{detail:{source:'shop'}}));}
  function openFromEntry(event){event.preventDefault();event.stopPropagation();if(!state.open)show();}
  // Mundësi opens the same Shop catalog; no duplicate Home control.
@@ -260,22 +275,22 @@
   if(!state.open||!layer||!layer.contains(event.target))return;
   const button=event.target.closest?.('[data-ils]');if(!button)return;
   event.preventDefault();event.stopPropagation();const action=button.dataset.ils,id=button.dataset.id;
-  if(action==='back'){if(state.view==='browse'||openedFromWork)close();else returnToBrowse();return}
+  if(action==='back'){backInShop();return}
   if(action==='browse'){if(openedFromWork)close();else returnToBrowse();return}
   if(action==='market-home'){Object.assign(state,{query:'',category:'Të gjitha',city:'Të gjitha',sort:'relevance',store:'',discovery:'offers',showAll:false,onlySaved:false});render();return}
   if(action==='filters'){state.showFilters=!state.showFilters;render(true);return}
   if(action==='offers'||action==='businesses'){state.discovery=action;state.showAll=true;render();return}
-  if(action==='business'){saveBrowsePosition(button);state.business=button.dataset.value||'';state.view='business';render();return}
-  if(action==='business-catalog'){browsePosition=null;state.store=state.business;state.discovery='offers';state.showAll=true;state.view='browse';render();return}
+  if(action==='business'){saveBrowsePosition(button);visitShopView('business',button,{business:button.dataset.value||''});return}
+  if(action==='business-catalog'){visitShopView('browse',button,{store:state.business,discovery:'offers',showAll:true});return}
   if(action==='favorite'){
    if(!byId(id))return;
    const position=readPosition(button);
    if(!toggleSaved(id))return;
    render();restorePosition(position);return;
   }
-  if(action==='cart'){state.view='cart';render();return}
-  if(action==='sell'){workPreset=null;state.view='sell';state.selected=null;render();return}
-  if(action==='my'){state.view='my';render();return}
+  if(action==='cart'){if(state.view!=='cart')visitShopView('cart',button);return}
+  if(action==='sell'){workPreset=null;visitShopView('sell',button,{selected:null});return}
+  if(action==='my'){if(state.view!=='my')visitShopView('my',button);return}
   if(action==='category'){
    const category=button.dataset.value;
    if(!marketGroups.some(([value])=>value===category))return;
@@ -286,12 +301,12 @@
   }
   if(action==='store'){browsePosition=null;state.store=button.dataset.value||'';state.discovery='offers';state.view='browse';render();return}
   if(action==='clear-store'){state.store='';render();return}
-  if(action==='detail'){if(!byId(id))return;saveBrowsePosition(button);state.selected=id;state.view='detail';render();return}
+  if(action==='detail'){if(!byId(id))return;saveBrowsePosition(button);visitShopView('detail',button,{selected:id});return}
   if(action==='add'){const p=byId(state.selected);if(!p||p.kind!=='Produkte')return;if(!transact(()=>{state.cart[p.id]=Math.min(99,(Number(state.cart[p.id])||0)+1)}))return;render();notify(shopMessage('addedCartNotice',"Produkti u shtua në shportën."));return}
   if(action==='remove-cart'){if(!transact(()=>{delete state.cart[id]}))return;render();return}
   if(action==='checkout'){if(!cartItems().length)return;if(!transact(()=>{state.orders.unshift({created:Date.now(),total:cartTotal(),lines:cartItems().length,status:'DEMO'});state.orders=state.orders.slice(0,20);state.cart={}}))return;state.view='confirmation';render();return}
   if(action==='contact'){const p=byId(state.selected);if(!p)return;if(!transact(()=>{state.requests.unshift({id:p.id,at:Date.now()});state.requests=state.requests.slice(0,30)}))return;state.view='confirmation';render();return}
-  if(action==='edit'){const p=byId(state.selected);if(!p?.owned)return;state.view='edit';render();return}
+  if(action==='edit'){const p=byId(state.selected);if(!p?.owned)return;visitShopView('edit',button);return}
   if(action==='delete'){const p=byId(state.selected);if(!p?.owned||!confirm(shopMessage('confirmDelete',"Ta fshijmë këtë listim?")))return;if(!transact(()=>{state.listings=state.listings.filter(x=>x.id!==p.id);state.saved=state.saved.filter(id=>id!==p.id);delete state.cart[p.id]}))return;state.selected=null;state.view='my';render();return}
  },true);
  document.addEventListener('input',event=>{if(!state.open||event.target?.id!=='ils-search'||event.isComposing)return;const pos=event.target.selectionStart;const value=event.target.value;const scroll=layer.querySelector('.ils-body')?.scrollTop||0;state.query=value;state.showAll=false;render();const input=layer.querySelector('#ils-search');if(input){input.focus({preventScroll:true});try{input.setSelectionRange(pos,pos)}catch{}}if(layer.querySelector('.ils-body'))layer.querySelector('.ils-body').scrollTop=scroll;},true);

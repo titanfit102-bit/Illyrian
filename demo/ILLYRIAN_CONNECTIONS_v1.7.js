@@ -128,7 +128,7 @@
   function markup(){
     const body=state.view==='cities'?citiesView():state.view==='interest'?interestView():state.view==='welcome'?firstView():state.view==='repeat'?repeatView():state.view==='together'?togetherView():overview();
     return '<div class="ilc-shade" data-ilc="close"></div><section class="ilc-sheet" role="dialog" aria-modal="true" aria-label="'+h(feedback('activities',"Lidhjet dhe aktivitetet"))+'">'+
-      "<header><span>ILLYRIAN · v1.7</span>"+button('close','✕ Mbyll')+'</header>'+body+'</section>';
+      "<header><span>ILLYRIAN · v1.7</span>"+'<button type="button" data-ilc="close" aria-label="'+h(window.IllyrianI18n?.t('common:back')||'Kthehu')+'">✕ Mbyll</button></header>'+body+'</section>';
   }
   function render(){
     if(!root)return;

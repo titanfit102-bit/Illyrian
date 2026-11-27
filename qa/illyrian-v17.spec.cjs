@@ -461,8 +461,17 @@ test('Marketplace landing connects category, city, favorite, seller and listing 
  await shop.locator('[data-ils="market-home"]').click();
  await shop.locator('.ils-market-stores [data-ils="business"]').first().click();
  await expect(shop.locator('.ils-business-profile')).toBeVisible();
- await shop.locator('[data-ils="business-catalog"]').click();
+ const merchantCatalog=shop.locator('[data-ils="business-catalog"]');
+ await merchantCatalog.click();
+ const offer=shop.locator('.ils-card [data-ils="detail"]').first();
+ await offer.click();
+ await expect(shop.locator('.ils-product-cover')).toBeVisible();
+ await shop.locator('[data-ils="back"]').click();
  await expect(shop.locator('.ils-selected-store')).toBeVisible();
+ await expect(offer).toBeFocused();
+ await shop.locator('[data-ils="back"]').click();
+ await expect(merchantCatalog).toBeFocused();
+ await merchantCatalog.click();
  await shop.locator('[data-ils="sell"]').click();
  const form=shop.locator('#ils-sell-form');
  await expect(form).toBeVisible();
@@ -1495,7 +1504,10 @@ test('Profile completion: following opens stored people and communities open fro
  await expect(page.locator('#layer [data-p17-action="network-person"]')).toBeFocused();
  await page.keyboard.press('Escape');
  await page.locator('[data-ily-profile-settings]').click();await page.locator('#layer [data-val="communities"]').click();
- await expect(page.locator('#layer [data-act="v11-community-open"][data-id="c4"]')).toBeVisible();
+ const membership=page.locator('#layer [data-act="v11-community-open"][data-id="c4"]');
+ await membership.click();
+ await page.locator('#layer .modalhead [data-act="close"]').click();
+ await expect(membership).toBeFocused();
  expect(await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'))).toBe(before);
 });
 
@@ -2609,6 +2621,73 @@ for(const action of ['reel-like','reel-save']){
  });
 }
 
+
+test('Page back returns through Explore sections and back to the originating tab',async({page})=>{
+ await openDemo(page,390,844);
+ await page.locator('#navbar [data-val="explore"]').click();
+ const back=page.locator('.head [data-act="screen-back"]');
+ await page.locator('.explore-shortcuts [data-val="Komunitete"]').click();
+ await expect(back).toBeVisible({timeout:1500});
+ await page.locator('#finder').fill('udhetime');
+ await page.locator('.explore-categories [data-val="Punë"]').click();
+ await expect(page.locator('.work-board')).toBeVisible();
+ await back.click();
+ await expect(page.locator('.community-board #finder')).toHaveValue('udhetime');
+ await back.click();
+ await expect(page.locator('.explore-shortcuts [data-val="Komunitete"]')).toBeFocused();
+ await page.locator('.explore-shortcuts [data-val="Biznese"]').click();
+ await expect(page.locator('.explore-categories [data-val="Biznese"]')).toHaveAttribute('aria-pressed','true');
+ await back.click();
+ await expect(page.locator('.explore-shortcuts [data-val="Biznese"]')).toBeFocused();
+ await back.click();
+ await expect(page.locator('#navbar [data-val="home"]')).toHaveAttribute('aria-current','page');
+});
+
+test('Bottom navigation reopens the chosen section at its start without clearing saved data',async({page})=>{
+ await openDemo(page,390,844);
+ const explore=page.locator('#navbar [data-val="explore"]');
+ await explore.click();
+ await page.locator('.explore-shortcuts [data-val="Punë"]').click();
+ await page.locator('[data-act="work-save"][data-id="j1"]').click();
+ await page.locator('#finder').fill('developer');
+ await explore.click();
+ await expect(page.locator('.work-board')).toHaveCount(0,{timeout:1500});
+ await expect(page.locator('#finder')).toHaveValue('');
+ expect(await page.locator('#screen').evaluate(el=>el.scrollTop)).toBe(0);
+ await page.locator('.explore-shortcuts [data-val="Punë"]').click();
+ await expect(page.locator('[data-act="work-save"][data-id="j1"]')).toHaveAttribute('aria-pressed','true');
+ await page.locator('#navbar [data-val="profile"]').click();
+ await page.locator('#p17-tab-saved').click();
+ await page.locator('#navbar [data-val="profile"]').click();
+ await expect(page.locator('#p17-tab-posts')).toHaveAttribute('aria-selected','true');
+ await page.locator('#navbar [data-val="inbox"]').click();
+ await page.locator('#v6-inbox-search').fill('Leon');
+ const inboxNav=page.locator('.v17-inbox-bottom');
+ await inboxNav.locator('[data-val="inbox"]').click();
+ await expect(page.locator('#v6-inbox-search')).toHaveValue('');
+ await inboxNav.locator('[data-val="explore"]').click();
+ await expect(page.locator('.explore-shortcuts')).toBeVisible();
+});
+
+test('Calendar back returns to the same Explore view and detail back returns to Calendar',async({page})=>{
+ await openDemo(page,390,844);
+ await page.locator('#navbar [data-val="explore"]').click();
+ await page.locator('.explore-shortcuts [data-val="Komunitete"]').click();
+ await page.locator('#finder').fill('udhetime');
+ await page.locator('.head [data-val="events"]').click();
+ await expect(page.locator('.v10-event-tabs')).toBeVisible();
+ await page.locator('#screen .event-card [data-act="event"]').first().click();
+ await page.locator('#layer .modalhead [data-act="close"]').click();
+ await expect(page.locator('.v10-event-tabs')).toBeVisible();
+ await page.locator('[data-ilp-entry]').click();
+ const organizer=page.locator('#ilp-root');
+ await organizer.locator('.ilp-card [data-ilp^="detail:"]').first().click();
+ await organizer.locator('header [data-ilp="list"]').click();
+ await expect(organizer.locator('.ilp-card').first()).toBeVisible();
+ await organizer.locator('header [data-ilp="close"]').click();
+ await page.locator('.head [data-act="screen-back"]').click({timeout:1500});
+ await expect(page.locator('.community-board #finder')).toHaveValue('udhetime');
+});
 
 test('Communities filter discovery and update My communities when joining and leaving',async({page})=>{
  await page.addInitScript(()=>localStorage.setItem('illyrian_demo_v09_state',JSON.stringify({intent:'Sport dhe aktivitete'})));
