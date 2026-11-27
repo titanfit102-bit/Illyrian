@@ -4,10 +4,9 @@ const TEAM_KEY='illyrian_demo_v17_governance';
 async function openShop(page){
  const entry=page.locator('#screen [data-ilshop-open]').first();
  if(await entry.count()){await entry.click();return;}
- const trigger=page.locator('#phone > .head [data-ily-op-toggle]');
+ const trigger=page.locator('#phone > .head [data-ily-shop-trigger]');
  if(!await trigger.isVisible())await page.locator('#navbar [data-val="home"]').click();
- if(await trigger.getAttribute('aria-expanded')!=='true')await trigger.click();
- await page.locator('#ily-opportunities-panel [data-ily-op-category="Tregu"]').click();
+ await trigger.click();
  await expect(page.locator('#illyrian-shop-layer')).toBeVisible();
 }
 async function identityCatalog(page,plus=false){
@@ -2868,7 +2867,7 @@ test('IA-03 Governance quota failure retains keyboard focus and exact report on 
 });
 
 
-// Owner reference: ONE composer after Stories; Shop belongs to Mundësi and Explore, not Home.
+// Owner reference: one composer after Stories. Shop uses the header or Explore.
 async function assertHomeComposerOrder(page){
  await expect(page.locator('#screen > .stories + .compose')).toHaveCount(1);
  await expect(page.locator('#screen > .compose + .filters')).toHaveCount(1);

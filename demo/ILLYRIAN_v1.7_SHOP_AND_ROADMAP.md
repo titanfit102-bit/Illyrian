@@ -24,15 +24,15 @@
 - Aplikimi nga detajet përdor gjendjen ekzistuese të aplikimeve lokale. Butoni **Posto** hap formularin aktual me llojin e zgjedhur. Shërbimet hapin të njëjtat ID, detaje dhe ruajtje të Tregut. Shpalljet e krijuara shfaqen nga katalogu ekzistues, duke përfshirë bashkëpunimet.
 - Shumat tregojnë njësinë e pagës, për muaj ose për orë. Kur paga mungon, kjo thuhet në kartë dhe në detaje. Nuk ka shenja verifikimi, kontakt real ose dërgim të CV-së.
 
-### Mundësi — thjeshtimi i miratuar më 27 nëntor 2026
+### Shporta e Illyrian Shop në Kryefaqe
 
-- Menuja mban **Illyrian Shop** dhe **Interesat e mia**. Ky i fundit hap preferencën private ekzistuese dhe ruan zgjedhjen e afatin në shfletues.
-- Illyrian Shop, Punë dhe Komunitete hapen nga **Kërko**. Bizneset dhe shërbimet shfletohen brenda **Illyrian Shop**. Plane & Aktivitete hapen nga **Kalendari**.
+- Në Kryefaqe, shporta pranë njoftimeve hap direkt katalogun ekzistues të **Illyrian Shop**. Kthimi dhe Escape rikthejnë fokusin te shporta. Kërko ruan hyrjen e vet në të njëjtin katalog.
+- U hoq menuja me katër katrorë, përfshirë hyrjen «Interesat e mia». Preferencat lokale të ruajtura dhe afati i tyre mbeten të disponueshme për rekomandimet ekzistuese. Punë dhe Komunitete hapen nga **Kërko**, ndërsa Plane & Aktivitete nga **Kalendari**.
 
 <a id="tregu--pamja-e-miratuar-më-27-nëntor-2026"></a>
 ### Illyrian Shop — dyqane, oferta dhe shërbime
 
-- Illyrian Shop nga Mundësi dhe Kërko hap të njëjtin katalog. Faqja hyrëse ka qytet manual, kërkim, kategori, ofertë të veçuar, ofertat e fundit, dyqanet e rekomanduara dhe gjashtë kategori me foto. Kërkimi ose filtrimi shfaq rezultatet në dy kolona.
+- Illyrian Shop nga shporta në Kryefaqe dhe nga Kërko hap të njëjtin katalog. Faqja hyrëse ka qytet manual, kërkim, kategori, ofertë të veçuar, ofertat e fundit, dyqanet e rekomanduara dhe gjashtë kategori me foto. Kërkimi ose filtrimi shfaq rezultatet në dy kolona.
 - Prekja e kartës hap detajet e listimit. Zemra ruan listimin lokalisht dhe filtri «Vetëm të ruajturat» i gjen përsëri. Klikimi i dyqanit hap profilin ekzistues dhe ofertat e tij. Numrat e kategorive e dyqaneve dalin nga katalogu; ulja kërkon çmim të mëparshëm.
 - Butoni **+** hap formularin ekzistues me nënkategori opsionale produkti dhe gjendje për produktet ose makinat. Ruhen kodet e kategorive, shporta, kërkesat, lidhjet sociale, Shop Plus dhe konfirmimet e veprimeve lokale. Nuk shtohen verifikime shitësish ose shërbime reale.
 
@@ -143,7 +143,7 @@ Provat/statusi te CURRENT_STATE; kontrata te blueprint §25. Ruhet header/navbar
 
 **Copy — vendim i miratuar30 tetor2026:** vetëm një shënim DEMO te About; hiq përsëritjet e ndërfaqes në çdo modul. Ruaj mesazhet e sakta për rezultatet lokale/nuk u dërgua/pa pagesë reale dhe informacionin ⓘ për mosverifikimin. Mos prek UGC, historikun, keys/IDs ose statuset e ruajtura; statuse të njohura ndryshojnë vetëm etiketën e shfaqur. Gjendja/testet/Preview te CURRENT_STATE; specifikimi te blueprint. Nuk është kalim në fazën APK ose autorizim investitor/merge/Production.
 
-**Home30 tetor — kërkesë aktive:** hiq profilin sipër, qendërzo ILLYRIAN, + majtas për kamerën. DEMO: +/Kalendari majtas dhe Mundësi/Njoftime djathtas; capture=environment në editorin ekzistues, draft i ruajtur pa auto-publish. Kamera reale e detyruar nuk premtohet në browser; APK camera direct PLANNED sipas blueprint-it. QA: qendër/44px320/390/landscape, sq/en/it, cancel dhe foto sintetike pa auto-publish; CI/Preview verifikohen në dorëzim. Kamera fizike Android/iPhone OPEN. Pa modul tjetër ose ndryshim stores/IDs/backend/native/merge/Production.
+**Vendimi historik i Kryefaqes, 30 tetor 2026:** hiq profilin sipër, qendërzo ILLYRIAN, + majtas për kamerën. DEMO: +/Kalendari majtas dhe Mundësi/Njoftime djathtas; capture=environment në editorin ekzistues, draft i ruajtur pa auto-publish. Kamera reale e detyruar nuk premtohet në browser; APK camera direct PLANNED sipas blueprint-it. QA: qendër/44px320/390/landscape, sq/en/it, cancel dhe foto sintetike pa auto-publish; CI/Preview verifikohen në dorëzim. Kamera fizike Android/iPhone OPEN. Pa modul tjetër ose ndryshim stores/IDs/backend/native/merge/Production.
 
 **Home reference — implementim/verifikim DEMO përfunduar në kufijtë e raportuar:** runtime/QA `cfb0420`, Browser40971394865 SUCCESS:381 Chromium/16 WebKit/12 classifier actual; Security40971394860 SUCCESS. Screenshot-et89/exactSHA inspektuar Light/Dark390/mobile320/desktop1280/landscape844, artifact12940748245 (skadon12 nëntor; arkiv afatgjatë OPEN). Preview READY/exactSHA/target:null; browser auth review BLOCKED, visual nga CI. Dokumentet e këtij mbyllimi nuk ndryshojnë runtime-in dhe CI reuse nuk quhet riekzekutim. Hapi pasues: kontrolli vizual i pronarit në Kryefaqe; fizik Android/iPhone/TalkBack/VoiceOver/performance reale OPEN. Shop/Plans dhe stores historike ruhen; PDF A.1 jo udhëzues implementimi. Pa modul tjetër/merge/main/Production ose DEMO për investitorë pa autorizimin përkatës.
 
