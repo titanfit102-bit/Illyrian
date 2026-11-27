@@ -1,5 +1,10 @@
 # ILLYRIAN Demo v1.7 — Faza e zgjerimit dhe ILLYRIAN Shop
 
+### Kalendari — pamja e përditësuar më 27 nëntor 2026
+
+- Kalendari përdor të njëjtat karta, filtra dhe ngjyra Light/Dark si faqet e tjera të Illyrian. Skedat **Aktivitete**, **Kërkesat e mia** dhe **Të pranuara** ndajnë zbulimin nga pjesëmarrja. Kategoritë Sport, Social dhe Kulturë filtrojnë aktivitetet. Kartat shfaqin foto, qytet, ditë, orë dhe statusin ekzistues.
+- Detajet dhe shigjeta e kthimit ruajnë filtrin e zgjedhur. Aktivitetet e krijuara, paneli i organizatorit dhe Lidhjet mbeten në të njëjtën faqe. Përparësi në pamje kanë aktivitetet. Kërkesat dhe krijimi vazhdojnë me të dhënat lokale.
+
 ### Kthimi dhe menuja poshtë — 27 nëntor 2026
 
 - Shigjeta lart majtas kthen një hap në Kërko dhe nënfaqet, te Kalendari, në pamjet e dialogëve, Mesazhe dhe Reels. Kthimi te pamja e burimit ruan kërkimin, filtrat dhe pozicionin kur ka një hap të ruajtur. Tregu rikthen katalogun ose dyqanin nga i cili u hap oferta.
@@ -39,6 +44,7 @@
 
 - Një fushë kërkimi dhe një rresht kategorish. Katër shkurtoret zgjedhin filtrat ekzistues. Sugjerimet shfaqen në pamjen fillestare dhe hiqen gjatë kërkimit.
 - Rezultatet përfshijnë postime dhe Reels përveç drejtorisë ekzistuese. Numri llogaritet nga kartat e shfaqura. Postimet në telefon të ngushtë rrinë në një kolonë dhe mund të renditen sipas kohës ose pëlqimeve.
+- **Biznese** filtron profilet e bizneseve dhe shërbimet që ofrojnë. Profili hap të dhënat e biznesit dhe kërkesën lokale të kontaktit. **Tregu** hap katalogun e ofertave, me listime, çmime dhe dyqane.
 - Kartat hapin profile, komunitete, listime, vende pune, postime dhe Reels përmes rrjedhave ekzistuese. Ndjekja, anëtarësimi, aplikimet dhe ndërveprimet mbeten lokale. Kthimi nga një rezultat ruan kërkimin dhe filtrin. Shop, Privatësia/Harta dhe Besimi/Menaxhimi mbeten të arritshme pas rezultateve.
 
 ### Messages reference — 22 nëntor 2026

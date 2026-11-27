@@ -213,7 +213,8 @@
     entry.id='ilc-entry';
     entry.innerHTML='<div><b>Lidhjet që krijohen në jetën reale</b><p>Dy vendet e mia · Hera e parë · Nga interesi te plani · Organizo sërish</p></div><button type="button" data-ilc-entry="1">Zbulo mundësitë →</button>';
     const point=screen.querySelector('[data-ilp-entry]')?.closest('.ilp-entry')||screen.querySelector('.v10-event-tabs')||screen.firstElementChild;
-    point?.parentNode?.insertBefore(entry,point.nextSibling);
+    const tools=screen.querySelector('.calendar-tools');
+    if(tools)tools.append(entry);else point?.parentNode?.insertBefore(entry,point.nextSibling);
   }
   function init(){
     const phone=document.querySelector('#phone'),screen=document.querySelector('#screen');

@@ -653,6 +653,7 @@ window.ILLYRIAN_LOCALES.sq={
     "doTogetherSub": "Punëtori dhe bashkëpunime me rezultat.",
     "entry": "Krijo dhe menaxho aktivitete",
     "open": "Hap panelin →",
+    "activityFilters": "Kategoritë e aktiviteteve",
     "tabViewAria": "Pamja e planeve",
     "myPlansTitle": "Planet e mia",
     "myPlansSubtitle": "Shiko kërkesat dhe pjesëmarrjen në aktivitete.",

@@ -653,6 +653,7 @@ window.ILLYRIAN_LOCALES.it={
     "doTogetherSub": "Laboratori e collaborazioni con risultati concreti.",
     "entry": "Crea e gestisci attività",
     "open": "Apri il pannello →",
+    "activityFilters": "Categorie delle attività",
     "tabViewAria": "Vista dei piani",
     "myPlansTitle": "I miei piani",
     "myPlansSubtitle": "Consulta richieste e partecipazioni alle attività.",

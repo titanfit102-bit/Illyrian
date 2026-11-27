@@ -653,6 +653,7 @@ window.ILLYRIAN_LOCALES.en={
     "doTogetherSub": "Workshops and collaborations with concrete outcomes.",
     "entry": "Create and manage activities",
     "open": "Open panel →",
+    "activityFilters": "Activity categories",
     "tabViewAria": "Plans view",
     "myPlansTitle": "My plans",
     "myPlansSubtitle": "View your requests and participation in activities.",

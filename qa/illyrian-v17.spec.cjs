@@ -2682,6 +2682,33 @@ test('Bottom navigation reopens the chosen section at its start without clearing
  await expect(page.locator('.explore-shortcuts')).toBeVisible();
 });
 
+test('Calendar planning board prioritizes activities and keeps filters and organizer reachable',async({page})=>{
+ await openDemo(page,320,568);
+ await page.locator('.head [data-val="events"]').click();
+ const board=page.locator('.calendar-board');
+ await expect(board).toBeVisible({timeout:1500});
+ const cards=board.locator('.event-card');
+ await expect(cards).toHaveCount(3);
+ await expect(cards.first().locator('img')).toHaveJSProperty('complete',true);
+ expect(await cards.first().locator('img').evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
+ const sport=board.locator('[data-act="eventfilter"][data-val="Sport"]');
+ await sport.click();
+ await expect(sport).toHaveAttribute('aria-pressed','true');
+ await expect(sport).toBeFocused();
+ await expect(cards).toHaveCount(1);
+ await cards.first().locator('[data-act="event"]').click();
+ await expect(page.locator('#layer .modal')).toBeVisible();
+ await page.locator('#layer .modalhead [data-act="close"]').click();
+ await expect(sport).toHaveAttribute('aria-pressed','true');
+ const tools=board.locator('.calendar-tools');
+ await expect(tools.locator('[data-ilp-entry]')).toBeVisible();
+ await expect(tools.locator('[data-ilc-entry]')).toBeVisible();
+ await tools.locator('[data-ilp-entry]').click();
+ await expect(page.locator('#ilp-root')).toBeVisible();
+ await page.locator('#ilp-root header [data-ilp="close"]').click();
+ expect(await page.locator('#screen').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+});
+
 test('Calendar back returns to the same Explore view and detail back returns to Calendar',async({page})=>{
  await openDemo(page,390,844);
  await page.locator('#navbar [data-val="explore"]').click();
@@ -3450,9 +3477,9 @@ test('Plans i18n: counted tabs update in sq/en/it without losing filter, focus o
  await expect(selected).toBeFocused();
  const original=await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'));
  const labels=[
-  ['sq','Të gjitha','Kërkesat e mia · 1','Të pranuara · 1'],
-  ['en','All','My requests · 1','Accepted · 1'],
-  ['it','Tutte','Le mie richieste · 1','Accettate · 1']
+  ['sq','Aktivitete','Kërkesat e mia · 1','Të pranuara · 1'],
+  ['en','Activities','My requests · 1','Accepted · 1'],
+  ['it','Attività','Le mie richieste · 1','Accettate · 1']
  ];
  for(const [lang,all,mine,accepted] of labels){
   await page.evaluate(code=>window.IllyrianI18n.changeLanguage(code),lang);

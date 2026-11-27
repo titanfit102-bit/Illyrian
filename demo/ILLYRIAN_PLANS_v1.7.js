@@ -191,7 +191,12 @@
     if(!shown)return;
     if(!screen.querySelector('[data-ilp-entry]')){
       const wrap=document.createElement('div');wrap.className='ilp-entry';wrap.innerHTML=`<strong data-i18n-direct>${ui('entryTitle','Krijo dhe menaxho aktivitete')}</strong><p data-i18n-direct>${ui('entryDescription','Plan, kërkesa, kapacitet dhe biseda në grup')}</p><button type="button" data-i18n-direct data-ilp-entry="1">${ui('open','Hap panelin →')}</button>`;
-      const first=screen.querySelector('.v10-event-tabs')||screen.firstElementChild;first?.parentElement?.insertBefore(wrap,first);
+      const tools=screen.querySelector('.calendar-tools');
+      if(tools)tools.prepend(wrap);
+      else{
+        const first=screen.querySelector('.v10-event-tabs')||screen.firstElementChild;
+        first?.parentElement?.insertBefore(wrap,first);
+      }
     }
     let cards=screen.querySelector('#ilp-created-list');
     const entry=screen.querySelector('.ilp-entry');
@@ -203,7 +208,11 @@
     }
     const visible=state.events.filter(e=>e.id!=='demo-football'&&e.privacy==='public');
     if(!visible.length){cards?.remove();return}
-    if(!cards){cards=document.createElement('section');cards.id='ilp-created-list';screen.appendChild(cards)}
+    if(!cards){
+      cards=document.createElement('section');cards.id='ilp-created-list';
+      const tools=screen.querySelector('.calendar-tools');
+      if(tools)tools.before(cards);else screen.appendChild(cards);
+    }
     const markup="<h3 data-i18n-direct>"+ui('createdLocal','Aktivitete të krijuara lokalisht')+"</h3>"+visible.map(e=>`<article class="ilp-card"><strong data-user-content>${escape(e.title)}</strong><p>${escape(e.city)} · ${escape(e.date)}</p><button type="button" data-i18n-direct data-ilp-open="${escape(e.id)}">${ui('viewPlan','Shiko planin →')}</button></article>`).join('');
     if(cards.innerHTML!==markup){
       const focused=cards.contains(document.activeElement)?document.activeElement.getAttribute('data-ilp-open'):null;
