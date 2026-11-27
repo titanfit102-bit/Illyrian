@@ -1,5 +1,11 @@
 # ILLYRIAN Demo v1.7 — Faza e zgjerimit dhe ILLYRIAN Shop
 
+### Tregu — pamja e miratuar më 27 nëntor 2026
+
+- Tregu nga Mundësi dhe Kërko hap katalogun ekzistues të Shop. Faqja hyrëse ka qytet manual, kërkim, kategori, ofertë të veçuar, ofertat e fundit, dyqanet e rekomanduara dhe gjashtë kategori me foto. Kërkimi ose filtrimi shfaq rezultatet në dy kolona.
+- Prekja e kartës hap detajet e listimit. Zemra ruan listimin lokalisht dhe filtri «Vetëm të ruajturat» i gjen përsëri. Klikimi i dyqanit hap profilin ekzistues dhe ofertat e tij. Numrat e kategorive e dyqaneve dalin nga katalogu; ulja kërkon çmim të mëparshëm.
+- Butoni **+** hap formularin ekzistues me nënkategori opsionale produkti dhe gjendje për produktet ose makinat. Ruhen kodet e kategorive, shporta, kërkesat, lidhjet sociale, Shop Plus dhe konfirmimet e veprimeve lokale. Nuk shtohen verifikime shitësish ose shërbime reale.
+
 ### Profilet e personazheve — miratuar më 27 nëntor 2026
 
 - Arta, Leon, Besa, Dion dhe Elira hapen nga i njëjti ID në të gjitha lidhjet e profilit. Përdorin pamjen e profilit personal me kopertinë, avatar të veçantë, bio, galeri fotografish dhe postimet ose Reels që u përkasin. Funksionet e redaktimit dhe ruajtjet private i përkasin vetëm pronarit.

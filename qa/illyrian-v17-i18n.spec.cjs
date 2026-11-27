@@ -2677,6 +2677,7 @@ test('IA-04: sorting historical Shop listings without seller never errors',async
  const before=await page.evaluate(k=>localStorage.getItem(k),key);
  await page.locator('#navbar [data-act="tab"][data-val="home"]').click();
  await openShop(page);
+ await page.locator('#illyrian-shop-layer [data-ils="filters"]').click();
  await page.locator('#illyrian-shop-layer #ils-sort').selectOption('store');
  for(const name of ['Legacy one','Legacy two'])
   await expect(page.locator('#illyrian-shop-layer .ils-card').filter({hasText:name})).toHaveCount(1);
@@ -2798,6 +2799,7 @@ test('IA-04 Shop sorting all modes tolerates mixed missing, null, numeric and va
  const raw=await page.evaluate(k=>localStorage.getItem(k),key);
  await page.locator('#navbar [data-act="tab"][data-val="home"]').click();
  await openShop(page);
+ await page.locator('#illyrian-shop-layer [data-ils="filters"]').click();
  const sort=page.locator('#illyrian-shop-layer #ils-sort');
  for(const mode of ['store','price-low','price-high','relevance','store']){
   await sort.selectOption(mode);

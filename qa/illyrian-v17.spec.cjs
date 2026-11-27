@@ -442,6 +442,75 @@ test('Home Opportunities links Tregu and Shërbime to Shop - 390x844',async({pag
  await expect(shop).toHaveCount(0);
 });
 
+test('Marketplace landing connects category, city, favorite, seller and listing controls',async({page})=>{
+ await openDemo(page,390,844);
+ await page.locator('#phone > .head [data-ily-op-toggle]').click();
+ await page.locator('#ily-opportunities-panel [data-ily-op-category="Tregu"]').click();
+ const shop=page.locator('#illyrian-shop-layer');
+ await expect(shop.locator('.ils-market-hero')).toBeVisible();
+ const saved=shop.locator('[data-ils="favorite"][data-id="mkt-laptop"]');
+ await saved.click();
+ await expect(saved).toHaveAttribute('aria-pressed','true');
+ await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('illyrian_demo_v17_shop')).saved)).toContain('mkt-laptop');
+ await shop.locator('.ils-market-hero [data-ils="category"]').click();
+ await expect(shop.locator('.ils-market-hero')).toHaveCount(0);
+ await expect(shop.locator('.ils-results')).toContainText('Laptop Studio');
+ await shop.locator('#ils-city').selectOption('Shkodër');
+ await expect(shop.locator('.ils-results')).not.toContainText('Laptop Studio');
+ await expect(shop.locator('.ils-results')).toContainText('Makineri kafeje');
+ await shop.locator('[data-ils="market-home"]').click();
+ await shop.locator('.ils-market-stores [data-ils="business"]').first().click();
+ await expect(shop.locator('.ils-business-profile')).toBeVisible();
+ await shop.locator('[data-ils="business-catalog"]').click();
+ await expect(shop.locator('.ils-selected-store')).toBeVisible();
+ await shop.locator('[data-ils="sell"]').click();
+ const form=shop.locator('#ils-sell-form');
+ await expect(form).toBeVisible();
+ await form.locator('[name="marketGroup"]').selectOption('Elektronikë');
+ await form.locator('[name="condition"]').selectOption('used');
+ await form.locator('[name="name"]').fill('Kufje shembull');
+ await form.locator('[name="store"]').fill('Dyqani im');
+ await form.locator('[name="price"]').fill('35');
+ await form.locator('[type="submit"]').click();
+ await expect(shop.locator('.ils-card')).toContainText('Kufje shembull');
+ await shop.locator('[data-ils="back"]').click();
+ await shop.locator('.ils-category [data-value="Elektronikë"]').click();
+ await expect(shop.locator('.ils-results')).toContainText('Kufje shembull');
+ await page.reload();
+ await openDemo(page,390,844);
+ await page.locator('#phone > .head [data-ily-op-toggle]').click();
+ await page.locator('#ily-opportunities-panel [data-ily-op-category="Tregu"]').click();
+ await expect(saved).toHaveAttribute('aria-pressed','true');
+ await shop.locator('[data-ils="filters"]').click();
+ await shop.locator('#ils-only-saved').check();
+ await expect(shop.locator('.ils-results .ils-card')).toHaveCount(1);
+ await expect(shop.locator('.ils-results .ils-card')).toContainText('Laptop Studio');
+});
+
+test('Marketplace favorite rolls back when browser storage rejects the save',async({page})=>{
+ await openDemo(page,390,844);
+ await page.locator('#phone > .head [data-ily-op-toggle]').click();
+ await page.locator('#ily-opportunities-panel [data-ily-op-category="Tregu"]').click();
+ const shop=page.locator('#illyrian-shop-layer');
+ const favorite=shop.locator('[data-ils="favorite"][data-id="mkt-laptop"]');
+ const before=await page.evaluate(()=>localStorage.getItem('illyrian_demo_v17_shop'));
+ await page.evaluate(()=>{
+  const save=Storage.prototype.setItem;
+  window.__restoreMarketStorage=()=>{Storage.prototype.setItem=save};
+  Storage.prototype.setItem=function(key,value){
+   if(key==='illyrian_demo_v17_shop')throw new DOMException('Quota exceeded','QuotaExceededError');
+   return save.call(this,key,value);
+  };
+ });
+ await favorite.click();
+ await expect(shop.locator('.ils-toast')).toBeVisible();
+ await expect(favorite).toHaveAttribute('aria-pressed','false');
+ expect(await page.evaluate(()=>localStorage.getItem('illyrian_demo_v17_shop'))).toBe(before);
+ await page.evaluate(()=>window.__restoreMarketStorage());
+ await favorite.click();
+ await expect(favorite).toHaveAttribute('aria-pressed','true');
+});
+
 test('Mundësi Shop-unavailable notices stay localized and do not claim success',async({page})=>{
  await openDemo(page,390,844);
  const toggle=page.locator('#phone > .head [data-ily-op-toggle]'),panel=page.locator('#ily-opportunities-panel');

@@ -108,3 +108,67 @@
 #phone .ily-commerce-promotion{margin:12px}
 #phone .v16-content:has(.ily-commerce-links){max-height:calc(100% - 90px);overflow-y:auto}
 #phone .v16-content .ily-commerce-links{margin:0}
+
+/* Marketplace discovery shares the existing Shop dialog and catalog. */
+#phone .ils-overlay{--market-pill:var(--card2);--market-accent:#e50040;--market-line:var(--border)}
+#phone.dark .ils-overlay{--market-accent:#ff5279}
+#phone .ils-top{min-height:60px;padding:8px 9px;gap:5px;background:var(--bg);border-bottom-color:var(--market-line)}
+#phone .ils-top strong{font-size:clamp(16px,5.7vw,25px);letter-spacing:-.045em}
+#phone .ils-top button,#phone .ils-filter-toggle{display:grid;place-items:center;background:var(--card2);border:1px solid var(--market-line)}
+#phone .ils-top .ils-back{background:transparent;border-color:transparent}
+#phone .ils-top .ils-cart{position:relative;justify-content:center}
+#phone .ils-top .ils-cart b{color:var(--ink)}
+#phone .ils-top .ils-market-add{border-radius:50%;border-color:#d8003a;background:#d8003a;color:#fff}
+#phone .ils-market-place{display:flex;align-items:center;gap:2px;color:var(--muted);min-width:0}
+#phone .ils-market-place select{min-height:44px;width:clamp(64px,24vw,134px);color:var(--ink);border:0;background:var(--bg);font:inherit;font-size:11px;cursor:pointer}
+#phone .ils-search-row{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:7px;margin-bottom:9px}
+#phone .ils-search-row .ils-search{min-width:0;margin:0;border-color:var(--market-line);color:var(--muted)}
+#phone .ils-search-row .ils-search svg{flex:none}
+#phone .ils-filter-toggle{height:48px;color:var(--ink);border-radius:14px;cursor:pointer}
+#phone .ils-category{gap:8px;margin-block:10px 14px}
+#phone .ils-category button{display:grid;justify-items:center;justify-content:center;align-content:center;gap:5px;white-space:normal;width:72px;min-height:72px;padding:4px;border-color:var(--market-line);border-radius:13px;font-size:10px;line-height:1.2}
+#phone .ils-category button:not(.selected) svg{color:var(--muted)}
+#phone :is(.ils-filter,.ils-form label)[hidden]{display:none!important}
+#phone .ils-filter{padding:4px 0 10px;align-items:end}
+#phone .ils-filter .ils-only-saved{display:flex;align-items:center;min-height:44px}
+#phone .ils-only-saved input{accent-color:#d8003a;width:18px;height:18px}
+#phone .ils-market-hero{min-height:144px;display:grid;justify-items:start;align-content:center;gap:8px;padding:15px;background:linear-gradient(90deg,#0b0b10 0%,#0b0b10d9 30%,#0b0b1022 75%),var(--market-hero) right 57%/75% auto no-repeat,#0b0b10;border:1px solid #3c3742;border-radius:16px;color:white}
+#phone .ils-market-hero h2{margin:0;max-width:58%;font-size:clamp(20px,6vw,32px);line-height:1.1;letter-spacing:-.04em}
+#phone .ils-market-hero .ils-btn{min-height:44px;border-radius:26px;padding-inline:13px}
+#phone .ils-section-head{gap:7px;margin:13px 0 6px}
+#phone .ils-section-head h3{font-size:clamp(14px,4.35vw,19px);letter-spacing:-.025em;line-height:1.2}
+#phone .ils-market-link{flex:none;min-height:44px;padding:3px 0;background:transparent;border:0;color:var(--market-accent);font:inherit;font-size:11px;font-weight:750;cursor:pointer}
+#phone .ils-market-rail,#phone .ils-market-stores{display:grid;grid-auto-flow:column;gap:8px;overflow-x:auto;scrollbar-width:thin;scroll-snap-type:x proximity;padding:1px 1px 6px}
+#phone .ils-market-rail{grid-auto-columns:clamp(112px,35%,165px)}
+#phone .ils-market-stores{grid-auto-columns:clamp(95px,27%,125px)}
+#phone .ils-market-card,#phone .ils-market-store{scroll-snap-align:start;border-color:var(--market-line)}
+#phone .ils-market-card{position:relative;border-radius:13px}
+#phone .ils-market-card .ils-illustration{width:100%;height:92px;background:var(--market-pill)}
+#phone :is(.ils-market-card .ils-illustration,.ils-product-cover) img{display:block;width:100%;height:100%;object-fit:cover}
+#phone .ils-product-cover{overflow:hidden}
+#phone .ils-product-cover img{object-position:center 56%}
+#phone .ils-market-card .ils-card-main{padding:8px;min-height:95px;gap:4px}
+#phone .ils-market-card h3{min-height:0;margin:0}
+#phone .ils-market-detail{border:0;background:none;text-align:start;color:var(--ink);font:inherit;font-weight:780;padding:0;cursor:pointer;overflow-wrap:anywhere}
+#phone .ils-market-detail:after{content:"";position:absolute;inset:0}
+#phone .ils-market-card strong{color:var(--market-accent);line-height:1.25}
+#phone :is(.ils-market-card,.ils-price) del{color:var(--muted);font-size:.72em;font-weight:500;white-space:nowrap}
+#phone .ils-market-city{display:flex;align-items:center;gap:4px;min-width:0;line-height:1.2;font-size:10px;color:var(--muted);overflow-wrap:anywhere}
+#phone .ils-condition{align-self:start;background:var(--market-pill);border-radius:99px;padding:3px 6px;font-size:9px}
+#phone .ils-condition.used{background:#173d34;color:#adf7e0}
+#phone .ils-favorite{position:absolute;z-index:1;right:1px;top:1px;width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;background:#09080bdc;color:#fff;cursor:pointer}
+#phone .ils-favorite[aria-pressed="true"]{color:#ff6385}
+#phone .ils-favorite[aria-pressed="true"] svg{fill:currentColor}
+#phone .ils-discount{position:absolute;left:5px;top:5px;background:#d5003b;color:#fff;border-radius:9px;padding:4px 6px;font-size:10px;font-weight:800;pointer-events:none}
+#phone .ils-market-store{display:grid;justify-items:center;align-content:center;gap:5px;border:1px solid var(--market-line);border-radius:13px;background:var(--card);color:var(--ink);padding:7px;min-height:90px;font:inherit;text-align:center;overflow-wrap:anywhere;cursor:pointer}
+#phone .ils-market-store>span{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:var(--market-pill);font-weight:850}
+#phone .ils-market-store strong{font-size:11px}
+#phone .ils-market-store small{font-size:10px;color:var(--muted)}
+#phone .ils-market-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#phone .ils-market-groups button{position:relative;min-height:85px;border:1px solid #3c3742;border-radius:12px;background:#18141d;padding:0;color:#fff;text-align:start;overflow:hidden;cursor:pointer}
+#phone .ils-market-groups img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#phone .ils-market-groups button>span{position:absolute;inset:auto 0 0;display:grid;gap:2px;padding:17px 7px 6px;background:linear-gradient(transparent,#050407e8 47%);overflow-wrap:anywhere}
+#phone .ils-market-groups strong{font-size:11px}
+#phone .ils-market-groups small{font-size:9px;color:#e6dfe7}
+#phone .ils-overlay :is(button,select,input):focus-visible{outline:2px solid var(--market-accent);outline-offset:-2px}
+@media(min-width:440px){#phone .ils-market-groups{grid-template-columns:repeat(3,minmax(0,1fr))}}
