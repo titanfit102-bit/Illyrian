@@ -189,7 +189,7 @@ window.ILLYRIAN_LOCALES.sq={
     "replied": "Përgjigje e biznesit",
     "accepted": "Ftesa u pranua"
 },
-  "common": { "homeCalendar": "Kalendari", "homeOpportunities": "Mundësi", "homeBusinesses": "Biznese", "homeMarketplace": "Illyrian Shop", "homeJobs": "Punë", "homeServices": "Shërbime", "homeIntent": "Interesat e mia", "homeActivity": "Aktivitetet e tua", "homePlans": "Plane & Aktivitete", "homeCommunities": "Komunitete", "homeShopUnavailable": "Illyrian Shop nuk u hap. Provo përsëri.",
+  "common": { "backExitPrompt": "Shtyp sërish për të dalë", "homeCalendar": "Kalendari", "homeOpportunities": "Mundësi", "homeBusinesses": "Biznese", "homeMarketplace": "Illyrian Shop", "homeJobs": "Punë", "homeServices": "Shërbime", "homeIntent": "Interesat e mia", "homeActivity": "Aktivitetet e tua", "homePlans": "Plane & Aktivitete", "homeCommunities": "Komunitete", "homeShopUnavailable": "Illyrian Shop nuk u hap. Provo përsëri.",
     "storageSaveFailed": "Ndryshimi nuk u ruajt në këtë pajisje. Provo përsëri.",
     "notificationsShort": "Njoftime",
     "close": "Mbyll",

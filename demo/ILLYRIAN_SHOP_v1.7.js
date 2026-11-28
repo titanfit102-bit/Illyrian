@@ -280,7 +280,7 @@
   if(state.view==='browse'||openedFromWork)close();else returnToBrowse();
  }
  function notify(message){if(!layer)return;const old=layer.querySelector('.ils-toast');if(old)old.remove();const div=document.createElement('div');div.className='ils-toast';div.role='status';div.textContent=message;layer.appendChild(div);if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(()=>div.remove(),3500)}
- function show(query=''){opener=document.activeElement;state.open=true;state.view='browse';Object.assign(state,{store:'',query,category:'Të gjitha',city:'Të gjitha',sort:'relevance',discovery:'offers',showFilters:false,showAll:false,onlySaved:false});browsePosition=null;workPreset=null;openedFromWork=false;shopTrail.length=0;layer=document.createElement('section');layer.id='illyrian-shop-layer';layer.className='ils-overlay';layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');layer.setAttribute('aria-label','ILLYRIAN Shop');document.querySelector('#phone')?.appendChild(layer);for(const sel of ['#screen','#navbar','.head']){const el=document.querySelector('#phone > '+sel);if(el)el.inert=true}render();layer.querySelector('[data-ils="back"]')?.focus({preventScroll:true});}
+ function show(query=''){opener=document.activeElement;state.open=true;state.view='browse';Object.assign(state,{store:'',query,category:'Të gjitha',city:'Të gjitha',sort:'relevance',discovery:'offers',showFilters:false,showAll:false,onlySaved:false});browsePosition=null;workPreset=null;openedFromWork=false;shopTrail.length=0;layer=document.createElement('section');layer.id='illyrian-shop-layer';layer.className='ils-overlay';layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');layer.setAttribute('aria-owns','navbar');layer.setAttribute('aria-label','ILLYRIAN Shop');document.querySelector('#phone')?.appendChild(layer);for(const sel of ['#screen','.head']){const el=document.querySelector('#phone > '+sel);if(el)el.inert=true}render();layer.querySelector('[data-ils="back"]')?.focus({preventScroll:true});}
  function close(){state.open=false;layer?.remove();layer=null;for(const sel of ['#screen','#navbar','.head']){const el=document.querySelector('#phone > '+sel);if(el)el.inert=false}if(opener?.isConnected)opener.focus({preventScroll:true});else document.querySelector('[data-ilshop-open],#navbar button')?.focus({preventScroll:true});window.dispatchEvent(new CustomEvent('illyrian:shop:closed',{detail:{source:'shop'}}));}
  function openFromEntry(event){
   event.preventDefault();event.stopPropagation();
@@ -296,7 +296,7 @@
   show();openedFromWork=true;workPreset={kind:type==='services'?'Shërbime':'Punë',type:type==='collaboration'?'collaboration':'jobs'};
   state.view='sell';render();layer.querySelector('[name="name"]')?.focus({preventScroll:true});return true;
  }
- window.IllyrianShopUI=Object.freeze({openFromOpportunities,openWorkForm,isSaved,toggleSaved});
+ window.IllyrianShopUI=Object.freeze({openFromOpportunities,openWorkForm,isSaved,toggleSaved,close});
  function inject(){const screen=document.getElementById('screen');if(!screen||state.open)return;
    if(screen.querySelector('[data-ilshop-open]'))return;
    const explore=screen.querySelector('#finder');
@@ -410,6 +410,13 @@
  }};
  document.addEventListener('keydown',event=>{if(!state.open||!layer||document.getElementById('ig6-root'))return;
   if(event.key==='Escape'){if(document.getElementById('isp-root'))return;event.stopImmediatePropagation();event.preventDefault();close();return}
-  if(event.key!=='Tab')return;const focused=[...layer.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled])')].filter(x=>x.getClientRects().length);if(!focused.length)return;const first=focused[0],last=focused[focused.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
+  if(event.key!=='Tab')return;
+  const controls='button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled])';
+  const items=[...layer.querySelectorAll(controls),...document.querySelectorAll('#navbar button:not([disabled])')]
+   .filter(el=>el.getClientRects().length&&!el.closest('[hidden],[inert]'));
+  if(!items.length)return;
+  const step=event.shiftKey?-1:1,index=items.indexOf(document.activeElement);
+  event.preventDefault();
+  items[index<0?(event.shiftKey?items.length-1:0):(index+step+items.length)%items.length].focus();
  },true);
 })();

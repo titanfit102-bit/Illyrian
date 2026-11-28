@@ -189,7 +189,7 @@ window.ILLYRIAN_LOCALES.en={
     "replied": "Business reply",
     "accepted": "Invitation accepted"
 },
-  "common": { "homeCalendar": "Calendar", "homeOpportunities": "Opportunities", "homeBusinesses": "Businesses", "homeMarketplace": "Illyrian Shop", "homeJobs": "Jobs", "homeServices": "Services", "homeIntent": "My interests", "homeActivity": "Your activities", "homePlans": "Plans & Activities", "homeCommunities": "Communities", "homeShopUnavailable": "Illyrian Shop could not be opened. Try again.",
+  "common": { "backExitPrompt": "Tap again to exit", "homeCalendar": "Calendar", "homeOpportunities": "Opportunities", "homeBusinesses": "Businesses", "homeMarketplace": "Illyrian Shop", "homeJobs": "Jobs", "homeServices": "Services", "homeIntent": "My interests", "homeActivity": "Your activities", "homePlans": "Plans & Activities", "homeCommunities": "Communities", "homeShopUnavailable": "Illyrian Shop could not be opened. Try again.",
     "storageSaveFailed": "The change was not saved on this device. Try again.",
     "notificationsShort": "Notifications",
     "close": "Close",

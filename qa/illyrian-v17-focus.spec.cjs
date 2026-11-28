@@ -291,7 +291,7 @@ for(const [width,height] of [[390,844],[844,390]]){
   await expect(overlay).toHaveAttribute('aria-modal','true');
   await expect(page.locator('#screen')).toHaveJSProperty('inert',true);
   const buttons=overlay.locator('button:not([disabled]):visible');
-  const first=buttons.first(),last=buttons.last();
+  const first=buttons.first(),last=page.locator('#navbar button').last();
   await expect(first).toBeFocused();
   await last.focus();
   await expect(last).toBeFocused();
@@ -329,14 +329,15 @@ for(const [width,height] of [[390,844],[844,390]]){
   await expect(story).toHaveAttribute('aria-modal','true');
   await expect(page.locator('#screen')).toHaveJSProperty('inert',true);
   const first=story.locator('button:not([disabled]):visible').first();
-  const last=story.locator('button:not([disabled]):visible').last();
+  const last=page.locator('#navbar button').last();
   await expect(first).toBeFocused();
   await last.focus();
   await page.keyboard.press('Tab');
   await expect(first).toBeFocused();
   await page.keyboard.press('Shift+Tab');
   await expect(last).toBeFocused();
-  await story.locator('[data-act="nextStory"]').click();
+  await first.focus();
+  await page.keyboard.press('ArrowRight');
   await expect(story).toBeVisible();
   expect(await story.evaluate(node=>node.contains(document.activeElement))).toBe(true);
   await page.keyboard.press('Escape');

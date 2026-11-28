@@ -233,13 +233,8 @@
 #layer .v17-inbox-item .v6-inbox-meta .v6-unread{background:#ff0a4d;color:#fff;width:19px;height:19px}
 #layer .v17-inbox-item .v6-inbox-meta .v17-group-count{background:#2d303d;color:#e8e8f1;width:auto;min-width:19px;padding:0 5px}
 .v17-message-pin{color:#cbd0db;font-size:15px;flex:0 0 11px}
-.v17-inbox-bottom{display:flex;align-items:center;flex:none;height:72px!important;background:#0a0b12!important;border-top:1px solid #22232e!important;padding:6px 3px 6px!important;position:relative!important;bottom:auto!important;color:#a3a6b8}
-.v17-inbox-bottom .v12-tab{color:#a2a5b6!important}
-.v17-inbox-bottom .v12-tab.active{color:#ff0a50!important}
-.v17-inbox-bottom .v12-unread-dot{background:#ff0a50}
 .v17-inbox-empty{padding:25px 10px;color:#a2a4b2;text-align:center;font-size:12px;line-height:1.6}
-.v17-message-homebar{height:10px;flex:none;background:#0a0b12;display:grid;place-items:center}
-.v17-message-homebar::after{content:"";display:block;width:105px;height:3px;border-radius:9px;background:#ebedf4}
+
 @media(max-width:365px){.v17-message-titlebar h1{font-size:22px}.v17-message-actions{gap:7px}.v17-story-rail{gap:6px}.v17-story-tile{flex-basis:55px;width:55px}.v17-story-face{width:54px;height:54px}.v17-message-filter{padding:0 9px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){#layer .v17-messages-layer{animation:none}}
 
@@ -1090,7 +1085,7 @@ post=function(p){const h=v4OldPost(p);if(!h)return '';const id=postActor(p);if(!
 const v4OldProfile=profile;
 profile=function(){const html=v4OldProfile();return html.replace('<div class="v3-profile-actions">',`<button class="v4-profile-save" data-act="saved-reels">▶ Reels të ruajtura <span>${state.reelSaved.length} ›</span></button><div class="v3-profile-actions">`)};
 function v4ReelContent(){if(!state.reelOpen)return '';const ids=reelViewIndices();if(!ids.includes(state.reelIndex))return reelUnavailable();const r=reels[state.reelIndex],liked=state.reelLikes.includes(r.id),isSaved=state.reelSaved.includes(r.id);
-return `<div class="v4-reel-overlay" role="dialog" aria-modal="true" aria-label="Reels "><img class="v4-reel-cover" alt="Pamje fotografike e animuar, jo video reale" src="${IMAGES[r.photo]}"><div class="v4-reel-header">${backButton('reel-close')}<span>Reels</span><span class="v4-reel-counter">${ids.indexOf(state.reelIndex)+1} / ${ids.length}</span></div><div class="v4-reel-side"><button class="${liked?'active':''}" data-act="reel-like" aria-label="Pëlqe Reel" aria-pressed="${liked}"><span>${liked?'♥':'♡'}</span>${esc(r.likes)}</button><button data-act="reel-chat" data-id="${r.profileId}"><span>☏</span>Mesazh</button><button class="${isSaved?'active':''}" data-act="reel-save" aria-label="Ruaj Reel" aria-pressed="${isSaved}"><span>${isSaved?'▣':'▢'}</span>Ruaj</button><button data-act="reel-share"><span>➤</span>Ndaj</button></div><div class="v4-reel-footer"><button style="background:#0007;margin-bottom:9px;padding:6px 11px" data-act="reel-person" data-id="${r.profileId}">@${esc(r.owner)} · ${esc(r.city)}</button>${window.IllyrianGovernance?.reportButton('social','reel',r.id,r.label)||''}<b>${esc(r.label)}</b><p>${esc(r.caption)}</p><small style="display:block;opacity:.75;font-size:10px;margin:-5px 0 11px">Pamje e animuar · jo video reale</small>${r.plan?`<button data-act="reel-plan" data-id="${r.plan}">Shiko planin e lidhur →</button>`:''}</div><div class="v4-reel-controls"><button data-act="reel-prev">← Më parë</button><button data-act="reel-next">Tjetri →</button></div></div>`}
+return `<div class="v4-reel-overlay" role="dialog" aria-modal="true" aria-label="Reels "><div class="v4-reel-header">${backButton('reel-close')}<span>Reels</span><span class="v4-reel-counter">${ids.indexOf(state.reelIndex)+1} / ${ids.length}</span></div><div class="ily-reel-media"><img class="v4-reel-cover" draggable="false" alt="Pamje fotografike e animuar, jo video reale" src="${IMAGES[r.photo]}"></div><div class="v4-reel-side"><button class="${liked?'active':''}" data-act="reel-like" aria-label="Pëlqe Reel" aria-pressed="${liked}"><span>${liked?'♥':'♡'}</span>${esc(r.likes)}</button><button data-act="reel-chat" data-id="${r.profileId}"><span>☏</span>Mesazh</button><button class="${isSaved?'active':''}" data-act="reel-save" aria-label="Ruaj Reel" aria-pressed="${isSaved}"><span>${isSaved?'▣':'▢'}</span>Ruaj</button><button data-act="reel-share"><span>➤</span>Ndaj</button></div><div class="v4-reel-footer"><button style="background:#0007;margin-bottom:9px;padding:6px 11px" data-act="reel-person" data-id="${r.profileId}">@${esc(r.owner)} · ${esc(r.city)}</button>${window.IllyrianGovernance?.reportButton('social','reel',r.id,r.label)||''}<b>${esc(r.label)}</b><p>${esc(r.caption)}</p><small style="display:block;opacity:.75;font-size:10px;margin:-5px 0 11px">Pamje e animuar · jo video reale</small>${r.plan?`<button data-act="reel-plan" data-id="${r.plan}">Shiko planin e lidhur →</button>`:''}</div><div class="v4-reel-controls"><button data-act="reel-prev">← Më parë</button><button data-act="reel-next">Tjetri →</button></div></div>`}
 function reelContent(){return v4ReelContent()}
 const v4OldModal=modalContent;
 modalContent=function(){if(!state.modal)return '';const {type,id}=state.modal;
@@ -1423,7 +1418,7 @@ function newV6Inbox(){
  }).join('');
  const filters=[['all',labels.all,'message'],['unread',labels.unread,'message'],['groups',labels.groups,'users'],['requests',labels.requests,'users']].map(([k,label,icon])=>`<button class="v17-message-filter ${state.v6InboxFilter===k?'active':''}" type="button" data-act="v6-inbox-filter" data-val="${k}" aria-pressed="${state.v6InboxFilter===k}"><span class="v17-filter-symbol" aria-hidden="true">${svg(icon,15)}</span><span data-v17-message-text="${k}">${esc(label)}</span>${k==='unread'&&unread?`<b>${unread}</b>`:''}</button>`).join('');
  const picker=state.v17MessagesPicker?`<section class="v17-message-picker" aria-label="${esc(local('selectPerson','Zgjidh personin'))}"><h3 data-v17-message-text="selectPerson">${esc(local('selectPerson','Zgjidh personin'))}</h3>${personRows.map(x=>`<div class="v17-picker-person"><button type="button" data-act="user-profile" data-val="${esc(x.id)}" data-user-content><img src="${esc(IMAGES[x.avatar])}" alt="">${esc(x.name)}</button><button type="button" data-act="v6-openchat" data-id="${esc(x.id)}" data-v17-message-person-aria="openChatPrefix" data-v17-person-name="${esc(x.name)}" aria-label="${esc(local('openChatPrefix','Hap bisedën me ')+x.name)}">${svg('comment',17)}</button></div>`).join('')}</section>`:'';
- return `<div class="overlay v17-messages-layer" data-act="shade"><div class="modal v17-messages-modal" role="dialog" aria-modal="true" aria-label="${esc(local('title','Mesazhet'))}" data-v17-message-aria="title"><header class="v17-messages-top"><div class="ily-inbox-brand">${backButton('close')}<div class="v17-messages-brand">ILLYRIAN <b>✦</b></div></div><div class="v17-messages-tools"><button data-act="tab" data-val="events" aria-label="Kalendari">${svg('calendar',21)}</button><button data-act="modal" data-val="compose" aria-label="Krijo postim">${svg('plus',21)}</button><button data-act="modal" data-val="notifications" aria-label="Njoftimet">${v12Icon('bell')}${alertCount?'<span class="v17-head-badge" aria-hidden="true">'+Math.min(alertCount,99)+'</span>':''}</button></div></header><main class="v17-messages-body"><div class="v17-message-titlebar"><div><h1 data-v17-message-text="title">${esc(local('title','Mesazhet'))}</h1><p data-v17-message-text="subtitle">${esc(local('subtitle','Biseda, miqësi dhe mundësi të reja.'))}</p></div><div class="v17-message-actions"><button type="button" data-act="v17-message-group"><i aria-hidden="true">${svg('users',21)}</i><span data-v17-message-text="newGroup">${esc(local('newGroup','Grup i ri'))}</span></button><button type="button" data-act="v17-message-new" aria-expanded="${Boolean(state.v17MessagesPicker)}"><i aria-hidden="true">✎</i><span data-v17-message-text="newMessage">${esc(local('newMessage','Mesazh i ri'))}</span></button></div></div><div class="v17-message-searchrow"><label class="v17-message-search">${svgSearch}<input id="v6-inbox-search" type="search" aria-label="${esc(local('searchContacts','Kërko biseda, njerëz ose grupe...'))}" data-v17-message-aria="searchContacts" autocomplete="off" placeholder="${esc(local('searchContacts','Kërko biseda, njerëz ose grupe...'))}" data-v17-message-placeholder="searchContacts" value="${esc(state.v6InboxSearch)}"></label><button type="button" class="v17-message-sort" data-act="v17-message-sort" aria-label="${esc(local('sortUnreadFirst','Të palexuarat të parat'))}" data-v17-message-aria="sortUnreadFirst" aria-pressed="${Boolean(state.v17MessagesSort)}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h12m4 0h2M3 17h2m4 0h12"/><circle cx="17" cy="7" r="2"/><circle cx="7" cy="17" r="2"/></svg></button></div><div class="v17-story-rail" aria-label="Story nga kontaktet"><button type="button" class="v17-story-tile" data-act="v15-open" data-val="story" aria-label="${esc(local('addStory','Shto story'))}" data-v17-message-aria="addStory"><span class="v17-story-face v17-story-self" aria-hidden="true">+</span><span data-v17-message-text="addStory">${esc(local('addStory','Shto story'))}</span></button>${rail}</div><div class="v17-message-filters">${filters}</div>${picker}<div id="v6-inbox-list">${cards}</div><div class="v17-inbox-empty" id="v6-no-inbox" data-v17-message-text="${state.v6InboxFilter==='requests'?'noRequests':'emptyQuery'}" style="display:none">${esc(state.v6InboxFilter==='requests'?local('noRequests','Nuk ka kërkesa për mesazhe.'):local('emptyQuery','Nuk ka biseda për këtë kërkim.'))}</div></main><nav class="bottom v17-inbox-bottom" aria-label="Navigimi kryesor">${nav().replaceAll('data-act="tab"','data-act="v17-inbox-tab"')}</nav><div class="v17-message-homebar" aria-hidden="true"></div></div></div>`;
+ return `<div class="overlay v17-messages-layer" data-act="shade"><div class="modal v17-messages-modal" role="dialog" aria-modal="true" aria-label="${esc(local('title','Mesazhet'))}" data-v17-message-aria="title"><header class="v17-messages-top"><div class="ily-inbox-brand">${backButton('close')}<div class="v17-messages-brand">ILLYRIAN <b>✦</b></div></div><div class="v17-messages-tools"><button data-act="tab" data-val="events" aria-label="Kalendari">${svg('calendar',21)}</button><button data-act="modal" data-val="compose" aria-label="Krijo postim">${svg('plus',21)}</button><button data-act="modal" data-val="notifications" aria-label="Njoftimet">${v12Icon('bell')}${alertCount?'<span class="v17-head-badge" aria-hidden="true">'+Math.min(alertCount,99)+'</span>':''}</button></div></header><main class="v17-messages-body"><div class="v17-message-titlebar"><div><h1 data-v17-message-text="title">${esc(local('title','Mesazhet'))}</h1><p data-v17-message-text="subtitle">${esc(local('subtitle','Biseda, miqësi dhe mundësi të reja.'))}</p></div><div class="v17-message-actions"><button type="button" data-act="v17-message-group"><i aria-hidden="true">${svg('users',21)}</i><span data-v17-message-text="newGroup">${esc(local('newGroup','Grup i ri'))}</span></button><button type="button" data-act="v17-message-new" aria-expanded="${Boolean(state.v17MessagesPicker)}"><i aria-hidden="true">✎</i><span data-v17-message-text="newMessage">${esc(local('newMessage','Mesazh i ri'))}</span></button></div></div><div class="v17-message-searchrow"><label class="v17-message-search">${svgSearch}<input id="v6-inbox-search" type="search" aria-label="${esc(local('searchContacts','Kërko biseda, njerëz ose grupe...'))}" data-v17-message-aria="searchContacts" autocomplete="off" placeholder="${esc(local('searchContacts','Kërko biseda, njerëz ose grupe...'))}" data-v17-message-placeholder="searchContacts" value="${esc(state.v6InboxSearch)}"></label><button type="button" class="v17-message-sort" data-act="v17-message-sort" aria-label="${esc(local('sortUnreadFirst','Të palexuarat të parat'))}" data-v17-message-aria="sortUnreadFirst" aria-pressed="${Boolean(state.v17MessagesSort)}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h12m4 0h2M3 17h2m4 0h12"/><circle cx="17" cy="7" r="2"/><circle cx="7" cy="17" r="2"/></svg></button></div><div class="v17-story-rail" aria-label="Story nga kontaktet"><button type="button" class="v17-story-tile" data-act="v15-open" data-val="story" aria-label="${esc(local('addStory','Shto story'))}" data-v17-message-aria="addStory"><span class="v17-story-face v17-story-self" aria-hidden="true">+</span><span data-v17-message-text="addStory">${esc(local('addStory','Shto story'))}</span></button>${rail}</div><div class="v17-message-filters">${filters}</div>${picker}<div id="v6-inbox-list">${cards}</div><div class="v17-inbox-empty" id="v6-no-inbox" data-v17-message-text="${state.v6InboxFilter==='requests'?'noRequests':'emptyQuery'}" style="display:none">${esc(state.v6InboxFilter==='requests'?local('noRequests','Nuk ka kërkesa për mesazhe.'):local('emptyQuery','Nuk ka biseda për këtë kërkim.'))}</div></main></div></div>`;
 }
 const v6InboxContent=newV6Inbox;
 window.addEventListener('illyrian:language-changed',()=>{
@@ -1597,7 +1592,7 @@ let resetProfileSection=()=>{};
 let restoreDrawerOrigin=()=>false;
 let reelFromInbox=false;
 function rememberScreen(opener){
- const focus=opener?.closest('#navbar,.v17-inbox-bottom')?null:opener?.dataset;
+ const focus=opener?.closest('#navbar')?null:opener?.dataset;
  screenTrail.push({
   tab:state.tab,modal:state.modal,category:state.category,query:state.search,
   work:{...workView},community:{...communityView},sort:explorePostOrder,
@@ -1632,6 +1627,8 @@ function openCalendar(opener){
  tab('events',true);$('#phone > .head [data-act="screen-back"]')?.focus({preventScroll:true});
 }
 function openMainSection(button){
+ exitBackUntil=0;
+ if($('#illyrian-shop-layer'))window.IllyrianShopUI?.close();
  const key=button.dataset.val;
  if(button.dataset.act==='open-reels'){
   reelFromInbox=state.modal?.type==='inbox';
@@ -1662,7 +1659,7 @@ function syncBackLabels(){
  document.querySelectorAll(selectors).forEach(button=>button.setAttribute('aria-label',backLabel()));
 }
 document.addEventListener('click',e=>{let b=e.target.closest('[data-act]');if(!b)return;const action=b.dataset.act,id=b.dataset.id,v=b.dataset.val;
-if(b.closest('#navbar,.v17-inbox-bottom')){openMainSection(b);return}
+if(b.closest('#navbar')){openMainSection(b);return}
 if(action==='screen-back'){goBackScreen();return}
 if(action==='tab'&&v==='events'&&b.closest('.head,.v17-messages-top')){openCalendar(b);return}
 if(action==='close'&&b.classList.contains('ily-drawer-back')&&!hasVisitorReturn()){
@@ -2505,7 +2502,7 @@ const v12Icon=(name)=>{
 };
 nav=function(){
  return [['home','Kryefaqja','home'],['reels','Reels','reels'],['messages','Mesazhe','messages'],['explore','Zbulo','search'],['profile','Profili','avatar']].map(([id,label,ico])=>{
-  const inboxActive=state.modal?.type==='inbox';
+  const inboxActive=['inbox','chat','group-chat'].includes(state.modal?.type);
   const selected=id==='messages'?inboxActive:id==='reels'?Boolean(state.reelOpen)&&!inboxActive:!inboxActive&&state.tab===id&&!state.reelOpen;
   const action=id==='reels'?'open-reels':id==='messages'?'modal':'tab';
   const value=id==='messages'?'inbox':id;
@@ -3155,9 +3152,8 @@ let v16SavedOwnReels=()=>[];
     const bars=isStory?`<div class="v16-progress" aria-label="Progresi i Stories">${list.map((x,i)=>`<span class="${i<idx?'v16-done':i===idx?'v16-current':''}"><i></i></span>`).join('')}</div>`:'';
     const label=isStory?"STORY":'REEL ME FOTO · JO VIDEO REALE';
     return `<div class="v16-viewer ${isStory?'v16-is-story':'v16-is-reel'}" role="dialog" aria-modal="true" aria-label="${isStory?'Story':'Reel'} im" tabindex="-1">
-      <img class="v16-media" src="${v15Pic(item)}" alt="Fotografi ${isStory?'Story':'Reel'} "/>
- <div class="v16-shade"></div>
- <header class="v16-top">${bars}<div class="v16-toprow"><span class="v16-author">${safeName()} <small>· në këtë pajisje</small></span><button class="v16-close" data-act="v16-close" aria-label="Mbyll shfaqjen">✕</button></div></header>
+      <header class="v16-top">${bars}<div class="v16-toprow"><span class="v16-author">${safeName()} <small>· në këtë pajisje</small></span><button class="v16-close" data-act="v16-close" aria-label="Mbyll shfaqjen">✕</button></div></header>
+      <div class="ily-personal-media"><img class="v16-media" draggable="false" src="${v15Pic(item)}" alt="Fotografi ${isStory?'Story':'Reel'}"></div>
       <div class="v16-content">
         <span class="v16-label">${label} · ${idx+1}/${list.length}</span>
         <p${item.caption?' data-user-content':''}>${esc(item.caption)||'Momenti im në ILLYRIAN'}</p>
@@ -3365,9 +3361,11 @@ let v16SavedOwnReels=()=>[];
   });
   document.addEventListener('click',e=>{
     if(Date.now()<memory.ignoreTapUntil||e.target.closest('button, a, input, textarea, select, label'))return;
-    if(!state.story||!e.target.closest('.story-main'))return;
-    const rect=e.target.closest('.story-main').getBoundingClientRect(),x=e.clientX-rect.left;
-    document.querySelector(`[data-act="${x<rect.width*0.35?'prevStory':'nextStory'}"]`)?.click();
+    const media=e.target.closest('.story-main,.v16-is-story .ily-personal-media');
+    if(!media)return;
+    const rect=media.getBoundingClientRect(),previous=e.clientX-rect.left<rect.width*0.35;
+    if(media.matches('.ily-personal-media'))shiftOwn(previous?-1:1);
+    else document.querySelector(`[data-act="${previous?'prevStory':'nextStory'}"]`)?.click();
   });
   document.addEventListener('pointerdown',e=>{
     const target=e.target;
@@ -3445,7 +3443,16 @@ let v16SavedOwnReels=()=>[];
   const backdropSelectors=['#screen','#navbar','.head','.statusbar','.homebar','.island'];
   let returnFocus=null;
   function activeDialog(){if(document.getElementById('ig6-root'))return null;return document.querySelector('#layer [role="dialog"][aria-modal="true"]');}
-  function focusables(root){return [...root.querySelectorAll(focusableSelector)].filter(el=>el.getClientRects().length>0&&!el.closest('[hidden],[inert]'));}
+  const dockedViews=new Set(['inbox','chat','group-chat','user-profile','v11-community','event','notifications','settings']);
+  function usesDock(root){
+    return !!root&&(root.matches('.ily-docked-page,.story-overlay,.v4-reel-overlay,.v16-viewer')||dockedViews.has(state.modal?.type));
+  }
+  function inScope(root,el){return root.contains(el)||usesDock(root)&&$('#navbar').contains(el);}
+  function focusables(root){
+    const nodes=[...root.querySelectorAll(focusableSelector)];
+    if(usesDock(root))nodes.push(...$('#navbar').querySelectorAll(focusableSelector));
+    return nodes.filter(el=>el.getClientRects().length>0&&!el.closest('[hidden],[inert]'));
+  }
   function signature(el){
     if(!el||el===document.body||el===document.documentElement)return null;
     return {el,id:el.id||'',act:el.dataset?.act||'',item:el.dataset?.id||'',p17:el.dataset?.p17Action||'',val:el.dataset?.val||'',inNavbar:!!el.closest('#navbar'),reelRailRegion:el.closest('.v4-reels-list')?'.v4-reels-list':el.closest('.v4-reels-head')?'.v4-reels-head':''};
@@ -3468,19 +3475,26 @@ let v16SavedOwnReels=()=>[];
     return null;
   }
   function focus(el){if(!el)return;try{el.focus({preventScroll:true});}catch{el.focus();}}
-  function backgroundInert(active){if(document.getElementById('ig6-root'))return;for(const selector of backdropSelectors){const el=document.querySelector('#phone > '+selector);if(el)el.inert=active;}}
+  function backgroundInert(dialog){
+    if(document.getElementById('ig6-root'))return;
+    for(const selector of backdropSelectors){
+      const el=document.querySelector('#phone > '+selector);
+      if(el)el.inert=!!dialog&&(selector!=='#navbar'||!usesDock(dialog));
+    }
+    if(usesDock(dialog)){dialog.classList.add('ily-docked-page');dialog.setAttribute('aria-owns','navbar');}
+  }
   const oldRender=render;
   render=function(...args){
     const oldDialog=activeDialog(),prev=document.activeElement;
-    const innerKey=oldDialog?.contains(prev)?signature(prev):null;
+    const innerKey=oldDialog&&inScope(oldDialog,prev)?signature(prev):null;
     const openingKey=!oldDialog?signature(prev):null;
     oldRender(...args);
     const nextDialog=activeDialog();
-    backgroundInert(!!nextDialog);
+    backgroundInert(nextDialog);
     if(nextDialog){
       if(!oldDialog)returnFocus=openingKey;
-      const next=locate(innerKey,nextDialog)||focusables(nextDialog)[0]||nextDialog;
-      if(!nextDialog.contains(document.activeElement)||!document.activeElement?.isConnected){
+      const next=locate(innerKey,nextDialog)||(usesDock(nextDialog)&&innerKey?.inNavbar?locate(innerKey,$('#navbar')):null)||focusables(nextDialog)[0]||nextDialog;
+      if((oldDialog?!inScope(nextDialog,document.activeElement):!nextDialog.contains(document.activeElement))||!document.activeElement?.isConnected){
         if(next===nextDialog&&!nextDialog.hasAttribute('tabindex'))nextDialog.tabIndex=-1;
         focus(next);
       }
@@ -3497,6 +3511,13 @@ let v16SavedOwnReels=()=>[];
     const items=focusables(dialog);
     if(!items.length){event.preventDefault();if(!dialog.hasAttribute('tabindex'))dialog.tabIndex=-1;focus(dialog);return;}
     const current=document.activeElement;
+    if(usesDock(dialog)&&inScope(dialog,current)){
+      event.preventDefault();
+      const step=event.shiftKey?-1:1;
+      const index=items.indexOf(current);
+      focus(items[index<0?(event.shiftKey?items.length-1:0):(index+step+items.length)%items.length]);
+      return;
+    }
     if(event.shiftKey&&(current===items[0]||!dialog.contains(current))){event.preventDefault();focus(items[items.length-1]);}
     else if(!event.shiftKey&&(current===items[items.length-1]||!dialog.contains(current))){event.preventDefault();focus(items[0]);}
   },true);
@@ -4147,6 +4168,50 @@ let hasVisitorReturn=()=>false;
  };
 })();
 
+const backEntry='illyrianV17Back';
+const backInterval=3000;
+let exitBackUntil=0;
+const homeControl=()=>$('#navbar [data-val="home"]');
+
+function dismissExternalPanels(){
+ const activePanel='#phone > :is(#ig6-root,#isp-root,#ilp-root,#ilc-root,#il4-root,#illyrian-shop-layer):not([hidden],[inert])';
+ for(let panel=$(activePanel);panel;panel=$(activePanel)){
+  const top=[...document.querySelectorAll(activePanel)].at(-1);
+  document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
+  if(top.isConnected&&!top.hidden&&!top.inert)break;
+ }
+}
+function resetHomeFromBack(){
+ dismissExternalPanels();
+ openMainSection(homeControl());
+}
+function armPhoneBack(event){
+ if(!event.isTrusted)return;
+ exitBackUntil=0;
+ if(history.state?.[backEntry]==='armed')return;
+ history.replaceState({...history.state,[backEntry]:'base'},'');
+ history.pushState({...history.state,[backEntry]:'armed'},'');
+}
+window.addEventListener('click',armPhoneBack,true);
+window.addEventListener('keydown',event=>{
+ if(!event.altKey&&!event.ctrlKey&&!event.metaKey&&['Enter',' '].includes(event.key))armPhoneBack(event);
+},true);
+window.addEventListener('popstate',event=>{
+ if(event.state?.[backEntry]!=='base')return;
+ if($('#v7-auth.visible')||performance.now()<exitBackUntil){
+  exitBackUntil=0;
+  history.back();
+  return;
+ }
+ const wasHome=state.tab==='home'&&!state.modal&&!state.story&&!state.reelOpen&&
+  !$('#v7-auth.visible,#illyrian-shop-layer,#ig6-root,#isp-root,#ilp-root:not([hidden]),#ilc-root:not([hidden]),#il4-root:not([hidden])');
+ history.pushState({...event.state,[backEntry]:'armed'},'');
+ resetHomeFromBack();
+ if(wasHome){
+  exitBackUntil=performance.now()+backInterval;
+  toast(window.IllyrianI18n?.t('common:backExitPrompt')||'Tap again to exit');
+ }
+});
 render();
 v7Render();
 })();

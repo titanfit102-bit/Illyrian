@@ -297,8 +297,8 @@
 
 /* Owner reference Home, 29 Oct 2026. Scoped visual layer, existing domain stores/handlers. */
 #phone > .head:not(.ily-home-head) .ily-camera-trigger{display:none!important}
-#phone.home-reference > :is(#screen,.head,#navbar){--bg:#fbfafb;--card:#fff;--card2:#f3f0f3;--ink:#19171d;--muted:#645e6b;--border:#ded8e0;--red:#d6003b;--accent:#d6003b}
-#phone.home-reference.dark > :is(#screen,.head,#navbar){--bg:#030608;--card:#080d12;--card2:#10171f;--ink:#f6f7fb;--muted:#aeb9c8;--border:#28323e;--red:#ff0050;--accent:#ff0050;--shadow:none}
+#phone.home-reference > :is(#screen,.head){--bg:#fbfafb;--card:#fff;--card2:#f3f0f3;--ink:#19171d;--muted:#645e6b;--border:#ded8e0;--red:#d6003b;--accent:#d6003b}
+#phone.home-reference.dark > :is(#screen,.head){--bg:#030608;--card:#080d12;--card2:#10171f;--ink:#f6f7fb;--muted:#aeb9c8;--border:#28323e;--red:#ff0050;--accent:#ff0050;--shadow:none}
 #phone.home-reference > .head{background:var(--bg);border-bottom:0;gap:4px;padding-inline:10px}
 #phone.home-reference > .head .brand{font-weight:850;font-size:clamp(16px,4.4vw,24px);letter-spacing:.015em}
 /* Balanced controls keep the brand on the actual center, including 320px. */
@@ -339,14 +339,27 @@
 #phone.home-reference #screen .post-action svg{width:24px;height:24px}
 #phone.home-reference #screen .post-action.liked{color:var(--accent)}
 #phone.home-reference #screen .post-action:last-child{margin-left:auto}
-#phone.home-reference #navbar{background:var(--bg);border-top:1px solid var(--border)}
-#phone.home-reference #navbar .v12-nav-label{display:block!important;font-size:10px;line-height:1.3;margin-top:4px;color:var(--muted)}
-#phone.home-reference #navbar .active .v12-nav-label{color:var(--ink)}
-#phone.home-reference #navbar .v12-tab.active{color:var(--ink)}
-#phone.home-reference #navbar .v12-tab.active .v12-iconbox::after{background:var(--accent);bottom:-22px}
+/* The same dock sits under the feed, Inbox, Shop and media viewers. */
+#phone{--ily-dock-height:66px;--ily-dock-inset:calc(var(--ily-dock-height) + 17px)}
+#phone > #navbar.bottom{
+  --dock-bg:#fbfafb;--dock-ink:#19171d;--dock-muted:#645e6b;--dock-border:#ded8e0;--dock-accent:#d6003b;
+  position:relative;height:var(--ily-dock-height);min-height:var(--ily-dock-height);
+  background:var(--dock-bg);border-top:1px solid var(--dock-border)
+}
+#phone.dark > #navbar.bottom{--dock-bg:#030608;--dock-ink:#f6f7fb;--dock-muted:#aeb9c8;--dock-border:#28323e;--dock-accent:#ff0050}
+#phone > #navbar .v12-tab{color:var(--dock-muted)}
+#phone > #navbar .v12-nav-label{display:block;font-size:10px;line-height:1.3;margin-top:4px;color:var(--dock-muted)}
+#phone > #navbar .v12-tab.active,#phone > #navbar .v12-tab.active .v12-nav-label{color:var(--dock-ink)}
+#phone > #navbar .v12-tab.active .v12-iconbox::after{background:var(--dock-accent);bottom:-22px}
+#phone > .head .ily-screen-back[hidden]{display:none}
+#phone:has(> .ils-overlay,> #layer .ily-docked-page) > #navbar{z-index:1000}
+#phone > .ils-overlay,#phone #layer .ily-docked-page:not(.modal),#phone #layer .overlay:has(> .ily-docked-page){
+  bottom:var(--ily-dock-inset)
+}
 @media(max-width:760px),(orientation:landscape) and (max-width:1100px) and (max-height:520px){
- #phone.home-reference #navbar.bottom{height:calc(72px + env(safe-area-inset-bottom,0px));min-height:calc(72px + env(safe-area-inset-bottom,0px));padding-top:5px}
- #phone.home-reference #navbar .nav-btn.v12-tab{height:57px;min-height:57px}
+ #phone{--ily-dock-height:calc(72px + env(safe-area-inset-bottom,0px));--ily-dock-inset:var(--ily-dock-height)}
+ #phone > #navbar.bottom{padding-top:5px}
+ #phone > #navbar .nav-btn.v12-tab{height:57px;min-height:57px}
 }
 @media(max-width:355px){
  #phone.home-reference > .head .brand{font-size:15px;letter-spacing:0}
@@ -600,3 +613,32 @@
 .calendar-attendees>span{padding:0 4px;font-size:11px}
 .calendar-board .calendar-empty{margin:0;padding:17px 10px}
 @media(max-width:350px){.calendar-heading{flex-wrap:wrap}.calendar-heading .calendar-create{margin:0}.calendar-attendees button{width:33px}}
+
+
+/* Media has its own surface; actions and captions live in adjacent rows. */
+#phone .v4-reel-overlay::after{content:none}
+#phone .ily-reel-media,#phone .ily-personal-media{
+ position:relative;overflow:hidden;flex:1 1 0;min-height:0;background:#09070a
+}
+#phone .ily-reel-media .v4-reel-cover,#phone .ily-personal-media .v16-media{object-fit:contain;user-select:none}
+#phone .v4-reel-overlay .v4-reel-side{
+ position:static;flex:none;flex-direction:row;justify-content:space-evenly;gap:3px;padding:0 8px
+}
+#phone .v4-reel-overlay .v4-reel-side button{min-height:44px;min-width:44px;gap:1px}
+#phone .v4-reel-overlay .v4-reel-side button span{font-size:19px}
+#phone .v4-reel-overlay .v4-reel-footer{
+ position:static;flex:none;overflow-y:auto;max-height:28%;padding:6px 12px
+}
+#phone .v4-reel-overlay .v4-reel-footer p{margin:4px 0}
+#phone .v16-viewer .v16-content{flex:none;max-height:47%;overflow-y:auto;margin-top:0}
+#phone .story-overlay .story-main{overflow:hidden}
+#phone :is(.story-arrows,.v4-reel-controls,.v16-bottom):not(:focus-within){
+ position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap
+}
+#phone :is(.story-arrows,.v4-reel-controls,.v16-bottom):focus-within{
+ position:static;flex:none;background:#120e14
+}
+@media(orientation:landscape) and (max-height:520px){
+ #phone .v4-reel-overlay .v4-reel-footer{max-height:22%}
+ #phone .story-overlay{padding-top:8px;padding-bottom:8px}
+}

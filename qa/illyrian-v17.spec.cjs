@@ -42,6 +42,86 @@ test('Welcome presents entry choices and explains local account behavior when op
   await expect(entry.getByText(/Nuk ka autentikim real/)).toBeVisible();
 });
 
+test('Phone Back returns to Home then asks for a second press to leave',async({page})=>{
+ await page.goto('/ILLYRIAN_DEMO_v1.6.html');
+ await openDemo(page,390,844);
+ const home=page.locator('#navbar [data-val="home"]');
+ await page.locator('#navbar [data-val="explore"]').click();
+ await page.goBack();
+ await expect(home).toHaveAttribute('aria-current','page');
+ await expect(page.locator('#toast-area .toast')).toHaveCount(0);
+ await page.locator('#screen [data-act="feed"][data-val="Të ndjekur"]').click();
+ await page.goBack();
+ await expect(page.locator('#screen [data-act="feed"][data-val="Për ty"]')).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('#toast-area .toast')).toHaveText(await page.evaluate(()=>window.IllyrianI18n.t('common:backExitPrompt')));
+ await page.goBack();
+ await expect(page).toHaveURL(/ILLYRIAN_DEMO_v1\.6\.html$/);
+});
+
+test('The same bottom bar stays available across main views',async({page})=>{
+ await openDemo(page,390,844);
+ const bar=page.locator('#navbar');
+ const homeBox=await bar.boundingBox();
+ const background=await bar.evaluate(el=>getComputedStyle(el).backgroundColor);
+ async function checkBar(){
+  await expect(bar.locator('.v12-nav-label').first()).toBeVisible();
+  await expect(bar).toHaveJSProperty('inert',false);
+  expect(await bar.boundingBox()).toEqual(homeBox);
+  await expect(bar).toHaveCSS('background-color',background);
+ }
+ await page.locator('.head [data-val="events"]').click();
+ await checkBar();
+ for(const selector of ['[data-val="explore"]','[data-val="profile"]','[data-val="inbox"]','[data-act="open-reels"]']){
+  await bar.locator(selector).click();
+  await checkBar();
+ }
+ await bar.locator('[data-val="home"]').click();
+ await expect(page.locator('#screen > .stories')).toBeVisible();
+ await page.locator('.head [data-ily-shop-trigger]').click();
+ await expect(page.locator('#illyrian-shop-layer')).toBeVisible();
+ await checkBar();
+ await bar.locator('[data-val="home"]').click();
+ await expect(page.locator('#illyrian-shop-layer')).toHaveCount(0);
+});
+
+test('Story taps and Reel swipes work on media without overlaid actions',async({page})=>{
+ await openDemo(page,390,844);
+ await page.locator('#screen [data-act="story"][data-val="1"]').click();
+ const story=page.locator('.story-overlay'),media=story.locator('.story-main');
+ await expect(media.locator('button')).toHaveCount(0);
+ const storyBounds=await media.boundingBox();
+ const reply=await story.locator('.v6-storybar').boundingBox();
+ expect(reply.y).toBeGreaterThanOrEqual(storyBounds.y+storyBounds.height-1);
+ await media.click({position:{x:Math.floor(storyBounds.width*.8),y:Math.floor(storyBounds.height/2)}});
+ await expect(story.locator('.story-user')).toContainText('Leon');
+ await page.keyboard.press('Escape');
+ await page.locator('#navbar [data-act="open-reels"]').click();
+ const reel=page.locator('.v4-reel-overlay'),cover=reel.locator('.ily-reel-media');
+ await expect(cover.locator('button')).toHaveCount(0);
+ const frame=await cover.boundingBox();
+ const actions=await reel.locator('.v4-reel-side').boundingBox();
+ expect(actions.y).toBeGreaterThanOrEqual(frame.y+frame.height-1);
+ const x=frame.x+frame.width/2;
+ await page.mouse.move(x,frame.y+frame.height*.75);
+ await page.mouse.down();
+ await page.mouse.move(x,frame.y+frame.height*.2,{steps:7});
+ await page.mouse.up();
+ await expect(reel.locator('.v4-reel-counter')).toHaveText('2 / 3');
+});
+
+test('Phone Back leaves Shop for Home without changing browser storage',async({page})=>{
+ await openDemo(page,390,844);
+ const length=await page.evaluate(()=>history.length);
+ const before=await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'));
+ await page.locator('.head [data-ily-shop-trigger]').click();
+ await page.locator('#illyrian-shop-layer .ils-market-stores [data-value="Studio Arbër"]').click();
+ await page.goBack();
+ await expect(page.locator('#illyrian-shop-layer')).toHaveCount(0);
+ await expect(page.locator('#navbar [data-val="home"]')).toHaveAttribute('aria-current','page');
+ expect(await page.evaluate(()=>history.length)).toBe(length);
+ expect(await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'))).toBe(before);
+});
+
 for (const [width,height] of sizes) {
   test('Reels X and Create action do not overlap - '+width+'x'+height, async ({page}) => {
     await openDemo(page,width,height);
@@ -78,7 +158,7 @@ for (const [width,height] of [[844,390],[932,430]]) {
     await page.locator('#navbar [data-act="modal"][data-val="inbox"]').click();
     const modal=page.locator('#layer .modal');
     await expect(modal).toBeVisible();
-    const home=modal.locator('.v17-inbox-bottom [data-act="v17-inbox-tab"][data-val="home"]');
+    const home=page.locator('#navbar [data-act="tab"][data-val="home"]');
     await expect(home).toBeVisible();
     await expect(home).toBeInViewport();
     await home.click();
@@ -98,10 +178,10 @@ test('Messages reference layout keeps search, chips, stories and five-tab naviga
  await expect(view.locator('.v17-messages-brand')).toContainText('ILLYRIAN');
  await expect(view.locator('.v17-story-tile')).toHaveCount(6);
  await expect(view.locator('.v17-message-filter')).toHaveCount(4);
- await expect(view.locator('.v17-inbox-bottom .v12-tab')).toHaveCount(5);
- await expect(view.locator('.v17-inbox-bottom .v12-tab.active')).toHaveCount(1);
- await expect(view.locator('.v17-inbox-bottom [data-val="inbox"]')).toHaveAttribute('aria-current','page');
- await expect(view.locator('.v17-inbox-bottom [data-val="home"]')).not.toHaveAttribute('aria-current','page');
+ await expect(page.locator('#navbar .v12-tab')).toHaveCount(5);
+ await expect(page.locator('#navbar .v12-tab.active')).toHaveCount(1);
+ await expect(page.locator('#navbar [data-val="inbox"]')).toHaveAttribute('aria-current','page');
+ await expect(page.locator('#navbar [data-val="home"]')).not.toHaveAttribute('aria-current','page');
  await expect(view.locator('#v6-inbox-list .v17-inbox-item')).toHaveCount(8);
  await expect(view.locator('#v6-inbox-list [data-id="leon"]')).toBeVisible();
  await expect(view.locator('#v6-inbox-list [data-id="elira"]')).toBeVisible();
@@ -124,10 +204,10 @@ test('Messages reference layout keeps search, chips, stories and five-tab naviga
  await expect(page.locator('#v6-chat-scroll')).toBeVisible();
  await page.locator('[data-act="v6-back-inbox"]').click();
  await expect(view).toBeVisible();
- await expect(view.locator('.v17-inbox-bottom [data-val="home"]')).toBeVisible();
+ await expect(page.locator('#navbar [data-val="home"]')).toBeVisible();
  const after=await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'));
  expect(after).not.toBe(before); // Only the explicit read action mutates local read markers.
- await view.locator('.v17-inbox-bottom [data-val="home"]').click();
+ await page.locator('#navbar [data-val="home"]').click();
  await expect(view).toHaveCount(0);
 });
 
@@ -856,7 +936,7 @@ for(const [kind,kickerSq,kickerEn,kickerIt] of [
    await page.locator('#screen .stories [data-act="story"][data-val="3"]').click();
   }else{
    const overlay=await openReels(page);
-   await overlay.locator('[data-act="reel-next"]').click();
+   await page.keyboard.press("ArrowDown");
   }
   const panel=page.locator('#layer .v14-'+kind+'-context');
   const button=panel.locator('[data-act="v14-plan"][data-val="'+kind+'"]');
@@ -1536,7 +1616,7 @@ test('Profile completion: Highlights retain legacy snapshots, choose covers, ord
  await page.locator('[data-p17-action="highlight-view"]').first().click();await page.locator('#layer [data-p17-action="highlight-editor"]').click();await page.locator('[data-p17-action="highlight-move-down"]').click();await page.keyboard.press('Escape');
  await page.evaluate(()=>localStorage.setItem('illyrian_demo_v15_creator',JSON.stringify({stories:[],reels:[]})));await page.reload();await page.locator('#navbar [data-val="profile"]').click();
  await page.locator('[data-p17-action="highlight-view"][data-id="'+id+'"]').click();await expect(page.locator('.v16-content')).toContainText('Second Story');await expect(page.locator('[data-act="v16-delete"],[data-act="v16-send"]')).toHaveCount(0);
- await page.locator('[data-act="v16-next"]').click();await expect(page.locator('.v16-content')).toContainText('First <b>Story</b>');await page.keyboard.press('Escape');await expect(page.locator('.p17-profile')).toBeVisible();await expect(page.locator('[data-p17-action="highlight-view"][data-id="'+id+'"]')).toBeFocused();
+ await page.keyboard.press("ArrowRight");await expect(page.locator('.v16-content')).toContainText('First <b>Story</b>');await page.keyboard.press('Escape');await expect(page.locator('.p17-profile')).toBeVisible();await expect(page.locator('[data-p17-action="highlight-view"][data-id="'+id+'"]')).toBeFocused();
 });
 
 test('Profile completion: Highlights quota retry creates one archive reference and deletion preserves legacy data',async({page})=>{
@@ -1983,8 +2063,8 @@ test('Nearby GPS: asks only on click and filters posts Stories and Reel previews
   await expect(page.locator('#screen > .post')).toHaveCount(1);await expect(page.locator('#screen > .post')).toContainText('Leon M.');
   await expect(page.locator('#screen .stories [data-act="story"]')).toHaveCount(1);await expect(page.locator('#screen .stories [data-act="story"]')).toHaveAttribute('data-val','2');
   await expect(page.locator('#screen .stories [data-act="near-open-reel"]')).toHaveCount(1);
-  await page.locator('#screen .stories [data-act="story"]').click();await page.locator('[data-act="nextStory"]').click();await expect(page.locator('.story-overlay')).toHaveCount(0);
-  await page.locator('#screen .stories [data-act="near-open-reel"]').click();await page.locator('[data-act="reel-next"]').click();await expect(page.locator('.v4-reel-counter')).toHaveText('1 / 1');
+  await page.locator('#screen .stories [data-act="story"]').click();await page.keyboard.press("ArrowRight");await expect(page.locator('.story-overlay')).toHaveCount(0);
+  await page.locator('#screen .stories [data-act="near-open-reel"]').click();await page.keyboard.press("ArrowDown");await expect(page.locator('.v4-reel-counter')).toHaveText('1 / 1');
   await page.keyboard.press('Escape');
   const storage=await page.evaluate(()=>Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k)])));expect(JSON.stringify(storage)).not.toContain('45.4642');expect(JSON.stringify(storage)).not.toContain('9.19');
  }finally{await ctx.close()}
@@ -2427,10 +2507,10 @@ test('Home audit: blocked and muted actors disappear from Stories and Reel navig
  await expect(stories.nth(1)).toHaveAccessibleName('Story e Dion');
  await expect(page.locator('#screen .story-reel-preview')).toHaveCount(1);
  await page.locator('#screen .stories [data-act="story"][data-val="3"]').click();
- await page.locator('[data-act="prevStory"]').click();await expect(page.locator('.story-user')).toContainText('Besa');
- await page.locator('[data-act="nextStory"]').click();await expect(page.locator('.story-user')).toContainText('Dion');
+ await page.keyboard.press("ArrowLeft");await expect(page.locator('.story-user')).toContainText('Besa');
+ await page.keyboard.press("ArrowRight");await expect(page.locator('.story-user')).toContainText('Dion');
  await page.keyboard.press('Escape');await page.locator('#navbar [data-act="open-reels"]').click();
- await expect(page.locator('.v4-reel-footer')).toContainText('Besa');await page.locator('[data-act="reel-next"]').click();await expect(page.locator('.v4-reel-footer')).toContainText('Besa');
+ await expect(page.locator('.v4-reel-footer')).toContainText('Besa');await page.keyboard.press("ArrowDown");await expect(page.locator('.v4-reel-footer')).toContainText('Besa');
 });
 
 test('Home audit: all hidden posts show empty state in For you and Following',async({page})=>{
@@ -2664,7 +2744,7 @@ test('Bottom navigation reopens the chosen section at its start without clearing
  await expect(page.locator('#p17-tab-posts')).toHaveAttribute('aria-selected','true');
  await page.locator('#navbar [data-val="inbox"]').click();
  await page.locator('#v6-inbox-search').fill('Leon');
- const inboxNav=page.locator('.v17-inbox-bottom');
+ const inboxNav=page.locator('#navbar');
  await inboxNav.locator('[data-val="inbox"]').click();
  await expect(page.locator('#v6-inbox-search')).toHaveValue('');
  await inboxNav.locator('[data-val="explore"]').click();
@@ -3062,7 +3142,7 @@ test('Reels audit: simulated media disclosure appears once for every built-in Re
  for(let i=0;i<3;i++){
   const footer=page.locator('#layer .v4-reel-footer');
   await expect(footer.locator('small').filter({hasText:'Pamje e animuar · jo video reale'})).toHaveCount(1);
-  if(i<2)await page.locator('#layer [data-act="reel-next"]').click();
+  if(i<2)await page.keyboard.press("ArrowDown");
  }
 });
 

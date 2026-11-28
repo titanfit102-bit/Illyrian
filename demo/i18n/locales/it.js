@@ -189,7 +189,7 @@ window.ILLYRIAN_LOCALES.it={
     "replied": "Risposta aziendale",
     "accepted": "Invito accettato"
 },
-  "common": { "homeCalendar": "Calendario", "homeOpportunities": "Opportunità", "homeBusinesses": "Attività", "homeMarketplace": "Illyrian Shop", "homeJobs": "Lavoro", "homeServices": "Servizi", "homeIntent": "I miei interessi", "homeActivity": "Le tue attività", "homePlans": "Piani & Attività", "homeCommunities": "Comunità", "homeShopUnavailable": "Impossibile aprire Illyrian Shop. Riprova.",
+  "common": { "backExitPrompt": "Tocca ancora per uscire", "homeCalendar": "Calendario", "homeOpportunities": "Opportunità", "homeBusinesses": "Attività", "homeMarketplace": "Illyrian Shop", "homeJobs": "Lavoro", "homeServices": "Servizi", "homeIntent": "I miei interessi", "homeActivity": "Le tue attività", "homePlans": "Piani & Attività", "homeCommunities": "Comunità", "homeShopUnavailable": "Impossibile aprire Illyrian Shop. Riprova.",
     "storageSaveFailed": "La modifica non è stata salvata su questo dispositivo. Riprova.",
     "notificationsShort": "Notifiche",
     "close": "Chiudi",

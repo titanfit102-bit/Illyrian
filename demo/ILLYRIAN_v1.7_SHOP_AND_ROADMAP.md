@@ -10,6 +10,9 @@
 
 - Shigjeta lart majtas kthen një hap në Kërko dhe nënfaqet, te Kalendari, në pamjet e dialogëve, Mesazhe dhe Reels. Kthimi te pamja e burimit ruan kërkimin, filtrat dhe pozicionin kur ka një hap të ruajtur. Tregu rikthen katalogun ose dyqanin nga i cili u hap oferta.
 - Ikonat poshtë hapin ekranin përkatës nga fillimi, edhe kur ikona është aktive. Kjo pastron filtrat e përkohshëm, hap faqen në krye dhe ruan postimet, pëlqimet, listimet e ruajtura, anëtarësimet dhe preferencat e ruajtura në shfletues.
+- Të gjitha faqet kryesore përdorin të njëjtin panel `#navbar`: Kryefaqja, Reels, Mesazhe, Zbulo dhe Profili. Mesazhet, shikuesit e medias dhe Illyrian Shop e shfaqin të njëjtin panel. Gjatë redaktimit të formularëve dhe konfirmimeve, fokusi qëndron brenda dialogut aktiv. Pamja dhe përmasat e panelit nuk varen nga stili i faqes.
+- Butoni Mbrapa i shfletuesit nga faqet e brendshme hap Kryefaqen. Në Kryefaqe, shtypja e parë rivendos pamjen dhe jep njoftimin e daljes sq/en/it. Brenda 3 sekondave, shtypja e dytë vazhdon mbrapa në historikun e shfletuesit. Kërkohet një ndërveprim fillestar që faqja të marrë kontroll të historikut. Shigjeta brenda ndërfaqes vazhdon të kthejë te burimi përkatës.
+- Fotografitë te Stories, Highlights dhe Reels kanë një zonë pa butona mbi media. Story ecën me prekje majtas/djathtas ose rrëshqitje horizontale, Reel me rrëshqitje vertikale. Veprimet e tjera janë në rreshtat poshtë ose te kreu. Më parë/Tjetra mbeten të zbulueshme me fokus nga tastiera.
 - Kalendari hap Plane & Aktivitete. Faqja shfaq aktivitetet nga lista, kërkesat e pjesëmarrjes dhe aktivitetet ku je pranuar. Paneli i organizatorit përdor rrjedhën ekzistuese të krijimit, menaxhimit të vendeve dhe bisedës në grup pas pranimit.
 
 ### Komunitete — pamja e miratuar më 27 nëntor 2026
