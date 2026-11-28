@@ -296,7 +296,7 @@
   show();openedFromWork=true;workPreset={kind:type==='services'?'Shërbime':'Punë',type:type==='collaboration'?'collaboration':'jobs'};
   state.view='sell';render();layer.querySelector('[name="name"]')?.focus({preventScroll:true});return true;
  }
- window.IllyrianShopUI=Object.freeze({openFromOpportunities,openWorkForm,isSaved,toggleSaved,close});
+ window.IllyrianShopUI=Object.freeze({openFromOpportunities,openWorkForm,isSaved,toggleSaved,close,imageForListing:listingImage});
  function inject(){const screen=document.getElementById('screen');if(!screen||state.open)return;
    if(screen.querySelector('[data-ilshop-open]'))return;
    const explore=screen.querySelector('#finder');

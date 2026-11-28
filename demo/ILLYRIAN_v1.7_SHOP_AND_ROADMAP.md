@@ -47,10 +47,10 @@
 
 ### Kërko — referenca e miratuar më 27 nëntor 2026
 
-- Një fushë kërkimi dhe një rresht kategorish. Katër shkurtoret zgjedhin filtrat ekzistues. Sugjerimet shfaqen në pamjen fillestare dhe hiqen gjatë kërkimit.
-- Rezultatet përfshijnë postime dhe Reels përveç drejtorisë ekzistuese. Numri llogaritet nga kartat e shfaqura. Postimet në telefon të ngushtë rrinë në një kolonë dhe mund të renditen sipas kohës ose pëlqimeve.
-- **Illyrian Shop** zë vendin e shkurtoreve të mëparshme Biznese dhe Tregu te Kërko. Brenda katalogut mund të kërkosh dyqane dhe oferta sipas emrit ose qytetit, të hapësh profilin e dyqanit dhe të provosh kontaktin lokal. Profilet e mëparshme, ndjekjet dhe ruajtjet hapin rrjedhat ekzistuese të Shop. Për aplikacionin real, [SH1-A–D](#shop-1--marketplace) përcakton një model dhe katalog të përbashkët.
-- Kartat hapin profile, komunitete, listime, vende pune, postime dhe Reels përmes rrjedhave ekzistuese. Ndjekja, anëtarësimi, aplikimet dhe ndërveprimet mbeten lokale. Kthimi nga një rezultat ruan kërkimin dhe filtrin. Shop, Privatësia/Harta dhe Besimi/Menaxhimi mbeten të arritshme pas rezultateve.
+- **Vendimi për Zbulo, 28 nëntor 2026.** Kërkimi dhe katër hyrjet Njerëz, Komunitete, Illyrian Shop dhe Punë paraprijnë një rrjedhë me dy kolona. Rrjedha përzien foto, video, Reels, aktivitete, profile, oferta Shop dhe vende pune. Kur zbret, shtohen karta të reja nga katalogu ekzistues deri në fund të shembujve, pa përsëritje. Menuja poshtë mbetet e përbashkët. Kategoritë, kërkimet e fundit dhe hyrjet Privatësia/Harta e Besimi/Menaxhimi gjenden te opsionet pranë kërkimit. Rezultatet e një kërkimi të shkruar ruajnë filtrat, numrin e kartave dhe renditjen e postimeve.
+- Në DEMO, sugjerimet përdorin hapjet dhe kohën e vëmendjes gjatë sesionit, preferencat e ruajtura ekzistuese dhe qytetin e zgjedhur. «Më pak si kjo» largon kartën dhe ul peshën e temës në grupet e ardhshme. Kartat hapin rrjedhat ekzistuese dhe kthimi brenda aplikacionit ruan pozicionin. Nuk ruhet histori e re e vështrimeve. Klipet lokale nga fotot ekzistuese luhen një nga një pa zë, ndalen jashtë ekranit dhe kërkojnë prekje manuale kur sistemi preferon më pak lëvizje.
+- Për APK-në reale mbetet kërkesë për fazën e mëvonshme renditja me sinjale eksplicite (ruajtje, ndjekje, kërkim, pjesëmarrje dhe «Më pak si kjo»), kohë aktive të matur si sinjal më i dobët, larmi ndërmjet llojeve dhe paginim. Qyteti manual ndihmon rekomandimet, GPS-i mbetet opsional. Maten cilësia e rekomandimeve dhe ngarkesa e videos, me kontroll të preferencave dhe kufij të mbledhjes së të dhënave. Këto pika nuk miratojnë gjurmim të ri, shërbim ose ndryshim të shtrirjes së APK-së.
+- Shop përdor katalogun dhe profilet e përbashkëta. Për aplikacionin real, [SH1-A–D](#shop-1--marketplace) përcakton modelin e katalogut.
 
 ### Messages reference — 22 nëntor 2026
 

@@ -1,4 +1,5 @@
 const {test,expect}=require('@playwright/test');
+const {openDiscoverOptions}=require('./discover-options.cjs');
 const KEY='illyrian_demo_ui_language_v1';
 const TEAM_KEY='illyrian_demo_v17_governance';
 async function openShop(page){
@@ -101,7 +102,7 @@ test('Identity phase 4: narrow mobile disclosures fit and sponsorship never gran
  await page.setViewportSize({width:320,height:568});await ready(page);
  const badge=page.locator('#screen [data-ily-identity-badge]').first();await badge.click();const dimensions=await badge.locator('..').locator('[data-ily-identity-note]').evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right}});expect(dimensions.left).toBeGreaterThanOrEqual(0);expect(dimensions.right).toBeLessThanOrEqual(320);
  const sponsored=await commercePost(page,{sponsored:true});await expect(sponsored.locator('[data-ily-commerce-sponsored]')).toBeVisible();await expect(sponsored.locator('[data-ily-identity-badge]')).toHaveCount(0);expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('illyrian_demo_v09_state')).posts[0].verified)).toBe(false);
- await page.locator('#navbar [data-act="tab"][data-val="explore"]').click();await page.locator('#ig6-entry [data-ig6="open"]').click();await expect(page.locator('#ig6-identity-guide')).toContainText(await page.evaluate(()=>window.IllyrianI18n.t('identity:paidSeparate')));await expect(page.locator('#ig6-identity-guide').locator('button,input,select')).toHaveCount(0);
+ await page.locator('#navbar [data-act="tab"][data-val="explore"]').click();await openDiscoverOptions(page);await page.locator('#ig6-entry [data-ig6="open"]').click();await expect(page.locator('#ig6-identity-guide')).toContainText(await page.evaluate(()=>window.IllyrianI18n.t('identity:paidSeparate')));await expect(page.locator('#ig6-identity-guide').locator('button,input,select')).toHaveCount(0);
 });
 test('Identity phase 4: guide activation without pointer focus restores its source after locale repaint',async({page})=>{
  await page.setViewportSize({width:320,height:568});await ready(page);
@@ -115,7 +116,7 @@ test('Identity phase 4: guide activation without pointer focus restores its sour
 async function businessPanel(page,lang='sq'){
  await ready(page);await page.evaluate(l=>window.IllyrianI18n.changeLanguage(l),lang);
  await page.locator('#navbar [data-act="tab"][data-val="explore"]').click();
- await page.locator('#ig6-entry [data-ig6="open"]').click();
+ await openDiscoverOptions(page);await page.locator('#ig6-entry [data-ig6="open"]').click();
  await page.locator('#ig6-root [data-ig6="tab:work"]').click();
  await expect(page.locator('#ig6-business')).toBeVisible();
 }
@@ -241,7 +242,7 @@ test('Business phase 3: removed business cannot redirect a staff mutation to ano
  await page.locator('#ig6-team-invite button').click();await expect(page.locator('[data-biz-denied]')).toBeVisible();expect(await teamData(page)).not.toHaveProperty('businessTeams');
 });
 test('Business phase 3: old Governance report reports conflict honestly and retains its draft',async({page,context})=>{
- await ready(page);await page.evaluate(()=>window.IllyrianI18n.changeLanguage('en'));await page.locator('#navbar [data-act="tab"][data-val="explore"]').click();await page.locator('#ig6-entry [data-ig6="open"]').click();await page.locator('[data-ig6="tab:reports"]').click();
+ await ready(page);await page.evaluate(()=>window.IllyrianI18n.changeLanguage('en'));await page.locator('#navbar [data-act="tab"][data-val="explore"]').click();await openDiscoverOptions(page);await page.locator('#ig6-entry [data-ig6="open"]').click();await page.locator('[data-ig6="tab:reports"]').click();
  await page.locator('#ig6-report [name="target"]').fill('Unsent report after team update');
  const other=await context.newPage();await businessPanel(other);await other.locator('#ig6-team-public [name="public"]').check();await other.locator('#ig6-team-public button').click();
  const saved=await other.evaluate(k=>localStorage.getItem(k),TEAM_KEY);await page.locator('#ig6-report button').click();
@@ -323,7 +324,7 @@ test('Italian major screens and Settings labels update after navigation',async({
  await expect(page.locator('#layer .modalhead h2')).toHaveText('Impostazioni');
  await page.locator('#layer [data-act="close"]').click();
  await page.locator('#navbar [data-act="tab"][data-val="explore"]').click();
- await expect(page.locator('#screen .section-header h2')).toHaveText('Scopri la comunità');
+ await expect(page.locator('#screen .discover-grid')).toHaveAccessibleName('Per te');
  await page.locator('#navbar [data-act="tab"][data-val="home"]').click();
  await expect(page.locator('#screen .compose-prompt')).toHaveText('A cosa stai pensando?');
 });
@@ -352,6 +353,7 @@ for(const lang of ['sq','en','it']){
   await page.locator('#ilp-root button[data-ilp="close"]').click();
 
   await page.locator('#navbar [data-act="tab"][data-val="explore"]').click();
+  await openDiscoverOptions(page);
   await expect(page.locator('#il4-entry [data-il4-entry]')).toBeVisible();
   await page.locator('#il4-entry [data-il4-entry]').click();
   await expect(page.locator('#il4-root')).toBeVisible();
@@ -426,10 +428,10 @@ for(const [lang,expected] of Object.entries({
    await expect(page.locator('#ilp-root .ilp-panel h2').first()).toHaveText(expected.plans);
    await page.locator('#ilp-root button[data-ilp="close"]').click();
    await page.locator('#navbar [data-act="tab"][data-val="explore"]').click();
-   await page.locator('#il4-entry [data-il4-entry]').click();
+   await openDiscoverOptions(page);await page.locator('#il4-entry [data-il4-entry]').click();
    await expect(page.locator('#il4-root .il4-panel h2').first()).toHaveText(expected.privacy);
    await page.locator('#il4-root button[data-il4="close"]').click();
-   await page.locator('#ig6-entry [data-ig6="open"]').click();
+   await openDiscoverOptions(page);await page.locator('#ig6-entry [data-ig6="open"]').click();
    await expect(page.locator('#ig6-root .ig6-panel h2').first()).toHaveText(expected.governance);
    await page.locator('#ig6-root button[data-ig6="close"]').click();
  });
@@ -609,7 +611,7 @@ for(const locale of ['en','it']){
   await page.locator('#ilc-root [data-ilc="overview"]').click();
   await page.locator('#ilc-root .ilc-sheet header button[data-ilc="close"]').click();
   await page.locator('#navbar [data-act="tab"][data-val="explore"]').click();
-  await page.locator('#ig6-entry [data-ig6="open"]').click();
+  await openDiscoverOptions(page);await page.locator('#ig6-entry [data-ig6="open"]').click();
   await page.locator('#ig6-root [data-ig6="tab:reports"]').click();
   const reasons=await page.locator('#ig6-report select[name="reason"]').evaluate(el=>[...el.options].map(o=>o.value));
   expect(reasons).toContain('Mashtrim i dyshuar');
@@ -673,7 +675,7 @@ test('Governance does not retain an unsaved report in simulated moderation',asyn
  await ready(page);
  await page.evaluate(()=>window.IllyrianI18n.changeLanguage('sq'));
  await page.locator('#navbar [data-act="tab"][data-val="explore"]').click();
- await page.locator('#ig6-entry [data-ig6="open"]').click();
+ await openDiscoverOptions(page);await page.locator('#ig6-entry [data-ig6="open"]').click();
  await page.locator('#ig6-root [data-ig6="tab:reports"]').click();
  const key='illyrian_demo_v17_governance';
  const before=await page.evaluate(key=>localStorage.getItem(key),key);
@@ -714,7 +716,7 @@ for(const [lang,expected] of Object.entries({
   await ready(page);
   await page.evaluate(l=>window.IllyrianI18n.changeLanguage(l),lang);
   await page.locator('#navbar [data-act="tab"][data-val="explore"]').click();
-  await page.locator('#ig6-entry [data-ig6="open"]').click();
+  await openDiscoverOptions(page);await page.locator('#ig6-entry [data-ig6="open"]').click();
   await page.locator('#ig6-root [data-ig6="tab:reports"]').click();
   await page.locator('#ig6-report').evaluate(form=>form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));
   await expect(page.locator('#ig6-root .ig6-note[role="status"]')).toHaveText(expected.reportInvalid);
@@ -988,7 +990,7 @@ test('Privacy rolls back unsaved private follow request and retries successfully
  await ready(page);
  await page.evaluate(()=>window.IllyrianI18n.changeLanguage('en'));
  await page.locator('#navbar [data-act="tab"][data-val="explore"]').click();
- await page.locator('#il4-entry [data-il4-entry]').click();
+ await openDiscoverOptions(page);await page.locator('#il4-entry [data-il4-entry]').click();
  await page.locator('#il4-root [data-il4="tab:profiles"]').click();
  const key='illyrian_demo_v17_privacy_map',before=await page.evaluate(k=>localStorage.getItem(k),key);
  await rejectModuleWrites(page,key);
@@ -1006,7 +1008,7 @@ test('Privacy quota failure restores group membership status',async({page})=>{
  await ready(page);
  await page.evaluate(()=>window.IllyrianI18n.changeLanguage('it'));
  await page.locator('#navbar [data-act="tab"][data-val="explore"]').click();
- await page.locator('#il4-entry [data-il4-entry]').click();
+ await openDiscoverOptions(page);await page.locator('#il4-entry [data-il4-entry]').click();
  await page.locator('#il4-root [data-il4="tab:groups"]').click();
  const key='illyrian_demo_v17_privacy_map',before=await page.evaluate(k=>localStorage.getItem(k),key);
  await rejectModuleWrites(page,key);
@@ -1029,7 +1031,7 @@ for(const [locale,labels] of Object.entries({
   await ready(page);
   await page.evaluate(l=>window.IllyrianI18n.changeLanguage(l),locale);
   await page.locator('#navbar [data-act="tab"][data-val="explore"]').click();
-  await page.locator('#il4-entry [data-il4-entry]').click();
+  await openDiscoverOptions(page);await page.locator('#il4-entry [data-il4-entry]').click();
   await page.locator('#il4-root [data-il4="tab:map"]').click();
   const opts=await page.locator('#il4-mapform select[name="kind"]').evaluate(el=>[...el.options].map(x=>({value:x.value,label:x.textContent.trim()})));
   expect(opts).toEqual([{value:'all',label:labels.all},{value:'activity',label:labels.activities},{value:'business',label:labels.business}]);
@@ -1049,7 +1051,7 @@ test('Privacy does not translate user-entered activity title on map',async({page
  });
  await page.evaluate(()=>window.IllyrianI18n.changeLanguage('en'));
  await page.locator('#navbar [data-act="tab"][data-val="explore"]').click();
- await page.locator('#il4-entry [data-il4-entry]').click();
+ await openDiscoverOptions(page);await page.locator('#il4-entry [data-il4-entry]').click();
  await page.locator('#il4-root [data-il4="tab:map"]').click();
  await page.locator('#il4-root .il4-results [data-il4="pin:plan-0"]').click();
  for(const lang of ['en','it','sq']){
@@ -1067,7 +1069,7 @@ for(const [lang,expected] of Object.entries({
   await ready(page);
   await page.evaluate(l=>window.IllyrianI18n.changeLanguage(l),lang);
   await page.locator('#navbar [data-act="tab"][data-val="explore"]').click();
-  await page.locator('#il4-entry [data-il4-entry]').click();
+  await openDiscoverOptions(page);await page.locator('#il4-entry [data-il4-entry]').click();
  await page.locator('#il4-root [data-il4="tab:profiles"]').click();
   await expect(page.locator('#il4-root .il4-head h2')).toHaveText(expected.title);
   await expect(page.locator('#il4-root [data-il4="tab:profiles"]')).toHaveText(expected.profiles);
@@ -1080,7 +1082,7 @@ test('Privacy open map keeps unsubmitted filters and focus on live language swit
  await ready(page);
  await page.evaluate(()=>window.IllyrianI18n.changeLanguage('sq'));
  await page.locator('#navbar [data-act="tab"][data-val="explore"]').click();
- await page.locator('#il4-entry [data-il4-entry]').click();
+ await openDiscoverOptions(page);await page.locator('#il4-entry [data-il4-entry]').click();
  await page.locator('#il4-root [data-il4="tab:map"]').click();
  const form=page.locator('#il4-mapform');
  await form.locator('select[name="city"]').selectOption('Milano');
@@ -1100,7 +1102,7 @@ test('Privacy open map keeps unsubmitted filters and focus on live language swit
 test('Privacy profile and group user-origin fields remain unchanged through locale switches',async({page})=>{
  await ready(page);
  await page.locator('#navbar [data-act="tab"][data-val="explore"]').click();
- await page.locator('#il4-entry [data-il4-entry]').click();
+ await openDiscoverOptions(page);await page.locator('#il4-entry [data-il4-entry]').click();
  await page.locator('#il4-root [data-il4="tab:profiles"]').click();
  await page.locator('#il4-root [data-il4="role:owner"]').click();
  const profile=page.locator('#il4-root .il4-card h4[data-user-content]');
@@ -1125,7 +1127,7 @@ for(const [lang,expectations] of Object.entries({
   await ready(page);
   await page.evaluate(l=>window.IllyrianI18n.changeLanguage(l),lang);
   await page.locator('#navbar [data-act="tab"][data-val="explore"]').click();
-  await page.locator('#il4-entry [data-il4-entry]').click();
+  await openDiscoverOptions(page);await page.locator('#il4-entry [data-il4-entry]').click();
   await page.locator('#il4-root [data-il4="tab:groups"]').click();
   await expect(page.locator('#il4-root h3').first()).toHaveText(expectations.groups);
   await page.locator('#il4-root [data-il4="tab:map"]').click();
@@ -1148,7 +1150,7 @@ test('Direct i18n binding is never overwritten by phrase translation collisions'
  await ready(page);
  await page.evaluate(()=>window.IllyrianI18n.changeLanguage('it'));
  await page.locator('#navbar [data-act="tab"][data-val="explore"]').click();
- await page.locator('#il4-entry [data-il4-entry]').click();
+ await openDiscoverOptions(page);await page.locator('#il4-entry [data-il4-entry]').click();
  await page.locator('#il4-root [data-il4="tab:profiles"]').click();
  await expect(page.locator('#il4-root [data-il4="tab:profiles"]')).toHaveText('Profili');
  await page.evaluate(()=>{
@@ -2000,7 +2002,7 @@ test('visual regression: Plans intro and prototype note follow sq/en/it without 
 test('visual regression: Privacy city All caption localizes, canonical filter value and focus remain stable',async({page})=>{
  await ready(page);
  await page.locator('#navbar [data-act="tab"][data-val="explore"]').click();
- await page.locator('#il4-entry [data-il4-entry]').click();
+ await openDiscoverOptions(page);await page.locator('#il4-entry [data-il4-entry]').click();
  const root=page.locator('#il4-root');
  await root.locator('[data-il4="tab:map"]').click();
  const city=root.locator('#il4-mapform select[name="city"]');
@@ -2021,7 +2023,7 @@ test('visual regression: Privacy city All caption localizes, canonical filter va
 test('Privacy map pin ARIA localization preserves focus and user-origin names across sq/en/it',async({page})=>{
  await ready(page);
  await page.locator('#navbar [data-act="tab"][data-val="explore"]').click();
- await page.locator('#il4-entry [data-il4-entry]').click();
+ await openDiscoverOptions(page);await page.locator('#il4-entry [data-il4-entry]').click();
  const root=page.locator('#il4-root');
  await root.locator('[data-il4="tab:map"]').click();
  const pin=root.locator('.il4-pin[data-il4="pin:m1"]');
@@ -2215,7 +2217,7 @@ test('audit A1-06 map pin ARIA decodes special characters exactly once in all lo
   requests:[],messages:[],attendance:[]
  })),title);
  await page.locator('#navbar [data-act="tab"][data-val="explore"]').click();
- await page.locator('#il4-entry [data-il4-entry]').click();
+ await openDiscoverOptions(page);await page.locator('#il4-entry [data-il4-entry]').click();
  const root=page.locator('#il4-root');
  await root.locator('[data-il4="tab:map"]').click();
  const pin=root.locator('.il4-pin[data-il4="pin:plan-0"]');
@@ -2434,7 +2436,7 @@ for(const locale of ['sq','en','it']){
   await page.addInitScript(()=>localStorage.setItem('illyrian_demo_v17_governance',JSON.stringify({cases:[{id:'unknown-phase1',target:'Historical status fixture',reason:'Test reason',status:'Mbyll'}],appeals:[],audits:[],drafts:[]})));
   await ready(page);await page.evaluate(l=>IllyrianI18n.changeLanguage(l),locale);
   const before=await page.evaluate(()=>localStorage.getItem('illyrian_demo_v17_governance'));
-  await page.locator('#navbar [data-val="explore"]').click();await page.locator('#ig6-entry [data-ig6="open"]').click();
+  await page.locator('#navbar [data-val="explore"]').click();await openDiscoverOptions(page);await page.locator('#ig6-entry [data-ig6="open"]').click();
   await page.locator('#ig6-root [data-ig6="tab:reports"]').click();
   const card=page.locator('#ig6-root article').filter({has:page.getByText('Historical status fixture',{exact:true})});
   await expect(card).toContainText('Mbyll');
@@ -2747,7 +2749,7 @@ test('IA-03 Connections retains unsent nondefault interest after storage quota f
 test('IA-03 Governance preserves unsent report fields and retries once after storage failure',async({page})=>{
  await ready(page);
  await page.locator('#navbar [data-act="tab"][data-val="explore"]').click();
- await page.locator('#ig6-entry [data-ig6="open"]').click();
+ await openDiscoverOptions(page);await page.locator('#ig6-entry [data-ig6="open"]').click();
  await page.locator('#ig6-root [data-ig6="tab:reports"]').click();
  const f=page.locator('#ig6-report'),key='illyrian_demo_v17_governance';
  await f.locator('[name="target"]').fill('Unique unsent report text');
@@ -2850,7 +2852,7 @@ for(const [lang,notice] of Object.entries({
 test('IA-03 Governance quota failure retains keyboard focus and exact report on retry',async({page})=>{
  await ready(page);
  await page.locator('#navbar [data-act="tab"][data-val="explore"]').click();
- await page.locator('#ig6-entry [data-ig6="open"]').click();
+ await openDiscoverOptions(page);await page.locator('#ig6-entry [data-ig6="open"]').click();
  await page.locator('#ig6-root [data-ig6="tab:reports"]').click();
  const form=page.locator('#ig6-report'),key='illyrian_demo_v17_governance';
  await form.locator('[name="target"]').fill('Distinct focused draft');
@@ -3197,7 +3199,7 @@ test('Commerce phase 2 Shop promotion is labelled and opens existing offer',asyn
 
 // Phase 5: one visible decision across local source projections; no real moderation.
 async function safetyPanel(page){
- await page.locator('#navbar [data-act="tab"][data-val="explore"]').click();await page.locator('#ig6-entry [data-ig6="open"]').click();await page.locator('[data-ig6="tab:reports"]').click();
+ await page.locator('#navbar [data-act="tab"][data-val="explore"]').click();await openDiscoverOptions(page);await page.locator('#ig6-entry [data-ig6="open"]').click();await page.locator('[data-ig6="tab:reports"]').click();
 }
 async function safetyDecision(page,card,status='restricted'){
  await page.locator('[data-ig6="role:moderator"]').click();await card.locator('[data-ig6^="review:"]').click();await page.locator('#ig6-decision [name="decision"]').selectOption(status);await page.locator('#ig6-decision [name="note"]').fill('Written local decision for this example');await page.locator('#ig6-decision button').click();
@@ -3237,7 +3239,7 @@ test('Safety phase 5: contextual community profile and comment-thread reports pr
  await ready(page);await page.locator('#screen [data-act="user-profile"]').first().click();await page.locator('#layer [data-act="visitor-options"]').click();const profile=page.locator('#layer [data-ily-report]');await expect(profile).toHaveAttribute('data-report-kind','profile');await profile.click();await page.locator('#ig6-report button').click();await page.keyboard.press('Escape');await expect(profile).toBeFocused();await page.locator('#layer [data-act="v6-openchat"]').click();await page.locator('#v6-msg-input').fill('Keep this private local draft');const chat=page.locator('#layer [data-ily-report]');await chat.click();await page.keyboard.press('Tab');await expect(page.locator('#ig6-root')).not.toContainText('DEMO');await page.keyboard.press('Escape');await expect(page.locator('#v6-msg-input')).toHaveValue('Keep this private local draft');await expect(chat).toBeFocused();await page.keyboard.press('Escape');
  await expect(page.locator('#layer [data-act="v6-openchat"]')).toBeFocused();
  await page.keyboard.press('Escape');
- await page.locator('#navbar [data-val="explore"]').click();await page.locator('[data-act="v11-community-open"][data-id="c1"]').first().click();await page.locator('#layer [data-ily-report]').click();await page.locator('#ig6-report button').click();expect((await teamData(page)).cases.at(-1).targetRef).toEqual({source:'communities',kind:'community',id:'c1'});await page.keyboard.press('Escape');await page.keyboard.press('Escape');await page.locator('#navbar [data-val="home"]').click();await page.locator('#screen [data-act="comments"]').first().click();await page.locator('#layer [data-ily-report]').click();await expect(page.locator('#ig6-report [name="target"]')).not.toHaveValue('');await page.locator('#ig6-report button').click();expect((await teamData(page)).cases.at(-1).targetRef.kind).toBe('commentThread');
+ await page.locator('#navbar [data-val="explore"]').click();await page.locator('.explore-shortcuts [data-val="Komunitete"]').click();await page.locator('[data-act="v11-community-open"][data-id="c1"]').first().click();await page.locator('#layer [data-ily-report]').click();await page.locator('#ig6-report button').click();expect((await teamData(page)).cases.at(-1).targetRef).toEqual({source:'communities',kind:'community',id:'c1'});await page.keyboard.press('Escape');await page.keyboard.press('Escape');await page.locator('#navbar [data-val="home"]').click();await page.locator('#screen [data-act="comments"]').first().click();await page.locator('#layer [data-ily-report]').click();await expect(page.locator('#ig6-report [name="target"]')).not.toHaveValue('');await page.locator('#ig6-report button').click();expect((await teamData(page)).cases.at(-1).targetRef.kind).toBe('commentThread');
 });
 test('Safety phase 5: pending appeal blocks contradictory second decision and visitor cannot decide',async({page})=>{
  await ready(page);await safetyPanel(page);const card=page.locator('[data-case-id="sample-2"]');await expect(card.locator('[data-ig6^="review:"]')).toHaveCount(0);await card.locator('[data-ig6^="appeal:"]').click();await page.locator('#ig6-appeal textarea').fill('One pending appeal for this local example');await page.locator('#ig6-appeal button').click();await page.locator('[data-ig6="tab:reports"]').click();await expect(card.locator('[data-ig6^="appeal:"]')).toBeDisabled();await page.locator('[data-ig6="role:moderator"]').click();await expect(card.locator('[data-ig6^="review:"]')).toBeDisabled();

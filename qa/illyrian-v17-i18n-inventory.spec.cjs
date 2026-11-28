@@ -1,6 +1,7 @@
 // Inventory of legacy UI strings not yet represented in semantic source locale.
 // This generates evidence for translation work; it does NOT pass the localization release gate.
 const {test,expect}=require('@playwright/test');
+const {openDiscoverOptions}=require('./discover-options.cjs');
 const fs=require('node:fs');
 test.use({locale:'sq-AL'});
 test('List untranslated visible UI labels across main views',async({page})=>{
@@ -41,6 +42,7 @@ test('List untranslated visible UI labels across main views',async({page})=>{
  }
  await capture('home');
  await page.locator('#navbar [data-act="tab"][data-val="explore"]').click();await capture('discover');
+ await openDiscoverOptions(page);
  const privacy=page.locator('#il4-entry [data-il4-entry]');
  if(await privacy.isVisible()){
    await privacy.click();await capture('privacy');await page.locator('#il4-root button[data-il4="close"]').click();

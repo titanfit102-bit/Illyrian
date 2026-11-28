@@ -1,6 +1,7 @@
 // Visual review evidence only — screenshots are not a visual-pass certificate.
 // Local demo, fictional data, seven viewport sizes, nine user-facing states including Shop Plus.
 const {test,expect}=require('@playwright/test');
+const {openDiscoverOptions}=require('./discover-options.cjs');
 const sizes=[[320,568],[360,780],[390,844],[430,932],[844,390],[932,430],[1280,800]];
 async function open(page,w,h) {
   await page.setViewportSize({width:w,height:h});
@@ -105,7 +106,7 @@ for(const [w,h] of [[390,844],[844,390]]){
    await plans.locator('button[data-ilp="close"]').click();
 
    await page.locator('#navbar [data-act="tab"][data-val="explore"]').click();
-   await page.locator('#il4-entry [data-il4-entry]').click();
+   await openDiscoverOptions(page);await page.locator('#il4-entry [data-il4-entry]').click();
    const privacy=page.locator('#il4-root');
    await expect(privacy).toBeVisible();
    await screenshot('privacy-dialog');

@@ -1,6 +1,7 @@
 // ILLYRIAN v1.7: real browser coverage for non-Reels modules.
 // Runs against localhost preview only; never submits purchases or posts.
 const {test, expect}=require('@playwright/test');
+const {openDiscoverOptions}=require('./discover-options.cjs');
 const sizes=[[320,568],[360,780],[390,844],[430,932],[844,390],[932,430],[1280,800]];
 
 async function openDemo(page,w,h){
@@ -67,6 +68,7 @@ for(const [w,h] of sizes){
     // Privacy must not cause an extra overlay if opened twice; Governance
     // must return all interactions to the main feed when closed.
     await nav(page,'explore');
+    await openDiscoverOptions(page);
     const privacy=page.locator('#il4-entry [data-il4-entry]');
     await privacy.click();
     await expect(page.locator('#il4-root')).toBeVisible();
@@ -75,7 +77,7 @@ for(const [w,h] of sizes){
     await page.locator('#il4-root button[data-il4="close"]').click();
     await expect(page.locator('#il4-root')).toBeHidden();
     await backgroundActive(page);
-    await page.locator('#ig6-entry [data-ig6="open"]').click();
+    await openDiscoverOptions(page);await page.locator('#ig6-entry [data-ig6="open"]').click();
     await expect(page.locator('#ig6-root')).toBeVisible();
     await backgroundInert(page);
     await page.locator('#ig6-root button[data-ig6="close"]').click();
@@ -259,7 +261,7 @@ test('AUD-02 quota failure keeps unsent Reel draft and retries once',async({page
 
 async function audit03OpenPrivacy(page,section='profiles'){
  await nav(page,'explore');
- await page.locator('#il4-entry [data-il4-entry]').click();
+ await openDiscoverOptions(page);await page.locator('#il4-entry [data-il4-entry]').click();
  const root=page.locator('#il4-root');
  await expect(root).toBeVisible();
  // Explore enters the schematic map by default, not the profile controls.

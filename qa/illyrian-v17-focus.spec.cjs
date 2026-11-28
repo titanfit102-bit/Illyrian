@@ -1,5 +1,6 @@
 // Direct Chromium keyboard navigation: no iframe, no synthetic key dispatch.
 const {test,expect}=require('@playwright/test');
+const {openDiscoverOptions}=require('./discover-options.cjs');
 for(const [w,h] of [[390,844],[844,390],[1280,800]]){
   test('Plans real keyboard focus trap and Escape - '+w+'x'+h,async({page})=>{
     await page.setViewportSize({width:w,height:h});
@@ -187,7 +188,8 @@ for(const [width,height] of [[320,568],[844,390]]){
    }
    if(config.screen==='events')await page.locator('.head [data-act="tab"][data-val="events"]').click();
    else await page.locator('#navbar [data-act="tab"][data-val="explore"]').click();
-   const opener=page.locator(config.open).first();
+   await openDiscoverOptions(page);
+  const opener=page.locator(config.open).first();
    await opener.focus();
    await expect(opener).toBeFocused();
    await opener.click();
@@ -234,6 +236,7 @@ for(const config of [
   await page.evaluate(()=>window.IllyrianI18n.changeLanguage('sq'));
   if(config.tab==='events')await page.locator('.head [data-act="tab"][data-val="events"]').click();
   else await page.locator('#navbar [data-act="tab"][data-val="explore"]').click();
+  await openDiscoverOptions(page);
   const opener=page.locator(config.opener).first();
   await opener.click();
   const dialog=page.locator(config.dialog);
@@ -510,6 +513,7 @@ for(const [width,height] of [[320,568],[844,390]]){
   for(const item of cases){
    if(item.tab==='events')await page.locator('.head [data-act="tab"][data-val="events"]').click();
    else await page.locator('#navbar [data-act="tab"][data-val="explore"]').click();
+   await openDiscoverOptions(page);
    await page.locator(item.entry).first().click();
    const root=page.locator(item.root),panel=root.locator(item.panel);
    await expect(panel,item.name+' modal opens at 200%').toBeVisible();

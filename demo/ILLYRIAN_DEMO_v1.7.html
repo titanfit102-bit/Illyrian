@@ -694,33 +694,6 @@ function exploreCategoryLabel(category){
  return key?socialText(key,category):category;
 }
 
-function exploreSuggestions(){
- const peopleCards=people.slice(0,2).filter(p=>nearActorAllowed(p.id)).map(p=>{
-  const following=state.follows.includes(p.id);
-  const label=socialText(following?'following':'follow',following?'Duke ndjekur':'Ndiq');
-  return `<article class="explore-suggestion">
-   <button type="button" class="explore-suggestion-link" data-act="user-profile" data-id="${esc(p.id)}">
-    <img src="${esc(IMAGES[p.ava])}" alt="" loading="lazy"><span><strong>${esc(p.name)}</strong><small>${esc(p.sub.split(' · ')[0])}</small></span>
-   </button>
-   <button type="button" class="explore-follow" data-act="follow" data-id="${esc(p.id)}" aria-pressed="${following}" aria-label="${esc(label+' '+p.name)}">${following?'✓':'+'}</button>
-  </article>`;
- });
- const communityCards=communities.slice(0,2).map((c,index)=>`<article class="explore-suggestion">
-  <button type="button" class="explore-suggestion-link" data-act="v11-community-open" data-id="${esc(c.id)}">
-   <img src="${index?'./assets/profiles/sample-cafe.webp':'./assets/profiles/sample-coast.webp'}" alt="" loading="lazy"><span><strong>${esc(communityTitle(c))}</strong><small>${esc(c.city)}</small></span>
-  </button></article>`);
- const job=jobs[0];
- const jobCard=job?`<article class="explore-suggestion">
-  <button type="button" class="explore-suggestion-link" data-act="job-detail" data-id="${esc(job.id)}">
-   <img src="./assets/profiles/sample-cover.webp" alt="" loading="lazy"><span><strong>${esc(job.name)}</strong><small>${esc(exploreCategoryLabel('Punë'))}</small></span>
-  </button></article>`:'';
- return `<section class="explore-suggestions" aria-labelledby="explore-suggestions-title" data-i18n-direct>
-  <div class="explore-section-head"><h3 id="explore-suggestions-title">${esc(socialText('suggestionsTitle','Sugjerime për ty'))}</h3>
-  <button type="button" data-act="explore-shortcut" data-val="Të gjitha">${esc(socialText('seeResults','Shiko të gjitha'))} <span aria-hidden="true">→</span></button></div>
-  <div class="explore-suggestion-rail">${peopleCards.join('')}${communityCards.join('')}${jobCard}</div>
- </section>`;
-}
-
 const workTypes=[
  ['all','workAllOffers','Të gjitha ofertat','grid'],['jobs','jobs','Punë','briefcase'],
  ['services','workServices','Shërbime','settings'],['collaboration','workCollaboration','Bashkëpunime','users']
@@ -837,13 +810,10 @@ function v3Explore(){
   ${knownPersonLink(r.profileId,r.owner)}
  </article>`]:[]):[];
 
- const cards=[
-  ['Njerëz','user','peopleHint','Gjej njerëz me interesa të përbashkëta'],
-  ['Komunitete','comment','communitiesHint','Bashkohu me grupe dhe diskutime'],
-  ['Tregu','grid','shopHint','Zbulo dyqane, oferta dhe shërbime'],
-  ['Punë','bookmark','jobsHint','Gjej punë dhe bashkëpunime']
- ];
- const shortcuts=!query&&category==='Të gjitha'?`<div class="explore-shortcuts" data-i18n-direct>${cards.map(([type,icon,key,hint],index)=>`<button type="button" ${type==='Tregu'?'data-ilshop-open="1"':'data-act="explore-shortcut"'} data-val="${esc(type)}"><span class="explore-shortcut-icon explore-accent-${index}">${svg(icon,23)}</span><span><strong>${esc(type==='Tregu'?'Illyrian Shop':exploreCategoryLabel(type))}</strong><small>${esc(socialText(key,hint))}</small></span><span aria-hidden="true">›</span></button>`).join('')}</div>${exploreSuggestions()}`:'';
+ const cards=[['Njerëz','user'],['Komunitete','comment'],['Tregu','grid'],['Punë','bookmark']];
+ const shortcuts=`<div class="explore-shortcuts" data-i18n-direct>${cards.map(([type,icon],index)=>`<button type="button" ${type==='Tregu'?'data-ilshop-open="1"':'data-act="explore-shortcut"'} data-val="${esc(type)}"><span class="explore-shortcut-icon explore-accent-${index}">${svg(icon,23)}</span><strong>${esc(type==='Tregu'?'Illyrian Shop':exploreCategoryLabel(type))}</strong></button>`).join('')}</div>`;
+ const search=`<label class="searchwrap">${svg('search',19)}<input id="finder" aria-label="Kërko në ILLYRIAN" autocomplete="off" placeholder="Kërko në ILLYRIAN..." value="${safeMark(state.search)}"></label>`;
+ if(!query&&category==='Të gjitha')return discoverPage(search,shortcuts);
  const count=directory.length+postCards.length+reelCards.length;
  const sort=category==='Postime'?`<select id="explore-sort" data-i18n-direct aria-label="${esc(socialText('sortPosts','Rendit postimet'))}"><option value="recent"${explorePostOrder==='recent'?' selected':''}>${esc(socialText('newestPosts','Më të fundit'))}</option><option value="liked"${explorePostOrder==='liked'?' selected':''}>${esc(socialText('mostLikedPosts','Më të pëlqyerat'))}</option></select>`:'';
  const media=postCards.length||reelCards.length?`<div class="explore-media">${postCards.join('')}${reelCards.join('')}</div>`:'';
@@ -851,9 +821,8 @@ function v3Explore(){
 
  return `<div class="explore-page">
   ${sectionsTitle('Zbulo komunitetin','Nga përmbajtja te njerëzit, planet dhe mundësitë.')}
-  <label class="searchwrap">${svg('search',19)}<input id="finder" aria-label="Kërko në ILLYRIAN" autocomplete="off" placeholder="Kërko në ILLYRIAN..." value="${safeMark(state.search)}"></label>
+  ${search}
   ${exploreCategoryBar(category)}
-  ${shortcuts}
   <section class="explore-results" aria-labelledby="explore-results-title">
    <div class="directory-status"><h3 id="explore-results-title" tabindex="-1" data-i18n-direct>${count} ${esc(socialText('results','rezultate'))} · ${esc(exploreCategoryLabel(category))}</h3>${sort}</div>
    ${count?(query?listings+media:media+listings):`<div class="empty">Nuk ka rezultate. Provo një emër ose kategori tjetër.</div>`}
@@ -1645,6 +1614,7 @@ function openMainSection(button){
  else if(state.tab!==key)rememberScreen(button);
  else while(screenTrail.at(-1)?.tab===key)screenTrail.pop();
  if(key==='explore'){
+  discoverOrder.length=0;
   state.category='Të gjitha';state.search='';explorePostOrder='recent';
   Object.assign(workView,{type:'all',field:'',city:'',mode:'',schedule:'',saved:false,filters:false});
   Object.assign(communityView,{tab:'all',category:'',showCategories:false});
@@ -1660,6 +1630,10 @@ function syncBackLabels(){
 }
 document.addEventListener('click',e=>{let b=e.target.closest('[data-act]');if(!b)return;const action=b.dataset.act,id=b.dataset.id,v=b.dataset.val;
 if(b.closest('#navbar')){openMainSection(b);return}
+ if(action==='discover-listing'){
+  if(!window.IllyrianShopTargets?.shop?.open('listing',id,'directory'))toast(socialText('workUnavailable','Oferta nuk gjendet.'));
+  return;
+ }
 if(action==='screen-back'){goBackScreen();return}
 if(action==='tab'&&v==='events'&&b.closest('.head,.v17-messages-top')){openCalendar(b);return}
 if(action==='close'&&b.classList.contains('ily-drawer-back')&&!hasVisitorReturn()){
@@ -2015,7 +1989,9 @@ explore=function(){
   :state.v9RecentQueries.map(q=>`<button class="v9-search-chip" type="button" data-act="v9-query" data-val="${esc(q)}">↗ ${esc(q)}</button>`).join('');
  const title=activeSearch?'Kërkim aktiv':'Kërkimet e fundit';
  const recents=`<div class="v9-search-tools"><div class="v9-search-tools-title">${title}</div><div class="v9-search-chips">${chips}</div></div>`;
- return html.replace('<section class="explore-results"',recents+'<section class="explore-results"');
+ return html.includes('class="explore-page discover-page"')
+  ?html.replace('<div class="explore-panel-links">',recents+'<div class="explore-panel-links">')
+  :html.replace('<section class="explore-results"',recents+'<section class="explore-results"');
 };
 const v9BaseModal=modalContent;
 modalContent=function(){
@@ -4167,6 +4143,262 @@ let hasVisitorReturn=()=>false;
   return photo?drawer(photo.title,`<div class="p17-viewer"><img class="p17-viewer-photo" src="${esc(photo.src)}" alt="${esc(photo.title)}"></div>`):'';
  };
 })();
+
+// The preview ranks the existing catalog for this browser session.
+const discoverKinds=['video','event','person','shop','job','reel','community','photo'];
+const discoverKeys={video:'video',event:'activity',person:'person',shop:'shop',job:'job',reel:'reel',community:'community',photo:'photo'};
+const discoverCopy={video:'Video',activity:'Aktivitet',person:'Person',shop:'Shop',job:'Punë',reel:'Reel',community:'Komunitet',photo:'Foto',options:'Opsionet e kërkimit',feed:'Sugjerime për ty',less:'Më pak si kjo',play:'Luaj',pause:'Ndalo'};
+function discoverText(key){return socialText('stream_'+key,discoverCopy[key])}
+function discoverLanding(){return state.tab==='explore'&&state.category==='Të gjitha'&&!state.search.trim()}
+const discoverTopics=new Map(),discoverCities=new Map(),discoverHidden=new Set(),discoverOpened=new Set(),discoverSeen=new Set();
+const discoverPaused=new Set();
+const discoverOrder=[];
+let discoverRows=new Map();
+let discoverGrid=null,discoverVideo=null,discoverObserver;
+const discoverVisible=new Map();
+const discoverDwell=new Map();
+const discoverReducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+function discoverCatalog(){
+ const rows=[];
+ const add=(kind,id,title,meta,image,action,target,topic,options={})=>{
+  if(image)rows.push({key:kind+':'+id,kind,title,meta,image,action,target,topic,...options});
+ };
+ const travel=communities.find(c=>c.id==='c-travel');
+ if(travel)add('video','mountains',socialText('discoverMountains','Në shtigjet e maleve'),communityTitle(travel),'./assets/profiles/sample-mountains.webp','v11-community-open',travel.id,'travel',{clip:'mountains',duration:'0:06'});
+ for(const event of events.filter(e=>state.v8EventStatuses[e.id]!=='cancelled')){
+  add('event',event.id,event.title,event.city+' · '+calendarWhen(event),calendarPhotos[event.tone],'event',event.id,event.tone,{city:event.city,preferred:state.calendarSaved.includes(event.id)});
+ }
+ for(const person of [...people.slice(1),people[0]].filter(p=>nearActorAllowed(p.id))){
+  add('person',person.id,person.name,person.sub.split(' · ')[0],'./assets/profiles/'+person.id+'.webp','user-profile',person.id,person.id==='leon'?'tech':'social',{city:person.sub.split(' · ')[0],preferred:state.follows.includes(person.id)});
+ }
+ for(const listing of window.IllyrianShopTargets?.shop?.listings()||[]){
+  if(listing.kind==='Punë')continue;
+  const image=window.IllyrianShopUI?.imageForListing(listing);
+  if(image)add('shop',listing.id,listing.name,listing.city,image,'discover-listing',listing.id,'shop',{city:listing.city,preferred:window.IllyrianShopUI.isSaved(listing.id)});
+ }
+ for(const job of [...jobs,...shopWorkRows().filter(row=>row.kind==='Punë')]){
+  const image=workFields.some(([id])=>id===job.workField)?'./assets/work/'+job.workField+'.webp':'./assets/work/tech.webp';
+  add('job',job.id,job.name,jobFacts(job).city||job.store,image,'job-detail',job.id,job.workField||'work',{city:job.city,preferred:workSaved(job)});
+ }
+ const reelMedia=[['reel-arta','arta','city'],['reel-leon','sample-coffee','social'],['reel-besa','besa','creative']];
+ reels.forEach((reel,index)=>{
+  if(!nearActorAllowed(reel.profileId))return;
+  const [clip,image,topic]=reelMedia[index];
+  add('reel',reel.id,reel.label,reel.city,'./assets/profiles/'+image+'.webp','open-reels',index,topic,{clip,duration:'0:06',city:reel.city,preferred:state.reelSaved.includes(reel.id)});
+ });
+ for(const community of [...communities].sort((a,b)=>Number(b.id==='c-travel')-Number(a.id==='c-travel'))){
+  add('community',community.id,communityTitle(community),community.city,communityCover(community),'v11-community-open',community.id,community.category,{city:community.city,preferred:state.joinedCommunities.includes(community.id)});
+ }
+ const photoSources={p1:'arta',p2:'sample-cafe',p3:'sample-coast',p4:'dion'};
+ for(const post of allPosts().filter(p=>homePostVisible(p)&&(!p.audience||p.audience==='Publik'||String(p.id).startsWith('my'))).slice(0,18)){
+  const fixture=photoSources[post.id];
+  const image=fixture?'./assets/profiles/'+fixture+'.webp':v5PhotoSrc(post);
+  add('photo',post.id,post.text,post.city,image,'explore-post',post.id,'social',{city:post.city,preferred:state.bookmarks.includes(post.id)});
+ }
+ return new Map(rows.map(row=>[row.key,row]));
+}
+function discoverScores(){
+ const preferred=[...discoverRows.values()].filter(row=>row.preferred);
+ const cityBoost=row=>row.city&&(row.city===state.v9NearCity?1:0)+(discoverCities.get(row.city)||0);
+ return new Map([...discoverRows].map(([key,row])=>[
+  key,(discoverTopics.get(row.topic)||0)+(cityBoost(row)||0)+Math.min(3,preferred.filter(item=>
+   item.topic===row.topic||row.city&&row.city!=='Global'&&item.city===row.city).length)
+ ]));
+}
+function discoverAddBatch(){
+ const scores=discoverScores();
+ const score=row=>scores.get(row.key);
+ const unseen=[...discoverRows.values()].filter(row=>!discoverHidden.has(row.key)&&!discoverOrder.includes(row.key));
+ if(!discoverOrder.length){
+  for(const kind of discoverKinds){
+   const first=unseen.filter(row=>row.kind===kind).sort((a,b)=>score(b)-score(a))[0];
+   if(first)discoverOrder.push(first.key);
+  }
+  return;
+ }
+ const addedKinds=new Map();
+ for(let i=0;i<8;i++){
+  const next=unseen.filter(row=>!discoverOrder.includes(row.key)).sort((a,b)=>
+   score(b)-score(a)+3*((addedKinds.get(a.kind)||0)-(addedKinds.get(b.kind)||0))
+  )[0];
+  if(!next)break;
+  discoverOrder.push(next.key);
+  addedKinds.set(next.kind,(addedKinds.get(next.kind)||0)+1);
+ }
+}
+function discoverFeedback(row,weight){
+ if(!row)return;
+ discoverTopics.set(row.topic,Math.max(-8,Math.min(8,(discoverTopics.get(row.topic)||0)+weight)));
+ if(weight>=2&&row.city&&row.city!=='Global')discoverCities.set(row.city,Math.min(3,(discoverCities.get(row.city)||0)+1));
+}
+function discoverCard(row){
+ const kind=discoverText(discoverKeys[row.kind]),title=esc(row.title),key=esc(row.key);
+ const samePoster=esc(row.image);
+ const media=row.clip?'<video muted playsinline loop preload="none" poster="'+samePoster+'" data-source="./assets/discover/'+row.clip+'.mp4" aria-hidden="true"></video>':'<img src="'+samePoster+'" alt="" loading="lazy" decoding="async">';
+ return '<article class="discover-card" data-rec-id="'+key+'" data-kind="'+row.kind+'">'+media+
+  '<button class="discover-card-target" type="button" data-act="'+row.action+'" data-id="'+esc(row.target)+'"><span class="discover-badge">'+esc(kind)+'</span><span class="discover-caption"><strong data-user-content>'+title+'</strong>'+(row.meta?'<small data-user-content>'+esc(row.meta)+'</small>':'')+'</span></button>'+
+  '<details class="discover-feedback" name="discover-feedback"><summary aria-label="'+esc(discoverText('less')+' · '+row.title)+'">'+svg('more',19)+'</summary><button type="button" data-discover-hide>'+esc(discoverText('less'))+'</button></details>'+
+  (row.clip?'<button type="button" class="discover-play" aria-label="'+esc(discoverText('play')+' · '+row.title)+'" data-discover-play>'+svg('play',21)+'</button><span class="discover-duration" aria-hidden="true">'+row.duration+'</span>':'')+
+  '</article>';
+}
+function discoverPage(search,shortcuts){
+ discoverRows=discoverCatalog();
+ if(!discoverOrder.length)discoverAddBatch();
+ return '<div class="explore-page discover-page"><div class="discover-search">'+search+
+  '<details class="discover-options" data-i18n-direct><summary aria-label="'+esc(discoverText('options'))+'">'+svg('settings',20)+'</summary><div class="discover-options-body">'+
+  exploreCategoryBar('Të gjitha')+'<div class="explore-panel-links"></div></div></details></div>'+shortcuts+
+  '<section class="discover-grid" aria-label="'+esc(discoverText('feed'))+'" data-i18n-direct>'+
+  discoverOrder.filter(key=>discoverRows.has(key)&&!discoverHidden.has(key)).map(key=>discoverCard(discoverRows.get(key))).join('')+
+  '<div class="discover-tail" aria-hidden="true"></div></section></div>';
+}
+function discoverActive(){
+ return discoverGrid?.isConnected&&discoverLanding()&&!state.modal&&!state.story&&!state.reelOpen&&!$('#screen').inert&&!document.hidden;
+}
+function discoverSetVideo(video){
+ if(discoverVideo===video)return;
+ discoverVideo?.pause();
+ discoverVideo=video;
+ if(!video)return;
+ if(!video.src)video.src=video.dataset.source;
+ video.play().catch(()=>{});
+}
+function discoverClearDwell(card){
+ clearTimeout(discoverDwell.get(card));
+ discoverDwell.delete(card);
+}
+function discoverSync(){
+ const active=discoverActive();
+ for(const [card,ratio] of discoverVisible){
+  const key=card.dataset.recId;
+  if(!active||ratio<.55){discoverClearDwell(card);continue}
+  if(discoverSeen.has(key)||discoverDwell.has(card))continue;
+  discoverDwell.set(card,setTimeout(()=>{
+   discoverDwell.delete(card);
+   if(!discoverActive()||!card.isConnected||(discoverVisible.get(card)||0)<.55)return;
+   discoverSeen.add(key);
+   discoverFeedback(discoverRows.get(key),.4);
+  },1800));
+ }
+ if(!active){discoverSetVideo(null);return}
+ const selected=discoverVideo?.closest('.discover-card');
+ if(selected&&discoverVisible.get(selected)>=.55&&!discoverVideo.paused)return;
+ if(discoverReducedMotion.matches){discoverSetVideo(null);return}
+ const view=$('#screen').getBoundingClientRect(),middle=(view.top+view.bottom)/2;
+ const candidates=[...discoverVisible].filter(([card,ratio])=>ratio>=.55&&card.querySelector('video')&&!discoverPaused.has(card.dataset.recId));
+ const distance=card=>Math.abs(card.getBoundingClientRect().top+card.offsetHeight/2-middle);
+ candidates.sort(([a],[b])=>distance(a)-distance(b));
+ discoverSetVideo(candidates[0]?.[0].querySelector('video')||null);
+}
+function discoverAppend(){
+ const tail=discoverGrid?.querySelector('.discover-tail');
+ if(!tail||!discoverActive())return;
+ const previous=discoverOrder.length;
+ discoverRows=discoverCatalog();
+ discoverAddBatch();
+ if(discoverOrder.length===previous){discoverObserver.unobserve(tail);return}
+ tail.insertAdjacentHTML('beforebegin',discoverOrder.slice(previous).map(key=>discoverCard(discoverRows.get(key))).join(''));
+ for(const card of discoverGrid.querySelectorAll('.discover-card'))if(!discoverVisible.has(card)){
+  discoverVisible.set(card,0);discoverObserver.observe(card);
+ }
+ // Tall viewports may still have room after one batch.
+ discoverObserver.unobserve(tail);
+ discoverObserver.observe(tail);
+}
+function discoverMount(){
+ const grid=$('#screen .discover-grid');
+ if(discoverGrid===grid){discoverSync();return}
+ discoverObserver?.disconnect();
+ discoverSetVideo(null);
+ for(const card of discoverDwell.keys())discoverClearDwell(card);
+ discoverVisible.clear();
+ discoverGrid=grid;
+ if(!grid)return;
+ discoverObserver=new IntersectionObserver(entries=>{
+  let append=false;
+  for(const entry of entries){
+   if(entry.target.classList.contains('discover-tail'))append=entry.isIntersecting;
+   else if(entry.target.isConnected)discoverVisible.set(entry.target,entry.intersectionRatio);
+  }
+  if(append)discoverAppend();
+  discoverSync();
+ },{root:$('#screen'),rootMargin:'0px 0px 12px 0px',threshold:[0,.55]});
+ for(const node of grid.children){if(node.matches('.discover-card'))discoverVisible.set(node,0);discoverObserver.observe(node)}
+}
+const discoverScreen=$('#screen');
+new MutationObserver(discoverMount).observe(discoverScreen,{childList:true,attributes:true,attributeFilter:['inert']});
+document.addEventListener('visibilitychange',discoverSync);
+discoverReducedMotion.addEventListener('change',()=>{discoverSetVideo(null);discoverSync()});
+for(const name of ['play','pause'])document.addEventListener(name,event=>{
+ const card=event.target.closest?.('.discover-card'),button=card?.querySelector('[data-discover-play]');
+ if(!button)return;
+ const row=discoverRows.get(card.dataset.recId);
+ if(!row)return;
+ button.setAttribute('aria-label',discoverText(event.target.paused?'play':'pause')+' · '+row.title);
+ button.innerHTML=event.target.paused?svg('play',21):'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg>';
+},true);
+window.addEventListener('illyrian:language-changed',()=>{
+ const page=$('#screen .discover-page');
+ if(!page)return;
+ page.querySelector('.discover-options > summary').setAttribute('aria-label',discoverText('options'));
+ page.querySelector('.discover-grid').setAttribute('aria-label',discoverText('feed'));
+ for(const button of page.querySelectorAll('.explore-shortcuts > button')){
+  button.querySelector('strong').textContent=button.dataset.val==='Tregu'?'Illyrian Shop':exploreCategoryLabel(button.dataset.val);
+ }
+ discoverRows=discoverCatalog();
+ for(const card of page.querySelectorAll('.discover-card')){
+  const row=discoverRows.get(card.dataset.recId);
+  if(!row)continue;
+  card.querySelector('.discover-badge').textContent=discoverText(discoverKeys[row.kind]);
+  if(row.kind==='video')card.querySelector('.discover-caption strong').textContent=row.title;
+  if(row.kind==='event')card.querySelector('.discover-caption small').textContent=row.meta;
+  card.querySelector('.discover-feedback > summary').setAttribute('aria-label',discoverText('less')+' · '+row.title);
+  card.querySelector('[data-discover-hide]').textContent=discoverText('less');
+  const video=card.querySelector('video');
+  if(video)card.querySelector('[data-discover-play]').setAttribute('aria-label',discoverText(video.paused?'play':'pause')+' · '+row.title);
+ }
+});
+document.addEventListener('keydown',event=>{
+ if(event.key!=='Escape'||!discoverActive())return;
+ const menu=event.target.closest?.('details:is(.discover-options,.discover-feedback)[open]');
+ if(!menu)return;
+ event.preventDefault();event.stopImmediatePropagation();
+ menu.open=false;
+ menu.querySelector('summary').focus({preventScroll:true});
+},true);
+document.addEventListener('click',event=>{
+ const card=event.target.closest?.('.discover-card');
+ if(!card)return;
+ const key=card.dataset.recId,row=discoverRows.get(key);
+ if(event.target.closest('[data-discover-hide]')){
+  discoverHidden.add(key);
+  discoverFeedback(row,-3);
+  discoverClearDwell(card);
+  discoverObserver.unobserve(card);
+  discoverVisible.delete(card);
+  const next=card.nextElementSibling?.querySelector('.discover-card-target')||card.previousElementSibling?.querySelector('.discover-card-target')||$('#finder');
+  card.remove();
+  next.focus({preventScroll:true});
+  discoverSync();
+  const tail=discoverGrid.querySelector('.discover-tail');
+  if(tail.getBoundingClientRect().top<discoverScreen.getBoundingClientRect().bottom)discoverAppend();
+  return;
+ }
+ if(event.target.closest('[data-discover-play]')){
+  const video=card.querySelector('video');
+  if(video===discoverVideo&&!video.paused){
+   discoverPaused.add(key);discoverSetVideo(null);
+  }else{
+   discoverPaused.delete(key);
+   if(video===discoverVideo)discoverVideo=null;
+   discoverSetVideo(video);
+  }
+  return;
+ }
+ if(event.target.closest('.discover-card-target')&&!discoverOpened.has(key)){
+  discoverOpened.add(key);
+  discoverFeedback(row,2);
+ }
+},true);
 
 const backEntry='illyrianV17Back';
 const backInterval=3000;

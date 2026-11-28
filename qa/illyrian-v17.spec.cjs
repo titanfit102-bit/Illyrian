@@ -2,6 +2,7 @@
 // Run against localhost only. No credentials, posting, purchases or external writes.
 // Existing manual QA is intentionally NOT replaced by these targeted smoke tests.
 const { test, expect } = require('@playwright/test');
+const {openDiscoverOptions}=require('./discover-options.cjs');
 
 const sizes = [
   [320,568], [360,780], [390,844], [430,932],
@@ -693,6 +694,7 @@ test('Jobs and communities stay reachable from Explore',async({page})=>{
  await openDemo(page,390,844);
  await page.locator('#navbar [data-val="explore"]').click();
  for(const category of ['Punë','Komunitete']){
+  await openDiscoverOptions(page);
   const filter=page.locator('#screen .explore-categories [data-val="'+category+'"]');
   await filter.click();
   await expect(filter).toHaveAttribute('aria-pressed','true');
@@ -857,6 +859,7 @@ for(const [lang,postsText,aboutText,followingText,followText,blockText,unblockTe
  await page.addInitScript(locale=>localStorage.setItem('illyrian_demo_ui_language_v1',locale),lang);
  await openDemo(page,390,844);
  await page.locator('#navbar [data-val="explore"]').click();
+ await page.locator('.explore-shortcuts [data-val="Njerëz"]').click();
  await page.locator('#screen [data-act="user-profile"][data-id="arta"]').first().click();
  const posts=page.locator('#layer [data-act="v11-person-tab"][data-val="posts"]');
  const about=page.locator('#layer [data-act="v11-person-tab"][data-val="about"]');
@@ -889,6 +892,7 @@ test('Person profile live language change preserves focus, read-only core and bl
  await page.addInitScript(()=>localStorage.setItem('illyrian_demo_ui_language_v1','sq'));
  await openDemo(page,390,844);
  await page.locator('#navbar [data-val="explore"]').click();
+ await page.locator('.explore-shortcuts [data-val="Njerëz"]').click();
  await page.locator('#screen [data-act="user-profile"][data-id="arta"]').first().click();
  const posts=page.locator('#layer [data-act="v11-person-tab"][data-val="posts"]');
  const about=page.locator('#layer [data-act="v11-person-tab"][data-val="about"]');
@@ -1029,6 +1033,7 @@ test('Discover search accessible name follows sq-en-it while keeping focus and t
 test('Person profile tabs retain keyboard focus and active state without writing core storage',async({page})=>{
  await openDemo(page,390,844);
  await page.locator('#navbar [data-val="explore"]').click();
+ await page.locator('.explore-shortcuts [data-val="Njerëz"]').click();
  await page.locator('#screen [data-act="user-profile"][data-id="arta"]').first().click();
  const posts=page.locator('#layer [data-act="v11-person-tab"][data-val="posts"]');
  const about=page.locator('#layer [data-act="v11-person-tab"][data-val="about"]');
@@ -1046,6 +1051,7 @@ test('Person profile tabs retain keyboard focus and active state without writing
 test('Person follow keeps focus and correctly announces persisted on-off state',async({page})=>{
  await openDemo(page,390,844);
  await page.locator('#navbar [data-val="explore"]').click();
+ await page.locator('.explore-shortcuts [data-val="Njerëz"]').click();
  await page.locator('#screen [data-act="user-profile"][data-id="arta"]').first().click();
  const follow=page.locator('#layer [data-act="v11-person-follow"][data-id="arta"]');
  await expect(follow).toHaveAttribute('aria-pressed','true');
@@ -1069,6 +1075,7 @@ for(const [lang,hidden] of [
  await openDemo(page,390,844);
  const before=await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'));
  await page.locator('#navbar [data-val="explore"]').click();
+ await page.locator('.explore-shortcuts [data-val="Njerëz"]').click();
  await page.locator('#screen [data-act="user-profile"][data-id="arta"]').first().click();
  const posts=page.locator('#layer .v11-person-post');
  const unblock=page.locator('#layer [data-act="v8-toggle-block"][data-id="arta"]');
@@ -1085,6 +1092,7 @@ for(const [lang,hidden] of [
  await expect(posts).toHaveCount(0);
  await page.reload({waitUntil:'load'});
  await page.locator('#navbar [data-val="explore"]').click();
+ await page.locator('.explore-shortcuts [data-val="Njerëz"]').click();
  await page.locator('#screen [data-act="user-profile"][data-id="arta"]').first().click();
  await expect(posts).toHaveCount(0);
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('illyrian_demo_v09_state')).blocked)).toContain('arta');
@@ -1097,6 +1105,7 @@ for(const [lang,muteLabel,unmuteLabel] of [
  await page.addInitScript(locale=>localStorage.setItem('illyrian_demo_ui_language_v1',locale),lang);
  await openDemo(page,390,844);
  await page.locator('#navbar [data-val="explore"]').click();
+ await page.locator('.explore-shortcuts [data-val="Njerëz"]').click();
  await page.locator('#screen [data-act="user-profile"][data-id="arta"]').first().click();
  const mute=page.locator('#layer [data-act="v8-toggle-mute"][data-id="arta"]');
  await page.locator('#layer [data-act="visitor-options"]').click();
@@ -1110,6 +1119,7 @@ test('Muted profile remains viewable; mute action retains keyboard focus',async(
  await page.addInitScript(()=>localStorage.setItem('illyrian_demo_v09_state',JSON.stringify({muted:['arta']})));
  await openDemo(page,390,844);
  await page.locator('#navbar [data-val="explore"]').click();
+ await page.locator('.explore-shortcuts [data-val="Njerëz"]').click();
  await page.locator('#screen [data-act="user-profile"][data-id="arta"]').first().click();
  await expect(page.locator('#layer .v11-person-post')).toHaveCount(1);
  const mute=page.locator('#layer [data-act="v8-toggle-mute"][data-id="arta"]');
@@ -1121,6 +1131,7 @@ test('Muted profile remains viewable; mute action retains keyboard focus',async(
 test('Friend profile portraits, photo covers and biographies are consistent',async({page})=>{
  await openDemo(page,390,844);
  await page.locator('#navbar [data-val="explore"]').click();
+ await page.locator('.explore-shortcuts [data-val="Njerëz"]').click();
  for(const name of ['arta','leon','besa','dion']){
   await page.locator('#screen [data-act="user-profile"][data-id="'+name+'"]').first().click();
   const detail=page.locator('#layer .v11-person-hero');
@@ -1137,6 +1148,7 @@ test('Friend profile portraits, photo covers and biographies are consistent',asy
 test('Visitor profiles share the owner layout and open their own photos for every demo person',async({page})=>{
  await openDemo(page,390,844);
  await page.locator('#navbar [data-val="explore"]').click();
+ await page.locator('.explore-shortcuts [data-val="Njerëz"]').click();
  for(const id of ['arta','leon','besa','dion','elira']){
   await page.locator(`#screen [data-act="user-profile"][data-id="${id}"]`).first().click();
   const visitor=page.locator('#layer .p17-profile.p17-visitor');
@@ -1227,6 +1239,7 @@ test('Custom owner photo or preset never changes another person portrait',async(
   await expect(page.locator('#screen > .stories .story-btn').nth(idx).locator('img')).toHaveAttribute('src','./assets/profiles/'+name+'.webp');
  }
  await page.locator('#navbar [data-val="explore"]').click();
+ await page.locator('.explore-shortcuts [data-val="Njerëz"]').click();
  await page.locator('#screen [data-act="user-profile"][data-id="arta"]').first().click();
  await expect(page.locator('#layer .v11-person-avatar')).toHaveAttribute('src','./assets/profiles/arta.webp');
  await expect(page.locator('#layer .v11-person-avatar')).not.toHaveAttribute('src',newPortrait);
@@ -1488,8 +1501,8 @@ for(const lang of ['sq','en','it'])test('Profile omits management and privacy bl
  await expect(page.locator('#screen .p17-profile')).toBeVisible();
  await expect(page.locator('#screen #ig6-entry,#screen #il4-entry')).toHaveCount(0);
  await page.locator('#navbar [data-val="explore"]').click();
- await page.locator('#ig6-entry [data-ig6="open"]').click();await expect(page.locator('#ig6-root')).toBeVisible();await page.keyboard.press('Escape');
- await page.locator('#il4-entry [data-il4-entry]').click();await expect(page.locator('#il4-root')).toBeVisible();await page.keyboard.press('Escape');
+ await openDiscoverOptions(page);await page.locator('#ig6-entry [data-ig6="open"]').click();await expect(page.locator('#ig6-root')).toBeVisible();await page.keyboard.press('Escape');
+ await openDiscoverOptions(page);await page.locator('#il4-entry [data-il4-entry]').click();await expect(page.locator('#il4-root')).toBeVisible();await page.keyboard.press('Escape');
  await page.locator('#navbar [data-val="profile"]').click();await expect(page.locator('#screen #ig6-entry,#screen #il4-entry')).toHaveCount(0);
  expect(await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'))).toBe(before);
 });
@@ -1960,6 +1973,7 @@ for(const [locale,joined,left] of [
 test('Community discussion posts keep seeded fixtures visible before block or mute',async({page})=>{
  await openDemo(page,390,844);
  await page.locator('#navbar [data-val="explore"]').click();
+ await page.locator('.explore-shortcuts [data-val="Komunitete"]').click();
  await page.locator('#screen [data-act="v11-community-open"][data-id="c2"]').first().click();
  await page.locator('#layer [data-act="v11-community-tab"][data-val="posts"]').click();
  await expect(page.locator('#layer .post [data-act="postmore"][data-id="p1"]')).toHaveCount(1);
@@ -1975,6 +1989,7 @@ test('Community discussion posts hide blocked and muted actors but keep own same
  await openDemo(page,390,844);
  const before=await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'));
  await page.locator('#navbar [data-val="explore"]').click();
+ await page.locator('.explore-shortcuts [data-val="Komunitete"]').click();
  await page.locator('#screen [data-act="v11-community-open"][data-id="c2"]').first().click();
  await page.locator('#layer [data-act="v11-community-tab"][data-val="posts"]').click();
  await expect(page.locator('#layer .post [data-act="postmore"][data-id="p1"]')).toHaveCount(0);
@@ -1989,6 +2004,7 @@ for(const [locale,label] of [['sq','KOMUNITET'],['en','COMMUNITY'],['it','COMUNI
  await page.addInitScript(lang=>localStorage.setItem('illyrian_demo_ui_language_v1',lang),locale);
  await openDemo(page,390,844);
  await page.locator('#navbar [data-val="explore"]').click();
+ await page.locator('.explore-shortcuts [data-val="Komunitete"]').click();
  await page.locator('#screen [data-act="v11-community-open"][data-id="c2"]').first().click();
  const labelNode=page.locator('#layer .v11-community-hero small');
  await expect(labelNode).toHaveText(label);
@@ -2712,6 +2728,7 @@ test('Page back returns through Explore sections and back to the originating tab
  await page.locator('.explore-shortcuts [data-val="Komunitete"]').click();
  await expect(back).toBeVisible({timeout:1500});
  await page.locator('#finder').fill('udhetime');
+ await openDiscoverOptions(page);
  await page.locator('.explore-categories [data-val="Punë"]').click();
  await expect(page.locator('.work-board')).toBeVisible();
  await back.click();
@@ -2977,17 +2994,75 @@ test('Work services share Marketplace favorites and posting opens the matching f
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('illyrian_demo_v17_shop')).saved)).toContain('s1');
 });
 
+test('Zbulo mixes recommendations, plays a single local clip, and appends unique cards',async({page})=>{
+ await openDemo(page,390,844);
+ await page.locator('#navbar [data-val="explore"]').click();
+ const screen=page.locator('#screen');
+ const feed=screen.locator('.discover-grid');
+ await expect(feed).toBeVisible();
+ await expect(screen.locator('.explore-shortcuts button')).toHaveCount(4);
+ const types=await feed.locator('article').evaluateAll(cards=>cards.map(card=>card.dataset.kind));
+ expect(new Set(types)).toEqual(new Set(['video','event','person','shop','job','reel','community','photo']));
+ await expect.poll(()=>feed.locator('video').evaluateAll(videos=>videos.filter(video=>!video.paused&&video.currentTime>0).length)).toBe(1);
+ const before=await feed.locator('article').count();
+ await screen.evaluate(el=>{el.scrollTop=el.scrollHeight});
+ await expect.poll(()=>feed.locator('article').count()).toBeGreaterThan(before);
+ const ids=await feed.locator('article').evaluateAll(cards=>cards.map(card=>card.dataset.recId));
+ expect(new Set(ids).size).toBe(ids.length);
+ await expect(screen.locator('.directory-status')).toHaveCount(0);
+});
+
+test('Zbulo restores the card position and applies feedback without saving tracking data',async({page})=>{
+ await openDemo(page,390,844);
+ await page.locator('#navbar [data-val="explore"]').click();
+ const screen=page.locator('#screen');
+ const cards=screen.locator('.discover-grid article');
+ const card=screen.locator('[data-rec-id="event:e1"]');
+ const target=card.locator('.discover-card-target');
+ await target.scrollIntoViewIfNeeded();
+ const before=await screen.evaluate(el=>el.scrollTop);
+ const storage=await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'));
+ await target.click();
+ await expect(page.locator('#layer .modal')).toContainText('Futboll me shqiptarët');
+ await page.keyboard.press('Escape');
+ await expect(target).toBeFocused();
+ expect(await screen.evaluate(el=>el.scrollTop)).toBe(before);
+ const key=await card.getAttribute('data-rec-id');
+ await card.locator('summary').click();
+ await card.locator('[data-discover-hide]').click();
+ await expect(card).toHaveCount(0);
+ await page.locator('#navbar [data-val="explore"]').click();
+ await expect(card).toHaveCount(0);
+ expect(await cards.evaluateAll((rows,id)=>rows.some(row=>row.dataset.recId===id),key)).toBe(false);
+ expect(await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'))).toBe(storage);
+});
+
+test('Zbulo respects reduced motion and updates stream labels on a live language change',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await openDemo(page,320,568);
+ await page.locator('#navbar [data-val="explore"]').click();
+ const grid=page.locator('.discover-grid'),video=grid.locator('video').first();
+ await expect(video).toBeVisible();
+ await expect(video).not.toHaveAttribute('src',/.+/);
+ await page.evaluate(()=>window.IllyrianI18n.changeLanguage('it'));
+ await expect(grid).toHaveAccessibleName('Per te');
+ await expect(page.locator('.discover-options > summary')).toHaveAccessibleName('Opzioni di ricerca');
+ await grid.locator('[data-discover-play]').first().click();
+ await expect.poll(()=>video.evaluate(el=>el.paused)).toBe(false);
+ await page.locator('#navbar [data-val="home"]').click();
+ await expect(grid).toHaveCount(0);
+});
+
 test('Explore discovery connects shortcuts, suggestions and content to existing actions',async({page})=>{
  await openDemo(page,390,844);
  await page.locator('#navbar [data-val="explore"]').click();
  const screen=page.locator('#screen');
- const suggestions=screen.locator('.explore-suggestions');
+ const suggestions=screen.locator('.discover-grid');
  await expect(suggestions).toBeVisible();
- const follow=suggestions.locator('[data-act="follow"][data-id="arta"]');
- const wasFollowing=await follow.getAttribute('aria-pressed');
- await follow.click();
- await expect(follow).toHaveAttribute('aria-pressed',wasFollowing==='true'?'false':'true');
- await suggestions.locator('[data-act="v11-community-open"]').first().click();
+ await suggestions.locator('[data-kind="person"] .discover-card-target').first().click();
+ await expect(page.locator('#layer [data-act="v11-person-follow"]')).toBeVisible();
+ await page.keyboard.press('Escape');
+ await suggestions.locator('[data-kind="community"] .discover-card-target').first().click();
  await expect(page.locator('#layer [data-act="v11-community-toggle"]').first()).toBeVisible();
  await page.keyboard.press('Escape');
  await screen.locator('.explore-shortcuts [data-val="Punë"]').click();
@@ -3010,6 +3085,7 @@ test('Explore post results count the visible cards and reuse the post viewer',as
  await openDemo(page,320,720);
  await page.locator('#navbar [data-val="explore"]').click();
  const screen=page.locator('#screen');
+ await openDiscoverOptions(page);
  await screen.locator('.explore-categories [data-val="Postime"]').click();
  await screen.locator('#explore-sort').selectOption('liked');
  await expect(screen.locator('#explore-sort')).toHaveValue('liked');
@@ -3072,6 +3148,7 @@ test('Explore audit: recent query quota failure preserves input and retries once
  await finder.press('Enter');
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('illyrian_demo_v09_state')).v9RecentQueries)).toEqual(['Leon']);
  await page.reload({waitUntil:'load'});await page.locator('#navbar [data-val="explore"]').click();
+ await openDiscoverOptions(page);
  await expect(page.locator('#screen [data-act="v9-query"][data-val="Leon"]')).toBeVisible();
 });
 
@@ -3489,6 +3566,8 @@ test('Alumni preference keeps the checkbox and draft on quota or stale writes, t
  await page.evaluate(()=>window.IllyrianI18n.changeLanguage('sq'));
  const openAlumni=async()=>{
   await page.locator('#navbar [data-val="explore"]').click();
+  await openDiscoverOptions(page);
+  await page.locator('.explore-categories [data-val="Alumni"]').click();
   await page.locator('#screen [data-act="alumni-info"]').first().click();
   await expect(page.locator('#layer #alumni-flag')).toBeVisible();
  };
