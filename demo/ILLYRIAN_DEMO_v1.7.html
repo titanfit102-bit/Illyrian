@@ -784,7 +784,92 @@ function workBoard(){
 }
 
 const exploreCategoryBar=category=>`<div class="filters explore-categories" aria-label="${esc(socialText('searchCategories','Kategoritë e kërkimit'))}" role="group" data-i18n-direct>${exploreCategories.map(([type])=>`<button type="button" class="pill ${category===type?'active':''}" data-act="category" data-val="${esc(type)}" aria-pressed="${category===type}">${esc(exploreCategoryLabel(type))}</button>`).join('')}</div>`;
+// The preview uses public, fictional graph edges. The current browser contributes
+// only its existing follows, joined communities and chosen city.
+const peopleGroups={
+ arta:['c-tirana','c2','c-travel'],
+ leon:['c1','c-tech'],
+ besa:['c3','c-travel'],
+ dion:['c-fitness'],
+ elira:['c-tirana','c2','c-tech']
+};
+const peopleLinks=[
+ ['arta','leon'],['dion','leon'],['arta','elira'],['dion','elira'],['arta','besa'],['leon','besa']
+];
+const peopleFilters=[['for-you','personSuggestForYou'],['near','personSuggestNear'],['groups','personSuggestGroups']];
+const peopleView={filter:'for-you'};
+const peopleHidden=new Set(),peopleLess=new Map();
+const peopleNormalize=value=>String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('sq');
+const peopleText=(key,vars={})=>window.IllyrianI18n?.t('discover:personSuggest'+key,vars)||({
+ Title:'Sugjerime për ty', Search:'Kërko njerëz në ILLYRIAN…', City:'Qyteti',
+ CityReason:'Në qytetin tënd', GroupReason:'Jeni të dy te '+(vars.name||''),
+ MutualOne:'Keni 1 lidhje të përbashkët', MutualMany:'Keni '+vars.count+' lidhje të përbashkëta',
+ Options:'Opsione për '+(vars.name||''), Less:'Më pak si kjo',
+ NearEmpty:'Nuk ka sugjerime në këtë qytet. Provo një qytet tjetër.',
+ GroupsEmpty:'Sugjerimet nga komunitetet shfaqen kur ndani një grup.',
+ Empty:'Nuk ka sugjerime për momentin.', SearchEmpty:'Nuk ka sugjerime që përputhen me kërkimin.'
+}[key]||'');
+function peopleSuggestion(person){
+ const city=v11PeopleDetails[person.id].city;
+ const local=city===state.v9NearCity;
+ const groupIds=peopleGroups[person.id]||[];
+ const group=communities.find(c=>groupIds.includes(c.id)&&state.joinedCommunities.includes(c.id));
+ const mutual=peopleLinks.reduce((count,[a,b])=>{
+  const friend=a===person.id?b:b===person.id?a:null;
+  return count+Number(friend!==null&&state.follows.includes(friend)&&nearActorAllowed(friend));
+ },0);
+ const groupKey=group?'group:'+group.id:null;
+ const localKey=local?'city:'+city:null;
+ const affinity=[groupKey,mutual?'mutual':null,localKey].filter(Boolean);
+ const reason=peopleView.filter==='near'?localKey:affinity[0];
+ const score=affinity.length*4+Number(Boolean(group))*2+Math.min(2,mutual)-(peopleLess.get(reason)||0);
+ return {person,city,local,group,mutual,reason,score};
+}
+function peopleCard(row){
+ const {person,city,group,mutual,reason}=row,id=esc(person.id),name=esc(person.name);
+ const followed=state.follows.includes(person.id);
+ const reasonText=reason.startsWith('group:')?peopleText('GroupReason',{name:communityTitle(group)}):
+  reason==='mutual'?peopleText(mutual===1?'MutualOne':'MutualMany',{count:mutual}):peopleText('CityReason');
+ const icon=reason.startsWith('group:')?'users':reason==='mutual'?'user':'pin';
+ return `<article class="people-card" data-person="${id}" data-i18n-direct>
+  <button class="people-card-profile" type="button" data-act="user-profile" data-id="${id}">
+   <img src="./assets/profiles/${id}.webp" alt="" loading="lazy" decoding="async">
+   <span class="people-card-copy"><strong data-user-content>${name}</strong><small data-user-content>${esc(city)}</small>
+    <span class="people-reason">${svg(icon,15)} ${esc(reasonText)}</span></span>
+  </button>
+  <div class="people-card-actions">
+   <details class="people-feedback" name="people-feedback"><summary aria-label="${esc(peopleText('Options',{name:person.name}))}">${svg('more',19)}</summary>
+    <button type="button" data-act="people-less" data-id="${id}">${esc(peopleText('Less'))}</button>
+   </details>
+   <button class="people-follow" type="button" data-act="follow" data-id="${id}" aria-pressed="${followed}">${esc(socialText(followed?'following':'follow',followed?'Duke ndjekur':'Ndiq'))}</button>
+  </div>
+ </article>`;
+}
+function peopleBoard(){
+ const search=peopleNormalize(state.search.trim());
+ const list=people.filter(person=>nearActorAllowed(person.id)&&!peopleHidden.has(person.id))
+  .map(peopleSuggestion).filter(row=>row.reason&&
+   (peopleView.filter!=='groups'||row.group)&&
+   peopleNormalize(row.person.name+' '+row.city).includes(search))
+  .sort((a,b)=>b.score-a.score);
+ const empty=search?'SearchEmpty':peopleView.filter==='near'?'NearEmpty':peopleView.filter==='groups'?'GroupsEmpty':'Empty';
+ const cityOptions=window.IllyrianNearby.cities.map(city=>`<option value="${esc(city)}"${city===state.v9NearCity?' selected':''}>${esc(city)}</option>`).join('');
+ return `<div class="explore-page people-board">
+  <h2 id="people-board-title" class="sr-only" tabindex="-1" data-i18n-direct>${esc(socialText('people','Njerëz'))}</h2>
+  <label class="searchwrap" data-i18n-direct>${svg('search',19)}<input id="finder" type="search" autocomplete="off" aria-label="${esc(peopleText('Search'))}" placeholder="${esc(peopleText('Search'))}" value="${esc(state.search)}"></label>
+  <div class="people-filters" role="group" aria-label="${esc(socialText('searchCategories','Kategoritë e kërkimit'))}" data-i18n-direct>
+   ${peopleFilters.map(([filter,key],i)=>`<button type="button" data-act="people-filter" data-val="${filter}" aria-pressed="${peopleView.filter===filter}">${esc(socialText(key,['Për ty','Afër teje','Në komunitetet e tua'][i]))}</button>`).join('')}
+  </div>
+  <label class="people-city" data-i18n-direct><span>${svg('pin',16)} ${esc(peopleText('City'))}</span><select id="v9-near-city">${cityOptions}</select></label>
+  <section class="people-results" aria-label="${esc(peopleText('Title'))}" data-i18n-direct>
+   ${list.length?list.map(peopleCard).join(''):`<p class="people-empty" role="status">${esc(peopleText(empty))}</p>`}
+  </section>
+  <div class="explore-panel-links" hidden></div>
+ </div>`;
+}
+
 function v3Explore(){
+ if(state.category==='Njerëz')return peopleBoard();
  if(state.category==='Punë')return workBoard();
  if(state.category==='Komunitete')return communityBoard();
  const query=state.search.trim().toLocaleLowerCase('sq');
@@ -1564,7 +1649,7 @@ function rememberScreen(opener){
  const focus=opener?.closest('#navbar')?null:opener?.dataset;
  screenTrail.push({
   tab:state.tab,modal:state.modal,category:state.category,query:state.search,
-  work:{...workView},community:{...communityView},sort:explorePostOrder,
+  work:{...workView},community:{...communityView},peopleFilter:peopleView.filter,sort:explorePostOrder,
   scroll:$('#screen').scrollTop,focus:focus&&{act:focus.act,val:focus.val,id:focus.id}
  });
  if(screenTrail.length>16)screenTrail.shift();
@@ -1584,7 +1669,7 @@ function goBackScreen(){
  if(!from){tab('home',true);$('#navbar [data-val="home"]')?.focus({preventScroll:true});return}
  state.tab=from.tab;state.modal=from.modal;state.story=0;state.reelOpen=false;
  state.category=from.category;state.search=from.query;
- Object.assign(workView,from.work);Object.assign(communityView,from.community);explorePostOrder=from.sort;
+ Object.assign(workView,from.work);Object.assign(communityView,from.community);peopleView.filter=from.peopleFilter;explorePostOrder=from.sort;
  render();
  $('#screen').scrollTop=from.scroll;
  const scope=state.modal?$('#layer'):$('#phone');
@@ -1614,7 +1699,7 @@ function openMainSection(button){
  else if(state.tab!==key)rememberScreen(button);
  else while(screenTrail.at(-1)?.tab===key)screenTrail.pop();
  if(key==='explore'){
-  discoverOrder.length=0;
+  discoverOrder.length=0;peopleView.filter='for-you';
   state.category='Të gjitha';state.search='';explorePostOrder='recent';
   Object.assign(workView,{type:'all',field:'',city:'',mode:'',schedule:'',saved:false,filters:false});
   Object.assign(communityView,{tab:'all',category:'',showCategories:false});
@@ -1651,9 +1736,29 @@ if(action==='story'){state.reelOpen=false;state.story=Number(v);render({scroll:t
 if(action==='closeStory'){close();return}
 if(action==='nextStory'||action==='prevStory'){state.story=action==='nextStory'?state.story===4?1:state.story+1:state.story===1?4:state.story-1;render({scroll:true});return}
 if(action==='feed'){state.feed=v;render({scroll:true});return}
+if(action==='people-filter'&&state.tab==='explore'&&state.category==='Njerëz'){
+ if(!peopleFilters.some(([id])=>id===v))return;
+ peopleView.filter=v;
+ render({scroll:true});
+ $('.people-filters [aria-pressed="true"]')?.focus({preventScroll:true});
+ return;
+}
+if(action==='people-less'&&state.tab==='explore'&&state.category==='Njerëz'){
+ const person=people.find(person=>person.id===id);
+ if(!person||!nearActorAllowed(id))return;
+ const {reason}=peopleSuggestion(person);
+ if(!reason)return;
+ peopleHidden.add(id);
+ peopleLess.set(reason,(peopleLess.get(reason)||0)+1);
+ render({scroll:true});
+ ($('.people-card-profile')||$('#finder'))?.focus({preventScroll:true});
+ return;
+}
 if(action==='explore-shortcut'){
  if(state.category!==v)rememberScreen(b);
+ if(v==='Njerëz'&&state.category!==v)peopleView.filter='for-you';
  state.category=v;
+ if(v==='Njerëz'){render();$('#people-board-title')?.focus({preventScroll:true});return}
  if(v==='Punë'||v==='Komunitete'){render();$(v==='Punë'?'#work-title':'#community-board-title')?.focus({preventScroll:true});return}
  render({scroll:true});$('#explore-results-title')?.focus();return;
 }
@@ -1662,8 +1767,10 @@ if(action==='explore-post'){
 }
 if(action==='category'){
  if(state.category!==v)rememberScreen(b);
- const leavingBoard=['Punë','Komunitete'].includes(state.category)&&state.category!==v;
+ if(v==='Njerëz'&&state.category!==v)peopleView.filter='for-you';
+ const leavingBoard=['Punë','Komunitete','Njerëz'].includes(state.category)&&state.category!==v;
  state.category=v;
+ if(v==='Njerëz'){render();$('#people-board-title')?.focus({preventScroll:true});return}
  if(v==='Punë'||v==='Komunitete'){render();$(v==='Punë'?'#work-title':'#community-board-title')?.focus({preventScroll:true});return}
  render({scroll:!leavingBoard});
  const active=$('.explore-categories [aria-pressed="true"]');
@@ -1982,6 +2089,7 @@ home=function(){
 const v9BaseExplore=explore;
 explore=function(){
  const html=v9BaseExplore();
+ if(html.includes('class="explore-page people-board"'))return html;
  const activeSearch=state.search.trim();
  if(!activeSearch&&!state.v9RecentQueries.length)return html;
  const chips=activeSearch
@@ -2039,6 +2147,18 @@ document.addEventListener('change',e=>{
   if(window.IllyrianNearby.cities.includes(next)&&coreMessageFresh(e.target)){state.v9NearCity=next;if(!persist()){state.v9NearCity=previous;toast(coreSaveFailed())}}
   render({scroll:true});document.getElementById('v9-near-city')?.focus({preventScroll:true});
  }
+});
+window.addEventListener('illyrian:language-changed',()=>{
+ const screen=$('#screen');
+ if(!screen?.querySelector('.people-board')||screen.inert)return;
+ const focused=document.activeElement;
+ if(focused?.id==='finder'){updateExploreFinder(focused);return}
+ const top=screen.scrollTop,action=focused?.dataset?.act,target=focused?.dataset?.val;
+ screen.innerHTML=peopleBoard();
+ screen.scrollTop=top;
+ if(focused?.id==='v9-near-city')$('#v9-near-city')?.focus({preventScroll:true});
+ else if(action==='people-filter')screen.querySelector('[data-act="people-filter"][data-val="'+CSS.escape(target)+'"]')?.focus({preventScroll:true});
+ else if(focused?.dataset?.id)coreActionFocus(action,focused.dataset.id);
 });
 document.addEventListener('input',e=>{
  if(e.target.id==='community-search'){

@@ -693,3 +693,60 @@
  .discover-card{aspect-ratio:1.85}
  .discover-page .explore-shortcuts>button{min-height:62px}
 }
+
+/* People discovery uses the same shell and keeps the reason beside the person. */
+.people-board{padding-top:8px}
+.people-board .searchwrap{margin-top:0}
+.people-board #finder{min-width:0}
+.people-filters{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 7px}
+.people-filters button{
+ min-height:44px;padding:6px 9px;border-radius:999px;border:1px solid var(--border);
+ background:var(--card);color:var(--ink);font:inherit;font-size:.79rem;font-weight:650;cursor:pointer
+}
+.people-filters button[aria-pressed="true"],.people-follow[aria-pressed="false"]{
+ background:#a8093c;color:#fff;border-color:#a8093c
+}
+.people-city{
+ display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;
+ color:var(--muted);font-size:.8rem
+}
+.people-city span{display:flex;align-items:center;gap:5px}
+.people-city select{
+ min-height:44px;max-width:65%;padding:5px 9px;border-radius:10px;border:1px solid var(--border);
+ background:var(--card);color:var(--ink);font:inherit
+}
+.people-results{display:grid;gap:8px;padding-bottom:12px}
+.people-card{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(72px,auto);gap:8px;align-items:center;
+ min-width:0;padding:7px;border-radius:15px;border:1px solid var(--border);background:var(--card)
+}
+.people-card-profile{
+ display:grid;grid-template-columns:clamp(48px,15vw,72px) minmax(0,1fr);gap:9px;
+ align-items:center;min-width:0;padding:0;border:0;border-radius:10px;
+ background:transparent;color:var(--ink);text-align:start;font:inherit;cursor:pointer
+}
+.people-card-profile img{width:100%;aspect-ratio:.92;object-fit:cover;border-radius:11px}
+.people-card-copy{display:grid;gap:3px;overflow-wrap:anywhere}
+.people-card-copy strong{font-size:1rem;line-height:1.13}
+.people-card-copy small,.people-reason{color:var(--muted);font-size:.76rem;line-height:1.2}
+.people-reason{display:flex;align-items:flex-start;gap:4px}
+.people-reason svg{flex:none}
+.people-card-actions{display:grid;justify-items:end}
+.people-follow{
+ max-width:109px;min-height:44px;padding:4px 10px;border-radius:999px;border:1px solid var(--border);
+ background:var(--card2);color:var(--ink);font:inherit;font-size:.79rem;font-weight:700;cursor:pointer
+}
+.people-feedback{position:relative;z-index:1}
+.people-feedback[open]{z-index:3}
+.people-feedback summary{
+ display:grid;place-items:center;min-width:44px;min-height:44px;color:var(--muted);
+ border-radius:999px;cursor:pointer;list-style:none
+}
+.people-feedback summary::-webkit-details-marker{display:none}
+.people-feedback button{
+ position:absolute;inset:100% 1px auto auto;min-width:140px;min-height:44px;padding:6px 9px;
+ border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--ink);
+ font:inherit;font-size:.79rem;box-shadow:0 5px 12px #0004;cursor:pointer
+}
+.people-feedback summary:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
+.people-empty{margin:0;padding:18px 13px;border:1px solid var(--border);border-radius:14px;color:var(--muted)}

@@ -859,7 +859,7 @@ for(const [lang,postsText,aboutText,followingText,followText,blockText,unblockTe
  await page.addInitScript(locale=>localStorage.setItem('illyrian_demo_ui_language_v1',locale),lang);
  await openDemo(page,390,844);
  await page.locator('#navbar [data-val="explore"]').click();
- await page.locator('.explore-shortcuts [data-val="Njerëz"]').click();
+ await page.locator('#finder').fill('Arta');
  await page.locator('#screen [data-act="user-profile"][data-id="arta"]').first().click();
  const posts=page.locator('#layer [data-act="v11-person-tab"][data-val="posts"]');
  const about=page.locator('#layer [data-act="v11-person-tab"][data-val="about"]');
@@ -892,7 +892,7 @@ test('Person profile live language change preserves focus, read-only core and bl
  await page.addInitScript(()=>localStorage.setItem('illyrian_demo_ui_language_v1','sq'));
  await openDemo(page,390,844);
  await page.locator('#navbar [data-val="explore"]').click();
- await page.locator('.explore-shortcuts [data-val="Njerëz"]').click();
+ await page.locator('#finder').fill('Arta');
  await page.locator('#screen [data-act="user-profile"][data-id="arta"]').first().click();
  const posts=page.locator('#layer [data-act="v11-person-tab"][data-val="posts"]');
  const about=page.locator('#layer [data-act="v11-person-tab"][data-val="about"]');
@@ -1033,7 +1033,7 @@ test('Discover search accessible name follows sq-en-it while keeping focus and t
 test('Person profile tabs retain keyboard focus and active state without writing core storage',async({page})=>{
  await openDemo(page,390,844);
  await page.locator('#navbar [data-val="explore"]').click();
- await page.locator('.explore-shortcuts [data-val="Njerëz"]').click();
+ await page.locator('#finder').fill('Arta');
  await page.locator('#screen [data-act="user-profile"][data-id="arta"]').first().click();
  const posts=page.locator('#layer [data-act="v11-person-tab"][data-val="posts"]');
  const about=page.locator('#layer [data-act="v11-person-tab"][data-val="about"]');
@@ -1051,7 +1051,7 @@ test('Person profile tabs retain keyboard focus and active state without writing
 test('Person follow keeps focus and correctly announces persisted on-off state',async({page})=>{
  await openDemo(page,390,844);
  await page.locator('#navbar [data-val="explore"]').click();
- await page.locator('.explore-shortcuts [data-val="Njerëz"]').click();
+ await page.locator('#finder').fill('Arta');
  await page.locator('#screen [data-act="user-profile"][data-id="arta"]').first().click();
  const follow=page.locator('#layer [data-act="v11-person-follow"][data-id="arta"]');
  await expect(follow).toHaveAttribute('aria-pressed','true');
@@ -1075,7 +1075,7 @@ for(const [lang,hidden] of [
  await openDemo(page,390,844);
  const before=await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'));
  await page.locator('#navbar [data-val="explore"]').click();
- await page.locator('.explore-shortcuts [data-val="Njerëz"]').click();
+ await page.locator('#finder').fill('Arta');
  await page.locator('#screen [data-act="user-profile"][data-id="arta"]').first().click();
  const posts=page.locator('#layer .v11-person-post');
  const unblock=page.locator('#layer [data-act="v8-toggle-block"][data-id="arta"]');
@@ -1092,7 +1092,7 @@ for(const [lang,hidden] of [
  await expect(posts).toHaveCount(0);
  await page.reload({waitUntil:'load'});
  await page.locator('#navbar [data-val="explore"]').click();
- await page.locator('.explore-shortcuts [data-val="Njerëz"]').click();
+ await page.locator('#finder').fill('Arta');
  await page.locator('#screen [data-act="user-profile"][data-id="arta"]').first().click();
  await expect(posts).toHaveCount(0);
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('illyrian_demo_v09_state')).blocked)).toContain('arta');
@@ -1105,7 +1105,7 @@ for(const [lang,muteLabel,unmuteLabel] of [
  await page.addInitScript(locale=>localStorage.setItem('illyrian_demo_ui_language_v1',locale),lang);
  await openDemo(page,390,844);
  await page.locator('#navbar [data-val="explore"]').click();
- await page.locator('.explore-shortcuts [data-val="Njerëz"]').click();
+ await page.locator('#finder').fill('Arta');
  await page.locator('#screen [data-act="user-profile"][data-id="arta"]').first().click();
  const mute=page.locator('#layer [data-act="v8-toggle-mute"][data-id="arta"]');
  await page.locator('#layer [data-act="visitor-options"]').click();
@@ -1119,7 +1119,7 @@ test('Muted profile remains viewable; mute action retains keyboard focus',async(
  await page.addInitScript(()=>localStorage.setItem('illyrian_demo_v09_state',JSON.stringify({muted:['arta']})));
  await openDemo(page,390,844);
  await page.locator('#navbar [data-val="explore"]').click();
- await page.locator('.explore-shortcuts [data-val="Njerëz"]').click();
+ await page.locator('#finder').fill('Arta');
  await page.locator('#screen [data-act="user-profile"][data-id="arta"]').first().click();
  await expect(page.locator('#layer .v11-person-post')).toHaveCount(1);
  const mute=page.locator('#layer [data-act="v8-toggle-mute"][data-id="arta"]');
@@ -1131,8 +1131,8 @@ test('Muted profile remains viewable; mute action retains keyboard focus',async(
 test('Friend profile portraits, photo covers and biographies are consistent',async({page})=>{
  await openDemo(page,390,844);
  await page.locator('#navbar [data-val="explore"]').click();
- await page.locator('.explore-shortcuts [data-val="Njerëz"]').click();
  for(const name of ['arta','leon','besa','dion']){
+  await page.locator('#finder').fill(name);
   await page.locator('#screen [data-act="user-profile"][data-id="'+name+'"]').first().click();
   const detail=page.locator('#layer .v11-person-hero');
   await expect(detail).toBeVisible();
@@ -1148,8 +1148,8 @@ test('Friend profile portraits, photo covers and biographies are consistent',asy
 test('Visitor profiles share the owner layout and open their own photos for every demo person',async({page})=>{
  await openDemo(page,390,844);
  await page.locator('#navbar [data-val="explore"]').click();
- await page.locator('.explore-shortcuts [data-val="Njerëz"]').click();
  for(const id of ['arta','leon','besa','dion','elira']){
+  await page.locator('#finder').fill(id);
   await page.locator(`#screen [data-act="user-profile"][data-id="${id}"]`).first().click();
   const visitor=page.locator('#layer .p17-profile.p17-visitor');
   await expect(visitor.locator('.p17-cover')).toBeVisible();
@@ -1239,7 +1239,7 @@ test('Custom owner photo or preset never changes another person portrait',async(
   await expect(page.locator('#screen > .stories .story-btn').nth(idx).locator('img')).toHaveAttribute('src','./assets/profiles/'+name+'.webp');
  }
  await page.locator('#navbar [data-val="explore"]').click();
- await page.locator('.explore-shortcuts [data-val="Njerëz"]').click();
+ await page.locator('#finder').fill('Arta');
  await page.locator('#screen [data-act="user-profile"][data-id="arta"]').first().click();
  await expect(page.locator('#layer .v11-person-avatar')).toHaveAttribute('src','./assets/profiles/arta.webp');
  await expect(page.locator('#layer .v11-person-avatar')).not.toHaveAttribute('src',newPortrait);
@@ -2995,6 +2995,89 @@ test('Work services share Marketplace favorites and posting opens the matching f
  await shop.locator('[data-ils="back"]').click();
  await expect(work.locator('.work-card').filter({hasText:'Projekt i përbashkët'})).toBeVisible();
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('illyrian_demo_v17_shop')).saved)).toContain('s1');
+});
+
+test('Njerëz ranks useful matches and filters by city and shared communities',async({page})=>{
+ await page.addInitScript(()=>{
+  localStorage.setItem('illyrian_demo_ui_language_v1','sq');
+  localStorage.setItem('illyrian_demo_v09_state',JSON.stringify({v9NearCity:'Milano',follows:['arta','dion'],joinedCommunities:['c1'],blocked:['besa']}));
+ });
+ await openDemo(page,390,844);
+ await page.locator('#navbar [data-val="explore"]').click();
+ await page.locator('.explore-shortcuts [data-val="Njerëz"]').click();
+ const board=page.locator('.people-board'),cards=board.locator('.people-card');
+ await expect(board).toBeVisible();
+ await expect(cards.first()).toHaveAttribute('data-person','leon');
+ await expect(cards.first().locator('.people-reason')).toContainText('Shqiptarët në Milano');
+ await expect(cards.filter({hasText:'Besa H.'})).toHaveCount(0);
+ await expect(board.locator('[data-person="elira"] .people-reason')).toContainText(/lidhje të përbashkëta/);
+ await board.locator('[data-act="people-filter"][data-val="groups"]').click();
+ await expect(cards).toHaveCount(1);
+ await board.locator('[data-act="people-filter"][data-val="near"]').click();
+ await expect(cards).toHaveCount(1);
+ await expect(cards.first().locator('.people-reason')).toHaveText('Në qytetin tënd');
+ await board.locator('#v9-near-city').selectOption('Tiranë');
+ await expect(cards).toHaveCount(2);
+ await expect(cards.first()).toContainText('Tiranë');
+ await board.locator('#v9-near-city').selectOption('Shkodër');
+ await expect(cards).toHaveCount(0);
+ await expect(board.locator('.people-empty')).toBeVisible();
+ await board.locator('[data-act="people-filter"][data-val="for-you"]').click();
+ await expect(board.locator('[data-person="elira"]')).toBeVisible();
+});
+
+test('Njerëz updates after joining a community and keeps profile, follow and feedback usable',async({page})=>{
+ await page.addInitScript(()=>{
+  localStorage.setItem('illyrian_demo_ui_language_v1','sq');
+  localStorage.setItem('illyrian_demo_v09_state',JSON.stringify({v9NearCity:'Tiranë',follows:[],joinedCommunities:[]}));
+ });
+ await openDemo(page,320,568);
+ await page.locator('#navbar [data-val="explore"]').click();
+ await page.locator('.explore-shortcuts [data-val="Komunitete"]').click();
+ await page.locator('[data-act="community-board-toggle"][data-id="c1"]').click();
+ await page.locator('.head [data-act="screen-back"]').click();
+ await page.locator('.explore-shortcuts [data-val="Njerëz"]').click();
+ const board=page.locator('.people-board');
+ const group=board.locator('[data-act="people-filter"][data-val="groups"]');
+ await group.click();
+ const leon=board.locator('[data-person="leon"]');
+ await expect(leon.locator('.people-reason')).toContainText('Shqiptarët në Milano');
+ await expect(board.locator('.people-card')).toHaveCount(1);
+ const profile=leon.locator('.people-card-profile');
+ await profile.click();
+ await expect(page.locator('#layer .p17-visitor h2')).toHaveText('Leon M.');
+ await page.keyboard.press('Escape');
+ await expect(profile).toBeFocused();
+ await expect(group).toHaveAttribute('aria-pressed','true');
+ const follow=leon.locator('[data-act="follow"]');
+ await follow.click();
+ await expect(follow).toHaveAttribute('aria-pressed','true');
+ expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('illyrian_demo_v09_state')).follows)).toContain('leon');
+ const raw=await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'));
+ await leon.locator('summary').click();
+ await leon.locator('[data-act="people-less"]').click();
+ await expect(leon).toHaveCount(0);
+ expect(await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'))).toBe(raw);
+ await page.locator('#navbar [data-val="explore"]').click();
+ await page.locator('.explore-shortcuts [data-val="Njerëz"]').click();
+ await expect(leon).toHaveCount(0);
+ expect(await board.evaluate(el=>el.scrollWidth)).toBeLessThanOrEqual(await page.locator('#screen').evaluate(el=>el.clientWidth));
+});
+
+test('Njerëz filters names locally and updates labels without losing city or input focus',async({page})=>{
+ await page.addInitScript(()=>localStorage.setItem('illyrian_demo_v09_state',JSON.stringify({v9NearCity:'Tiranë',follows:[],joinedCommunities:[]})));
+ await openDemo(page,390,844);
+ await page.locator('#navbar [data-val="explore"]').click();
+ await page.locator('.explore-shortcuts [data-val="Njerëz"]').click();
+ const finder=page.locator('#finder');
+ await finder.fill('Elira');
+ await page.evaluate(()=>window.IllyrianI18n.changeLanguage('it'));
+ await expect(finder).toHaveAccessibleName('Cerca persone su ILLYRIAN…');
+ await expect(finder).toHaveValue('Elira');
+ await expect(finder).toBeFocused();
+ await expect(page.locator('#v9-near-city')).toHaveValue('Tiranë');
+ await expect(page.locator('.people-card')).toHaveCount(1);
+ await expect(page.locator('.people-reason')).toHaveText('Nella tua città');
 });
 
 test('Zbulo mixes recommendations, plays a single local clip, and appends unique cards',async({page})=>{

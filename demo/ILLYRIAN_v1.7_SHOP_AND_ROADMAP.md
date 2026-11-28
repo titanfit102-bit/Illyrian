@@ -52,6 +52,12 @@
 - Për APK-në reale mbetet kërkesë për fazën e mëvonshme renditja me sinjale eksplicite (ruajtje, ndjekje, kërkim, pjesëmarrje dhe «Më pak si kjo»), kohë aktive të matur si sinjal më i dobët, larmi ndërmjet llojeve dhe paginim. Qyteti manual ndihmon rekomandimet, GPS-i mbetet opsional. Maten cilësia e rekomandimeve dhe ngarkesa e videos, me kontroll të preferencave dhe kufij të mbledhjes së të dhënave. Këto pika nuk miratojnë gjurmim të ri, shërbim ose ndryshim të shtrirjes së APK-së.
 - Shop përdor katalogun dhe profilet e përbashkëta. Për aplikacionin real, [SH1-A–D](#shop-1--marketplace) përcakton modelin e katalogut.
 
+### Njerëz — sugjerime dhe lidhje të përbashkëta
+
+- **Zbulo → Njerëz** hap një listë me foto, kërkim dhe tre filtra. **Për ty** kombinon qytetin e zgjedhur, komunitetet ku je anëtar dhe lidhjet e përbashkëta. **Afër teje** përdor qytetin e zgjedhur me dorë dhe ka gjendje bosh për qytetet pa shembuj. **Në komunitetet e tua** shfaq profilet që ndajnë një anëtarësim me ty.
+- Secila kartë tregon një arsye për sugjerimin. Emri dhe fotoja hapin profilin ekzistues, **Ndiq** përdor të njëjtën gjendje si profili dhe **Më pak si kjo** e largon sugjerimin për sesionin. Sugjerimet përdorin profile dhe lidhje të sajuara. Qyteti ndahet me filtrin e Kryefaqes. Faqja Njerëz s’kërkon leje GPS dhe s’shfaq distanca të hamendësuara. Profilet e bllokuara ose të heshtura përjashtohen nga sugjerimet dhe nga rrethi që i rendit.
+- Për APK-në reale, sugjerimet duhet të funksionojnë për banorët e Shqipërisë dhe diasporën, në qytete të mëdha dhe zona me më pak përdorues. Qyteti manual, vendndodhja e përafërt vetëm me leje, komunitetet dhe lidhjet e përbashkëta të dukshme sipas privatësisë formojnë bazën. Kur ka pak rezultate afër, rekomandimet nga komunitetet dhe lidhjet vazhdojnë te **Për ty**. Testimi i shkallës duhet të mbulojë edhe skenarin me dy milionë përdorues në Shqipëri, si objektiv projektimi për fazën reale.
+
 ### Messages reference — 22 nëntor 2026
 
 | ID | Kriter i pranimit DEMO | Statusi |

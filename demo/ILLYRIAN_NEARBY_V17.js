@@ -3,7 +3,7 @@
 (function(global){
  'use strict';
  const centers={Milano:[45.4642,9.19],'Romë':[41.9028,12.4964],'Tiranë':[41.3275,19.8187],'Prishtinë':[42.6629,21.1655],Berlin:[52.52,13.405]};
- const cities=Object.freeze(Object.keys(centers));
+ const cities=Object.freeze([...Object.keys(centers),'Durrës','Shkodër','Vlorë','Elbasan']);
  let state={status:'manual',city:null},epoch=0,permission=null,permissionHandler=null,listener=()=>{};
  const emit=()=>listener({...state});
  function stopPermission(){
@@ -14,7 +14,7 @@
  function matchCity(latitude,longitude){
   const rad=n=>n*Math.PI/180;
   const distance=([lat,lon])=>{const a=Math.sin(rad(lat-latitude)/2)**2+Math.cos(rad(latitude))*Math.cos(rad(lat))*Math.sin(rad(lon-longitude)/2)**2;return 6371*2*Math.asin(Math.min(1,Math.sqrt(a)))};
-  const closest=cities.map(city=>({city,km:distance(centers[city])})).sort((a,b)=>a.km-b.km)[0];
+  const closest=Object.entries(centers).map(([city,coords])=>({city,km:distance(coords)})).sort((a,b)=>a.km-b.km)[0];
   // Bounded reference resolver only; outside fixture cities there are no GPS results.
   return closest.km<=50?closest.city:null;
  }
