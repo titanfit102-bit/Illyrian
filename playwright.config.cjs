@@ -7,7 +7,8 @@ module.exports=defineConfig({
   expect:{timeout:10000},
   workers:1,
   retries:0,
-  reporter:[['list'],['html',{open:'never',outputFolder:'qa-results/report'}]],
+  reporter:[['list'],['html',{open:'never',outputFolder:'qa-results/report'}],
+    ...(process.env.GITHUB_ACTIONS==='true'?[['github']]:[])],
   use:{
     baseURL:'http://127.0.0.1:4173',
     browserName:'chromium',
