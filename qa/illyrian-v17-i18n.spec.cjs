@@ -131,7 +131,7 @@ for(const lang of ['sq','en','it']){
   await expect(page.locator('#ig6-business-actor')).toHaveValue('owner');
   await page.keyboard.press('Escape');await expect(launch).toBeFocused();
   await expect(page.locator('#illyrian-shop-layer')).toBeVisible();
-  await page.locator('#illyrian-shop-layer [data-ils="browse"]').click();
+  await page.locator('#illyrian-shop-layer [data-ils="back"]').click();
   await page.locator('#illyrian-shop-layer [data-isp-open]').first().click();
   await page.locator('#isp-root [data-isp="tab:stores"]').click();
   await page.locator('#isp-root [data-isp="store:Market Arbër"]').click();
@@ -187,7 +187,7 @@ test('Business phase 3: public staff consent is self-only, source-scoped and exc
  await page.locator('#illyrian-shop-layer [data-business-manage]').click();await page.locator('#ig6-business-actor').selectOption('support');
  await page.locator('#ig6-team-public [name="public"]').uncheck();await page.locator('#ig6-team-public button').click();await page.keyboard.press('Escape');
  await expect(staff).not.toContainText("Drita");
- await page.locator('#illyrian-shop-layer [data-ils="browse"]').click();
+ await page.locator('#illyrian-shop-layer [data-ils="back"]').click();
  await page.locator('#illyrian-shop-layer [data-isp-open]').click();await page.locator('#isp-root [data-isp="tab:stores"]').click();await page.locator('#isp-root [data-isp="store:Market Arbër"]').click();
  await expect(page.locator('#isp-root [data-business-staff]')).not.toContainText("Drita");
  await page.locator('#isp-root [data-business-manage]').click();await page.locator('#ig6-business-actor').selectOption('support');
