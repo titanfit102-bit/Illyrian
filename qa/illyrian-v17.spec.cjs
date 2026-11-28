@@ -2231,7 +2231,10 @@ for(const [action,detail,id,message] of [
   if(isBusiness){
    await page.locator('#screen [data-ilshop-open]').click();
    await shop.locator('.ils-market-stores [data-value="Alba Coffee"]').click();
-  }else await page.locator('#screen [data-act="'+detail+'"][data-id="'+id+'"]').click();
+  }else{
+   await page.locator('#finder').fill('Fotografi eventi');
+   await page.locator('#screen [data-act="'+detail+'"][data-id="'+id+'"]').click();
+  }
   await expect(button).toBeVisible();
  };
  await open();
@@ -3410,6 +3413,7 @@ test('Opportunities job application rolls back quota and stale writes, then retr
  await openDemo(page,390,844);
  await page.evaluate(()=>window.IllyrianI18n.changeLanguage('sq'));
  await page.locator('#navbar [data-val="explore"]').click();
+ await page.locator('.explore-shortcuts [data-val="Punë"]').click();
  await page.locator('#screen .explore-results [data-act="job-detail"][data-id="j1"]').click();
  const key='illyrian_demo_v09_state';
  const apply=page.locator('#layer [data-act="apply-job"][data-id="j1"]');
@@ -3447,6 +3451,7 @@ test('Opportunities job application rolls back quota and stale writes, then retr
  expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBe(stale);
  await page.reload({waitUntil:'load'});
  await page.locator('#navbar [data-val="explore"]').click();
+ await page.locator('.explore-shortcuts [data-val="Punë"]').click();
  await page.locator('#screen .explore-results [data-act="job-detail"][data-id="j2"]').click();
  await page.locator('#layer [data-act="apply-job"][data-id="j2"]').click();
  await expect(page.locator('#layer [data-act="apply-job"][data-id="j2"]')).toContainText(await page.evaluate(()=>window.IllyrianI18n.t('discover:workApplicationDone')));
@@ -3459,6 +3464,7 @@ test('Opportunities sample market save rolls back quota and stale writes with re
  await openDemo(page,390,844);
  await page.evaluate(()=>window.IllyrianI18n.changeLanguage('sq'));
  await page.locator('#navbar [data-val="explore"]').click();
+ await page.locator('#finder').fill('Fotografi eventi');
  await page.locator('#screen [data-act="market-detail"][data-id="m1"]').click();
  const key='illyrian_demo_v09_state',save=page.locator('#illyrian-shop-layer [data-ils="favorite"][data-id="m1"]');
  const before=await page.evaluate(k=>localStorage.getItem(k),key);
@@ -3488,6 +3494,7 @@ test('Opportunities sample market save rolls back quota and stale writes with re
  expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBe(newer);
  await page.reload({waitUntil:'load'});
  await page.locator('#navbar [data-val="explore"]').click();
+ await page.locator('#finder').fill('Fotografi eventi');
  await page.locator('#screen [data-act="market-detail"][data-id="m1"]').click();
  await page.locator('#illyrian-shop-layer [data-ils="favorite"][data-id="m1"]').click();
  await expect(page.locator('#illyrian-shop-layer [data-ils="favorite"][data-id="m1"]')).toHaveText('Ruaje ofertën');
