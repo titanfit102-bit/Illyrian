@@ -66,7 +66,7 @@ async function scroll(page,name,selector){
    await action(page,'reel','#navbar [data-act="open-reels"]');await page.keyboard.press('Escape');
    await action(page,'search.open',explore);await action(page,'search.query','#finder','Arta');
    await page.locator(explore).click();await page.locator('#finder').fill('');
-   await page.locator('[data-act="go-category"][data-val="Komunitete"], [data-act="category"][data-val="Komunitete"]').first().click();
+   await page.locator('.explore-shortcuts [data-val="Komunitete"], [data-act="go-category"][data-val="Komunitete"]').first().click();
    await action(page,'community','#screen [data-act="v11-community-open"]');await page.keyboard.press('Escape');
    await page.locator('.head [data-act="tab"][data-val="events"]').click();
    await action(page,'plans','[data-ilp-entry]');await page.keyboard.press('Escape');

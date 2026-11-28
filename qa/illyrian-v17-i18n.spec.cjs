@@ -2451,7 +2451,7 @@ async function p3FailCoreWrites(page,fail=true){await page.evaluate(fail=>{
 },fail)}
 async function p3Community(page,id='c1'){
  await page.locator('#navbar [data-act="tab"][data-val="explore"]').click();
- await page.locator('#screen [data-act="category"][data-val="Komunitete"]').click();
+ await page.locator('#screen .explore-shortcuts [data-val="Komunitete"]').click();
  await page.locator('#screen [data-act="v11-community-open"][data-id="'+id+'"]').first().click();
 }
 for(const lang of ['sq','en','it']){
@@ -2578,7 +2578,7 @@ test('Phase3 leaving a community composer does not redirect a later Feed post',a
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('illyrian_demo_v09_state')).posts[0].communityId)).toBeUndefined();await expect(page.locator('#layer .modal')).toHaveCount(0);
 });
 test('Phase3 education search matches the displayed en and it name',async({page})=>{
- await ready(page);await page.locator('#navbar [data-act="tab"][data-val="explore"]').click();await page.locator('#screen [data-act="category"][data-val="Komunitete"]').click();
+ await ready(page);await page.locator('#navbar [data-act="tab"][data-val="explore"]').click();await page.locator('#screen .explore-shortcuts [data-val="Komunitete"]').click();
  for(const [lang,query] of [['en','School'],['it','Scuola']]){
   await page.evaluate(l=>window.IllyrianI18n.changeLanguage(l),lang);await page.locator('#finder').fill(query);await expect(page.locator('#screen [data-act="v11-community-open"][data-id="c4"]').first()).toBeVisible();
  }
@@ -3277,7 +3277,7 @@ for(const timezoneId of ['America/New_York','Asia/Tokyo']){
    const raw=await page.evaluate(()=>localStorage.getItem('illyrian_demo_v17_plans'));
    await page.locator('.head [data-act="tab"][data-val="events"]').click();await page.locator('[data-ilp-entry]').click();
    await expect(page.locator('#ilp-root .ilp-card .ilp-muted')).toContainText(await page.evaluate(c=>window.IllyrianI18n.t(c?'plans:statusClosed':'plans:statusActive'),closed));
-   await page.keyboard.press('Escape');await page.locator('#navbar [data-act="tab"][data-val="explore"]').click();await page.locator('[data-il4-entry]').click();await page.locator('[data-il4="tab:states"]').click();
+   await page.keyboard.press('Escape');await page.locator('#navbar [data-act="tab"][data-val="explore"]').click();await openDiscoverOptions(page);await page.locator('[data-il4-entry]').click();await page.locator('[data-il4="tab:states"]').click();
    await expect(page.locator('#il4-root .il4-card').filter({hasText:'Shared Milan plan'}).locator('[data-il4="state:'+want+'"]')).toBeVisible();
    await page.locator('[data-il4="tab:map"]').click();
    await expect(page.locator('#il4-root .il4-results button').filter({hasText:'Shared Milan plan'})).toHaveCount(closed?0:1);
@@ -3290,7 +3290,7 @@ for(const lang of ['sq','en','it']){
  test('Smart Social 5.2 invalid plan time stays unknown with private and cancellation precedence '+lang,async({page})=>{
   await page.addInitScript(l=>{localStorage.setItem('illyrian_demo_ui_language_v1',l);const base={city:'Berlin',kind:'Sport',date:'2027-03-28',time:'02:30',place:'Private hall',capacity:2,privacy:'public'};localStorage.setItem('illyrian_demo_v17_plans',JSON.stringify({events:[{...base,id:'gap',title:'DST gap'},{...base,id:'secret',title:'SECRET PLAN',privacy:'private'},{...base,id:'cancelled',title:'Cancelled gap',cancelled:true}],requests:[]}))},lang);
   await ready(page);const raw=await page.evaluate(()=>localStorage.getItem('illyrian_demo_v17_plans'));
-  await page.locator('#navbar [data-act="tab"][data-val="explore"]').click();await page.locator('[data-il4-entry]').click();await page.locator('[data-il4="tab:states"]').click();
+  await page.locator('#navbar [data-act="tab"][data-val="explore"]').click();await openDiscoverOptions(page);await page.locator('[data-il4-entry]').click();await page.locator('[data-il4="tab:states"]').click();
   const card=page.locator('#il4-root .il4-card').filter({hasText:'DST gap'}),unknown=await page.evaluate(()=>window.IllyrianI18n.t('privacy:stateUnknown'));
   await expect(card.locator('[data-il4="state:unknown"]')).toBeVisible();await expect(card).toContainText(unknown);
   await card.locator('button').click();await expect(page.locator('#il4-root .il4-notice')).toHaveText(unknown);
