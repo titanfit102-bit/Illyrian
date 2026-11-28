@@ -4354,7 +4354,7 @@ function discoverFeedback(row,weight){
 function discoverCard(row){
  const kind=discoverText(discoverKeys[row.kind]),title=esc(row.title),key=esc(row.key);
  const samePoster=esc(row.image);
- const media=row.clip?'<video muted playsinline loop preload="none" poster="'+samePoster+'" data-source="./assets/discover/'+row.clip+'.mp4" aria-hidden="true"></video>':'<img src="'+samePoster+'" alt="" loading="lazy" decoding="async">';
+ const media=row.clip?'<video muted playsinline loop preload="none" poster="'+samePoster+'" data-source="./assets/discover/'+row.clip+'" aria-hidden="true"></video>':'<img src="'+samePoster+'" alt="" loading="lazy" decoding="async">';
  return '<article class="discover-card" data-rec-id="'+key+'" data-kind="'+row.kind+'">'+media+
   '<button class="discover-card-target" type="button" data-act="'+row.action+'" data-id="'+esc(row.target)+'"><span class="discover-badge">'+esc(kind)+'</span><span class="discover-caption"><strong data-user-content>'+title+'</strong>'+(row.meta?'<small data-user-content>'+esc(row.meta)+'</small>':'')+'</span></button>'+
   '<details class="discover-feedback" name="discover-feedback"><summary aria-label="'+esc(discoverText('less')+' · '+row.title)+'">'+svg('more',19)+'</summary><button type="button" data-discover-hide>'+esc(discoverText('less'))+'</button></details>'+
@@ -4379,7 +4379,14 @@ function discoverSetVideo(video){
  discoverVideo?.pause();
  discoverVideo=video;
  if(!video)return;
- if(!video.src)video.src=video.dataset.source;
+ if(!video.firstElementChild){
+  for(const format of ['webm','mp4']){
+   const source=document.createElement('source');
+   source.src=video.dataset.source+'.'+format;
+   source.type='video/'+format;
+   video.append(source);
+  }
+ }
  video.play().catch(()=>{});
 }
 function discoverClearDwell(card){

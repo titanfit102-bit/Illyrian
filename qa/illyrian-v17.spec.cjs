@@ -3081,6 +3081,7 @@ test('Njerëz filters names locally and updates labels without losing city or in
 });
 
 test('Zbulo mixes recommendations, plays a single local clip, and appends unique cards',async({page})=>{
+ await page.route('**/assets/discover/*.mp4',route=>route.abort());
  await openDemo(page,390,844);
  await page.locator('#navbar [data-val="explore"]').click();
  const screen=page.locator('#screen');
@@ -3089,7 +3090,10 @@ test('Zbulo mixes recommendations, plays a single local clip, and appends unique
  await expect(screen.locator('.explore-shortcuts button')).toHaveCount(4);
  const types=await feed.locator('article').evaluateAll(cards=>cards.map(card=>card.dataset.kind));
  expect(new Set(types)).toEqual(new Set(['video','event','person','shop','job','reel','community','photo']));
- await expect.poll(()=>feed.locator('video').evaluateAll(videos=>videos.filter(video=>!video.paused&&video.currentTime>0).length)).toBe(1);
+ await expect.poll(()=>feed.locator('video').evaluateAll(videos=>({
+  playing:videos.filter(video=>!video.paused&&video.currentTime>0).length,
+  sources:videos.map(video=>({source:video.currentSrc,ready:video.readyState,error:video.error?.message}))
+ }))).toMatchObject({playing:1});
  const before=await feed.locator('article').count();
  await screen.evaluate(el=>{el.scrollTop=el.scrollHeight});
  await expect.poll(()=>feed.locator('article').count()).toBeGreaterThan(before);
@@ -3129,7 +3133,8 @@ test('Zbulo respects reduced motion and updates stream labels on a live language
  await page.locator('#navbar [data-val="explore"]').click();
  const grid=page.locator('.discover-grid'),video=grid.locator('video').first();
  await expect(video).toBeVisible();
- await expect(video).not.toHaveAttribute('src',/.+/);
+ await expect(video.locator('source')).toHaveCount(0);
+ await expect(video).toHaveJSProperty('currentSrc','');
  await page.evaluate(()=>window.IllyrianI18n.changeLanguage('it'));
  await expect(grid).toHaveAccessibleName('Per te');
  await expect(page.locator('.discover-options > summary')).toHaveAccessibleName('Opzioni di ricerca');
