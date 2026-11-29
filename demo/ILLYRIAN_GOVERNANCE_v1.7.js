@@ -76,7 +76,7 @@
  const refreshIdentityBadges=()=>document.querySelectorAll('[data-ily-identity-badge]').forEach(button=>{button.setAttribute('aria-label',identityText('badgeLabel'));button.setAttribute('title',identityText('badgeLabel'));const note=button.parentElement.querySelector('[data-ily-identity-note]');if(note)note.textContent=identityText('badgeNote')});
  const trust=()=>{
   const cards=['declared','sample','pending'].map(key=>{const x=explanation(key);return '<article class="ig6-card"><h4>'+clean(x.label)+'</h4><p>'+clean(x.text)+'</p>'+b('explain:'+key,'Pse e shoh këtë?')+'</article>'}).join('');
-  return '<h3>Besimi me shpjegim — IN9-06</h3>'+
+  return '<h3>Si funksionon besimi</h3>'+
    '<p>Transparenca duhet të tregojë <b>çfarë dimë, çfarë nuk dimë dhe kush e ka kontrolluar</b>. Nuk japim simbole “i verifikuar” pa proces të vërtetë.</p>'+
    "<div class=\"ig6-warning\"><strong>Asnjë shitës, biznes apo pjesëmarrës real nuk është verifikuar në këtë pajisje.</strong></div>"+
    identityGuide()+cards+'<p class="ig6-muted">Për produktin real nevojiten nivele të qarta verifikimi, burime provash, skadim verifikimi dhe mekanizëm apelimi.</p>';

@@ -759,3 +759,41 @@
 
 #phone .ily-reel-media video.v4-reel-cover{animation:none;object-fit:cover}
 #phone .v4-reel-footer .v4-reel-playback{min-width:44px;min-height:44px;background:#ffffff18}
+
+/* Keep the inbox palette in step with the phone theme. */
+#phone:not(.dark) #layer .v17-messages-layer{
+ --ink:#221b24;--muted:#655a69;--border:#e3dce5;--card:#fff;--card2:#f4eef5;
+ background:var(--card);color:var(--ink)
+}
+#phone:not(.dark) #layer .v17-messages-modal{background:var(--card);color:var(--ink);color-scheme:light}
+#phone:not(.dark) #layer .v17-messages-top,#phone:not(.dark) #layer .v17-inbox-item{border-color:var(--border)}
+#phone:not(.dark) #layer :is(.v17-messages-brand,.v17-messages-tools button,.v17-message-titlebar h1,.v17-message-actions button,.v17-message-search input,.v17-story-tile,.v17-message-picker button,.v17-inbox-item,.v17-inbox-item .v6-inbox-body strong){color:var(--ink)}
+#phone:not(.dark) #layer :is(.v17-message-titlebar p,.v17-inbox-item .v6-inbox-body p,.v17-inbox-item .v6-inbox-meta,.v17-inbox-empty,.v17-message-pin){color:var(--muted)}
+#phone:not(.dark) #layer :is(.v17-message-search,.v17-message-sort,.v17-message-actions i,.v17-message-picker,.v17-message-filter:not(.active)){background:var(--card2);border-color:var(--border);color:var(--ink)}
+#phone:not(.dark) #layer :is(.v17-story-face .v17-online,.v17-thread-avatar .v17-online){border-color:var(--card)}
+#phone:not(.dark) #layer .v17-message-sort[aria-pressed=true]{color:#b50036}
+#phone #screen .stories button.ily-person-name.storyname,
+#phone #layer .v17-story-rail button.ily-person-name.storyname{min-height:44px}
+#phone .community-board-open{grid-column:1;grid-row:1}
+#phone .community-board-join{grid-column:2;grid-row:1}
+#phone .community-board-discussion{
+ grid-column:1/-1;justify-self:start;min-height:44px;padding:4px 10px;border:none;background:none;
+ color:var(--community-accent);font:inherit;font-size:12px;font-weight:750;cursor:pointer
+}
+#phone .calendar-board .calendar-heading{padding-bottom:8px}
+#phone .calendar-board .calendar-filters{margin-bottom:6px}
+#phone .calendar-board .v10-event-tabs{margin-block:5px 8px}
+#phone .discover-page .explore-shortcuts strong{overflow-wrap:normal}
+@media(max-width:350px){
+ #phone .discover-page .explore-shortcuts{gap:5px}
+ #phone .discover-page .explore-shortcuts>button{padding-inline:1px}
+ #phone .discover-page .explore-shortcuts strong{font-size:clamp(8.5px,3.22vw,11px);letter-spacing:-.025em}
+}
+
+#phone:not(.dark) #layer .v17-message-search input::placeholder{color:var(--muted)}
+#phone #layer .v5-create-modes{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 13px}
+#phone #layer .v5-create-modes :is(button,span){
+ display:inline-grid;place-items:center;min-height:44px;padding:0 12px;border:1px solid var(--border);
+ border-radius:10px;background:var(--card2);color:var(--ink);font:inherit;font-size:12px;font-weight:700
+}
+#phone #layer .v5-create-modes span{border-color:var(--red);color:var(--ink)}

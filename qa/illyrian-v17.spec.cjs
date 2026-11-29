@@ -2892,7 +2892,7 @@ test('Communities filter discovery and update My communities when joining and le
  await expect(trip.locator('[data-community-members]')).toHaveAttribute('data-community-members',String(members+1));
  await board.locator('[data-act="community-view"][data-val="mine"]').click();
  await expect(trip).toBeVisible();
- await trip.locator('[data-act="v11-community-open"]').click();
+ await trip.locator('[data-act="v11-community-open"][data-val="posts"]').click();
  await expect(page.locator('#layer [data-act="v11-community-tab"][data-val="posts"]')).toBeVisible();
  await page.keyboard.press('Escape');
  await trip.locator('[data-act="community-board-toggle"]').click();
@@ -3464,6 +3464,7 @@ test('Calendar scenario lab rolls back quota and stale writes without false stat
  const openLab=async()=>{
   await page.locator('#navbar [data-val="profile"]').click();
   await page.locator('#phone > .head [data-ily-profile-settings]').click();
+  await page.locator('#layer [data-act="v6-settings-section"][data-val="about"]').click();
   await page.locator('#layer [data-act="v8-lab"]').click();
   await expect(page.locator('#layer [data-act="v8-event-scenario"]')).toHaveCount(2);
  };
