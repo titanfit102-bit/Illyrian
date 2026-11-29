@@ -47,6 +47,7 @@ window.ILLYRIAN_LOCALES.en={
       "followBack": "Follow back",
       "following": "Following",
       "back": "Back to notifications",
+      "planAccepted": "Participation request accepted",
       "localActivity": "Your activity",
       "now": "Now",
       "minute2": "2 min ago",

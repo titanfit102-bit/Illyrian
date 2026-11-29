@@ -47,6 +47,7 @@ window.ILLYRIAN_LOCALES.it={
       "followBack": "Segui anche tu",
       "following": "Segui già",
       "back": "Torna alle notifiche",
+      "planAccepted": "Richiesta di partecipazione accettata",
       "localActivity": "La tua attività",
       "now": "Ora",
       "minute2": "2 min fa",

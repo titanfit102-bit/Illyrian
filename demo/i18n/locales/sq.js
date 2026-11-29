@@ -47,6 +47,7 @@ window.ILLYRIAN_LOCALES.sq={
       "followBack": "Ndiq mbrapsht",
       "following": "Duke ndjekur",
       "back": "Kthehu te njoftimet",
+      "planAccepted": "Kërkesa për pjesëmarrje u pranua",
       "localActivity": "Aktiviteti yt",
       "now": "Tani",
       "minute2": "2 min më parë",

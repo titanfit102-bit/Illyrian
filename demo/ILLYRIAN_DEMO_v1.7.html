@@ -1088,7 +1088,7 @@ function v3Action(action,id,v){
   if(!state.acceptedPlans.includes(id)){
    const previousAccepted=state.acceptedPlans,previousLog=state.activityLog;
    state.acceptedPlans=[...previousAccepted,id];
-   state.activityLog=[{id:Date.now()+Math.random(),text:'Kërkesa e aktivitetit u pranua në simulim',time:'Tani',createdAt:new Date().toISOString()},...previousLog].slice(0,15);
+   state.activityLog=[{id:Date.now()+Math.random(),text:'Kërkesa e aktivitetit u pranua në simulim',eventId:id,time:'Tani',createdAt:new Date().toISOString()},...previousLog].slice(0,15);
    if(!persist()){state.acceptedPlans=previousAccepted;state.activityLog=previousLog;toast(coreSaveFailed());input?.focus();return true}
   }
   openModal('event',id);return true;
@@ -1432,7 +1432,19 @@ function n17ActivityMeta(entry,now){
  const format=n17DateFormats.get(lang)[dateOnly?'date':group==='today'||group==='yesterday'?'clock':'full'];
  return {group,whenText:format.format(date)};
 }
-function v6Notifications(){const now=new Date();return [...state.activityLog.filter(isRecord).map(entry=>({id:'act_'+entry.id,category:'system',...n17ActivityMeta(entry,now),symbol:'bell',title:'localActivity',description:String(entry.text??''),literal:true,kind:'activity',target:'activity'})),...v6SeedAlerts.filter(a=>!a.person||!state.blocked.includes(a.person))]}
+function v6Notifications(){
+ const now=new Date();
+ const recent=state.activityLog.filter(isRecord).map(entry=>{
+  const plan=events.find(event=>event.id===entry.eventId);
+  return {
+   id:'act_'+entry.id,category:plan?'activities':'system',...n17ActivityMeta(entry,now),
+   symbol:plan?'calendar':'bell',title:plan?'planAccepted':'localActivity',
+   description:plan?.title??String(entry.text??''),literal:true,
+   kind:plan?'event':'activity',target:plan?.id??'activity'
+  };
+ });
+ return [...recent,...v6SeedAlerts.filter(a=>!a.person||!state.blocked.includes(a.person))];
+}
 function v6UnreadAlerts(){return v6Notifications().filter(x=>!state.v6ReadAlerts.includes(x.id)).length}
 function v6RenderBadge(){const badge=document.querySelector('.head [data-val="notifications"] .dot');if(badge){const n=v6UnreadAlerts();badge.textContent=n?String(n):'',badge.style.display=n?'grid':'none'}}
 const v6OldModal=modalContent;

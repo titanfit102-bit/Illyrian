@@ -3457,6 +3457,27 @@ test('Calendar simulated approval rejects quota and stale writes, then accepts o
  expect(saved.comments.p1).toEqual(['another window']);
 });
 
+test('An accepted Zbulo activity is reachable again from Notifications and its group',async({page})=>{
+ await openDemo(page,390,844);
+ await page.locator('#navbar [data-val="explore"]').click();
+ await page.locator('.discover-card [data-act="event"][data-id="e1"]').click();
+ const layer=page.locator('#layer');
+ await expect(layer.locator('.modalhead h2')).toHaveText('Futboll me shqiptarët');
+ await layer.locator('[data-act="v13-community"]').click();
+ await expect(layer.locator('[data-act="v11-community-tab"][data-val="posts"]')).toBeVisible();
+ await layer.locator('.modalhead [data-act="close"]').click();
+ await layer.locator('[data-act="request"][data-id="e1"]').click();
+ await layer.locator('[data-act="approve-sim"][data-id="e1"]').click();
+ await expect(layer.locator('[data-act="group-chat"][data-id="e1"]')).toBeVisible();
+ await page.locator('#navbar [data-val="home"]').click();
+ await page.locator('#phone > .head [data-val="notifications"]').click();
+ await layer.locator('[data-act="n17-filter"][data-val="activities"]').click();
+ await layer.locator('.n17-open[data-id^="act_"]').filter({hasText:'Futboll me shqiptarët'}).click({timeout:2500});
+ await expect(layer.locator('.modalhead h2')).toHaveText('Futboll me shqiptarët');
+ await layer.locator('[data-act="group-chat"][data-id="e1"]').click();
+ await expect(layer.locator('#group-input')).toBeVisible();
+});
+
 test('Calendar scenario lab rolls back quota and stale writes without false status',async({page})=>{
  await openDemo(page,390,844);
  await page.evaluate(()=>window.IllyrianI18n.changeLanguage('sq'));
