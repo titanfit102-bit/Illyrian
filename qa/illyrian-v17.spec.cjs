@@ -2942,7 +2942,7 @@ test('Created community keeps its cover and membership after reload',async({page
  const created=page.locator('.community-board-card');
  await expect(created.locator('img')).toHaveAttribute('src',photoSource);
  const communityId=await created.getAttribute('data-community');
- await created.locator('[data-act="v11-community-open"]').click();
+ await created.locator('.community-board-open').click();
  await page.locator('#layer [data-act="community-plan-draft"]').click();
  const plan=page.locator('#ilp-form');
  await expect(plan.locator('[name="title"]')).toHaveValue('Ecje fundjave');
@@ -2952,7 +2952,7 @@ test('Created community keeps its cover and membership after reload',async({page
  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('illyrian_demo_v17_plans')).events[0]);
  expect(saved.communityId).toBe(communityId);
  await page.keyboard.press('Escape');
- await created.locator('[data-act="v11-community-open"]').click();
+ await created.locator('.community-board-open').click();
  await expect(page.locator('#layer [data-act="community-plan-open"]')).toHaveAttribute('data-id',saved.id);
 });
 
