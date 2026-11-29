@@ -53,9 +53,10 @@
   const choose=(values,current,keyOf=()=>null)=>values.map(v=>`<option data-i18n-direct ${v===current?'selected':''} value="${escape(v)}">${keyOf(v)?ui(keyOf(v),v):escape(v)}</option>`).join('');
   const eventZone=e=>escape(window.IllyrianActivityTime.zone(e)||feedback('timeZoneUnknown','Zona kohore e panjohur'));
   const summary=e=>`<article class="ilp-card"><div class="ilp-muted">${typeKey(e.kind)?ui(typeKey(e.kind),e.kind):escape(e.kind)} · ${escape(e.city)} · ${ui(closed(e)?'statusClosed':free(e)===0?'statusFull':'statusActive',closed(e)?'I mbyllur':free(e)===0?'Plot':'Aktiv')}</div><h3 data-user-content>${escape(e.title)}</h3><p>${escape(e.date)} · ${escape(e.time)} (${eventZone(e)}) · <span data-user-content>${escape(e.place)}</span></p><p>${accepted(e.id).length}/${escape(capacityText(e))} ${ui('accepted','të pranuar')} · ${pending(e.id).length} ${ui('waiting','në pritje')}</p>${button('detail:'+e.id,feedback('detail','Hap aktivitetin →'))}</article>`;
+  const newDraft=(date,city)=>({title:'',kind:kinds[0],city:cities.includes(city)?city:cities[0],place:'',date:/^\d{4}-\d{2}-\d{2}$/.test(date||'')&&date>=after(0)?date:after(7),time:'17:00',capacity:8,price:0,privacy:'public',conditions:''});
   const form=()=>{
     const e=state.edit?event(state.edit):null;
-    const v=e||(draft||{title:'',kind:kinds[0],city:cities[0],place:'',date:after(7),time:'17:00',capacity:8,price:0,privacy:'public',conditions:''});
+    const v=e||draft||newDraft();
     return `<h3 data-i18n-direct>${e?ui('formEdit','Redakto aktivitetin'):ui('formCreate','Krijo aktivitetin')}</h3><form id="ilp-form" novalidate>
     <label data-i18n-direct>${ui('formName','Titulli')}<input name="title" required maxlength="90" value="${escape(v.title)}" placeholder="${ui('formNameHint','P.sh. Takim shqiptarësh')}"></label>
     <label data-i18n-direct>${ui('formKind','Lloji')}<select name="kind">${choose(kinds,v.kind,typeKey)}</select></label>
@@ -117,7 +118,7 @@
     renderedLanguage=window.IllyrianI18n?.language||'en';
     sync();
   }
-  const open=(id,create=false)=>{if(state.open)return;trigger=document.activeElement;inertSnapshot=['#screen','#navbar','.head','.statusbar','.homebar','.island'].map(sel=>document.querySelector('#phone > '+sel)).filter(Boolean).map(el=>({el,was:el.inert}));inertSnapshot.forEach(({el})=>{el.inert=true});state.open=true;fromList=false;state.notice='';state.view=create?'form':id?'detail':'list';if(create){state.role='organizer';state.edit=null;draft=null}if(id)state.id=id;render();root.querySelector(create?'#ilp-form [name="title"]':'header button')?.focus()};
+  const open=(id,create=false,{date,city}={})=>{if(state.open)return;trigger=document.activeElement;inertSnapshot=['#screen','#navbar','.head','.statusbar','.homebar','.island'].map(sel=>document.querySelector('#phone > '+sel)).filter(Boolean).map(el=>({el,was:el.inert}));inertSnapshot.forEach(({el})=>{el.inert=true});state.open=true;fromList=false;state.notice='';state.view=create?'form':id?'detail':'list';if(create){state.role='organizer';state.edit=null;draft=newDraft(date,city)}if(id)state.id=id;render();root.querySelector(create?'#ilp-form [name="title"]':'header button')?.focus()};
   const close=()=>{state.open=false;render();inertSnapshot.forEach(({el,was})=>{if(el.isConnected)el.inert=was});inertSnapshot=[];if(trigger?.isConnected)trigger.focus();window.dispatchEvent(new Event('illyrian:plans:closed'))};
   const notice=s=>{
     state.notice=s;
@@ -298,7 +299,7 @@
     root.addEventListener('submit',e=>{e.preventDefault();submit(e.target)});
     document.addEventListener('click',e=>{
       const el=e.target.closest('[data-ilp-entry],[data-ilp-open],[data-ilp-create]');if(!el)return;
-      e.preventDefault();open(el.dataset.ilpOpen||null,el.hasAttribute('data-ilp-create'))
+      e.preventDefault();open(el.dataset.ilpOpen||null,el.hasAttribute('data-ilp-create'),{date:el.dataset.ilpDate,city:el.dataset.ilpCity})
     },true);
     document.addEventListener('keydown',e=>{
       if(!state.open||root?.inert)return;

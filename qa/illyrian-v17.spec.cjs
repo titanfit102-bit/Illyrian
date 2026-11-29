@@ -203,6 +203,7 @@ test('Messages reference layout keeps search, chips, stories and five-tab naviga
  await expect(view.locator('.v17-message-picker [data-id="leon"]')).toBeFocused();
  await view.locator('.v17-message-picker [data-id="leon"]').click();
  await expect(page.locator('#v6-chat-scroll')).toBeVisible();
+ await expect(page.locator('#layer .ily-chat-page .modalhead h2')).toHaveText('Leon M.');
  await page.locator('[data-act="v6-back-inbox"]').click();
  await expect(view).toBeVisible();
  await expect(page.locator('#navbar [data-val="home"]')).toBeVisible();
@@ -546,6 +547,7 @@ test('Marketplace landing connects category, city, favorite, seller and listing 
  const saved=shop.locator('[data-ils="favorite"][data-id="mkt-laptop"]');
  await saved.click();
  await expect(saved).toHaveAttribute('aria-pressed','true');
+ await expect(saved).toHaveAccessibleName(await page.evaluate(()=>window.IllyrianI18n.t('shop:marketUnsave')+' · Laptop Studio 14″'));
  await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('illyrian_demo_v17_shop')).saved)).toContain('mkt-laptop');
  await shop.locator('.ils-market-hero [data-ils="category"]').click();
  await expect(shop.locator('.ils-market-hero')).toHaveCount(0);
@@ -1169,7 +1171,7 @@ test('A person name in chat and Story opens their profile and returns to the sou
  await page.locator('#navbar [data-act="modal"][data-val="inbox"]').click();
  await page.locator('#v6-inbox-list [data-act="v6-openchat"][data-id="leon"]').click();
  await page.locator('#v6-msg-input').fill('Draft before opening Leon');
- await page.locator('.v6-chat-person [data-act="user-profile"]').click();
+ await page.locator('.ily-chat-page .modalhead [data-act="user-profile"]').click();
  await expect(page.locator('#layer .p17-visitor h2')).toHaveText('Leon M.');
  await page.keyboard.press('Escape');
  await expect(page.locator('#v6-msg-input')).toHaveValue('Draft before opening Leon');
@@ -2784,6 +2786,13 @@ test('Calendar reference filters city and day, saves a plan and opens the shared
  await expect(board.locator('[data-act="calendar-date"]').nth(1)).toContainText('Nesër');
  await expect(board.locator('[data-act="calendar-date"]').nth(2)).toHaveAccessibleName(/^E /);
  await city('Milano').click();
+ const tomorrow=board.locator('[data-act="calendar-date"]').nth(1);
+ const date=await tomorrow.getAttribute('data-val');
+ await tomorrow.click();
+ await board.locator('[data-ilp-create]').click();
+ await expect(page.locator('#ilp-form [name="date"]')).toHaveValue(date);
+ await expect(page.locator('#ilp-form [name="city"]')).toHaveValue('Milano');
+ await page.keyboard.press('Escape');
  await today.click();
  await expect(cards).toHaveCount(1);
  await expect(cards).toContainText('Futboll me shqiptarët');
@@ -2966,6 +2975,8 @@ test('Work board filters remote jobs and keeps saved and applied states',async({
  await expect(page.locator('#layer [data-act="apply-job"]')).toContainText(await page.evaluate(()=>window.IllyrianI18n.t('discover:workApplicationDone')));
  await page.keyboard.press('Escape');
  await expect(work.locator('.work-card')).toContainText(/Aplikuar|Applied|Candidatura/);
+ await work.locator('#work-applied').check();
+ await expect(work.locator('.work-card')).toHaveCount(1);
  await page.reload();
  await page.locator('#navbar [data-val="explore"]').click();
  await page.locator('.explore-shortcuts [data-val="Punë"]').click();

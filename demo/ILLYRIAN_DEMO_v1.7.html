@@ -441,7 +441,7 @@ function calendarBookmarkLabel(on){
  return v10PlanText(on?'calendarUnsave':'calendarSave',on?'Hiq nga të ruajturat':'Ruaj aktivitetin');
 }
 function calendarCreateButton(){
- return `<button type="button" class="button calendar-create" data-ilp-create data-i18n-direct>${svg('calendar',20)}<span data-v10-all-copy="calendarCreate">${esc(v10PlanText('calendarCreate','Krijo aktivitet'))}</span></button>`;
+ return `<button type="button" class="button calendar-create" data-ilp-create data-ilp-date="${esc(calendarView.date||'')}" data-ilp-city="${esc(calendarView.city||'')}" data-i18n-direct>${svg('calendar',20)}<span data-v10-all-copy="calendarCreate">${esc(v10PlanText('calendarCreate','Krijo aktivitet'))}</span></button>`;
 }
 const calendarChevron=direction=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${direction<0?'m15 18-6-6 6-6':'m9 18 6-6-6-6'}"/></svg>`;
 function calendarDates(){
@@ -475,7 +475,7 @@ function eventCard(e){
 function eventPage(){return `<div class="section-header"><h2>Plane që na bashkojnë</h2><p>Njihu me njerëz përmes aktiviteteve reale.</p></div>${pills(['Për ty','Afër teje','Të ardhshme'],'Për ty','eventfilter')}${events.map(eventCard).join('')}<div class="hint">${tag()} &nbsp; Kërkesat nuk dërgohen te organizatorë realë; ky aplikacion simulon procesin e pjesëmarrjes.</div>`}
 function themeOptions(){return [['auto','Automatik — sipas telefonit','◐'],['light','Light Mode','☀'],['dark','Dark Mode','☾']].map(([v,txt,ico])=>`<label class="setting-row"><span style="font-size:17px">${ico}</span><span style="flex:1">${txt}</span><input name="theme" type="radio" value="${v}" ${state.theme===v?'checked':''}/></label>`).join('')}
 function profile(){let list=state.profileTab==='saved'?allPosts().filter(p=>state.bookmarks.includes(p.id)):state.posts;return `<div class="profile-banner"><img class="profile-pic" src="${v12AvatarSrc()}" alt="Profili yt"></div><div class="profile-info"><h2>${esc(state.profile.name)} ${identityBadge()}</h2><div class="handle">@illyrian · Tiranë ${tag()}</div><div class="bio">${esc(state.profile.bio)}</div><div class="stats"><div class="stat"><strong>${state.posts.length}</strong><span>Postime</span></div><div class="stat"><strong>128</strong><span>Ndjekës</span></div><div class="stat"><strong>${89+state.follows.length}</strong><span>Ndjekje</span></div></div><div class="profile-actions"><button class="button" data-act="modal" data-val="edit">Ndrysho profilin</button><button class="button soft" data-act="modal" data-val="settings">${svg('settings',16)} Cilësimet</button></div></div>${pills(['Postimet','Të ruajtura'],state.profileTab==='posts'?'Postimet':'Të ruajtura','profiletab')}${list.length?list.map(post).join(''):`<div class="empty">${svg('bookmark',36)}${state.profileTab==='saved'?'Postimet që ruan do të shfaqen këtu.':'Nuk ke krijuar ende postime. Shtyp + për të publikuar një.'}</div>`}<div class="hint">Zgjedhja Automatik, Light dhe Dark është funksionale dhe ruhet në shfletues.</div>`}
-function drawer(title,inside){return `<div class="overlay" data-act="shade"><div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="drag"></div><div class="modalhead">${backButton('close','ily-drawer-back')}<h2>${esc(title)}</h2></div>${inside}</div></div>`}
+function drawer(title,inside,{className='',back='close',heading=esc(title)}={}){return `<div class="overlay" data-act="shade"><div class="modal${className?' '+className:''}" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="drag"></div><div class="modalhead">${backButton(back,'ily-drawer-back')}<h2>${heading}</h2></div>${inside}</div></div>`}
 function modalContent(){if(!state.modal)return '';const m=state.modal,k=m.type;if(k==='compose')return drawer('Krijo një postim',`<div class="result" style="border:0;padding:0 0 14px">${tinyAvatar('a1')}<div class="result-info"><strong>${esc(state.profile.name)}</strong><p>Postim publik · vetëm për demonstrim</p></div></div><div class="fieldwrap"><label class="formlabel" for="post-input">Mesazhi</label><textarea class="field" id="post-input" maxlength="600" placeholder="Çfarë dëshiron të ndash me komunitetin?"></textarea></div><div class="fieldwrap"><label class="formlabel" for="post-city">Qyteti</label><select class="field" id="post-city"><option>Tiranë</option><option>Milano</option><option>Romë</option><option>Prishtinë</option></select></div><div class="fieldwrap"><label class="formlabel" for="post-photo">Fotografi (opsionale)</label><select class="field" id="post-photo"><option value="">Pa fotografi</option><option value="arta">Foto nga Tirana</option><option value="cafe">Kafe në Milano</option></select></div><button class="button full" data-act="publish">Publiko lokalisht</button>`);
 if(k==='settings')return drawer('Pamja e aplikacionit',`<div class="switch-info">Zgjedhja <b>Automatik</b> ndjek Light/Dark Mode të pajisjes. Kur zgjedh manualisht, aplikacioni e ruan preferencën.</div><div style="margin-top:13px">${themeOptions()}</div><button class="button soft full" data-act="reset" style="margin-top:20px">Rivendos të dhënat e aplikacionit</button>`);
 if(k==='edit')return drawer('Ndrysho profilin',`<div class="fieldwrap"><label class="formlabel" for="edit-name">Emri i profilit</label><input class="field" id="edit-name" maxlength="45" value="${esc(state.profile.name)}"></div><div class="fieldwrap"><label class="formlabel" for="edit-bio">Përshkrimi</label><textarea class="field" id="edit-bio" maxlength="180">${esc(state.profile.bio)}</textarea></div><button class="button full" data-act="edit-save">Ruaj ndryshimet</button>`);
@@ -705,7 +705,7 @@ const workFields=[
 ];
 const workHours=[['full','workFull','Me kohë të plotë'],['part','workPart','Me kohë të pjesshme'],['contract','workContract','Me kontratë']];
 window.IllyrianWorkFields=Object.freeze(workFields.map(entry=>Object.freeze([...entry])));
-const workView={type:'all',field:'',city:'',mode:'',schedule:'',saved:false,filters:false};
+const workView={type:'all',field:'',city:'',mode:'',schedule:'',saved:false,applied:false,filters:false};
 const workLabel=(key,fallback)=>socialText(key,fallback);
 const workText=(key,fallback)=>esc(workLabel(key,fallback));
 const workOption=(list,value)=>{const row=list.find(([id])=>id===value);return row?workLabel(row[1],row[2]):''};
@@ -733,7 +733,7 @@ function workMatch(offer){
  return (!query||query.split(/\s+/).every(word=>haystack.includes(word)))&&
   (workView.type==='all'||workView.type===workType(offer))&&(!workView.field||workView.field===offer.workField)&&
   (!workView.city||workView.city===offer.city)&&(!workView.mode||workView.mode===mode)&&
-  (!workView.schedule||workView.schedule===offer.workSchedule)&&(!workView.saved||workSaved(offer));
+  (!workView.schedule||workView.schedule===offer.workSchedule)&&(!workView.saved||workSaved(offer))&&(!workView.applied||workType(offer)!=='services'&&state.applications.includes(offer.id));
 }
 function workCard(offer){
  const service=offer.kind==='Shërbime',facts=jobFacts(offer),saved=workSaved(offer);
@@ -762,7 +762,7 @@ function workBoard(){
  const chips=(items,active,action,css)=>`<div class="${css}" role="group" data-i18n-direct>${items.map(([id,key,label,icon])=>`<button type="button" data-act="${action}" data-val="${id}" aria-pressed="${id===active}">${svg(icon,20)}<span>${workText(key,label)}</span></button>`).join('')}</div>`;
  const select=(field,title,options,current)=>`<label>${title}<select id="work-${field}">${options.map(([value,label])=>`<option value="${esc(value)}"${value===current?' selected':''}>${esc(label)}</option>`).join('')}</select></label>`;
  return `<div class="explore-page work-board">
-  <div class="work-heading"><div><h2 id="work-title" tabindex="-1" data-i18n-direct>${workText('jobs','Punë')}</h2><p data-i18n-direct>${workText('workSubtitle','Gjej punë, ofro shërbime ose bashkëpuno.')}</p></div><button type="button" class="work-back" data-act="category" data-val="Të gjitha" data-i18n-direct>${workText('workBack','Kthehu te Kërko')}</button></div>
+  <div class="work-heading"><div><h2 id="work-title" tabindex="-1" data-i18n-direct>${workText('jobs','Punë')}</h2><p data-i18n-direct>${workText('workSubtitle','Gjej punë, ofro shërbime ose bashkëpuno.')}</p></div></div>
   ${chips(workTypes,workView.type,'work-type','work-types')}
   <div class="work-search"><label class="searchwrap">${svg('search',19)}<input id="finder" aria-label="${workText('workSearch','Kërko punë, kompani ose aftësi…')}" autocomplete="off" placeholder="${workText('workSearch','Kërko punë, kompani ose aftësi…')}" value="${esc(state.search)}" data-i18n-direct></label>
   <button type="button" class="work-filter-button" data-act="work-filters" aria-controls="work-filters" aria-expanded="${workView.filters}" data-i18n-direct>${svg('settings',20)}<span class="sr-only">${workText('workFilters','Filtrat e punës')}</span></button></div>
@@ -772,6 +772,7 @@ function workBoard(){
    ${select('mode',workText('workMode','Mënyra e punës'),[['',workLabel('all','Të gjitha')],['remote',workLabel('workRemote','Në distancë')],['onsite',workLabel('workOnsite','Në vend')]],workView.mode)}
    ${select('schedule',workText('workSchedule','Orari'),[['',workLabel('all','Të gjitha')],...workHours.map(([id,key,fallback])=>[id,workLabel(key,fallback)])],workView.schedule)}
    <label class="work-saved-filter"><input type="checkbox" id="work-saved"${workView.saved?' checked':''}> ${workText('workSavedOnly','Vetëm të ruajturat')}</label>
+   <label class="work-saved-filter"><input type="checkbox" id="work-applied"${workView.applied?' checked':''}> ${workText('workAppliedOnly','Aplikimet e mia')}</label>
   </div>
   <section class="explore-results work-results" aria-labelledby="explore-results-title">
    <div class="directory-status"><h3 id="explore-results-title" tabindex="-1" data-i18n-direct>${found.length} ${workText('results','rezultate')} · ${esc(workOption(workTypes,workView.type))}</h3></div>
@@ -1486,7 +1487,7 @@ window.addEventListener('illyrian:language-changed',()=>{
 });
 function v6FilterInbox(){const q=state.v6InboxSearch.toLocaleLowerCase('sq');let visible=0;document.querySelectorAll('#v6-inbox-list [data-v6-search]').forEach(row=>{const okSearch=row.dataset.v6Search.includes(q), okType=state.v6InboxFilter==='all'||state.v6InboxFilter==='unread'&&row.dataset.v6Unread==='1'||state.v6InboxFilter==='groups'&&row.dataset.v6Type==='groups'||state.v6InboxFilter==='requests'&&row.dataset.v6Type==='requests';row.hidden=!(okSearch&&okType);if(!row.hidden)visible++});const empty=document.querySelector('#v6-no-inbox');if(empty)empty.style.display=visible?'none':'block'}
 function v6ChatContent(id){const p=people.find(p=>p.id===id)||people[1];const initial={leon:'Përshëndetje! Si po shkon?',arta:'Shihemi në event!',besa:'Faleminderit për ftesën.',dion:'Shihemi te aktiviteti!'}[p.id]||'Përshëndetje!';const msgs=state.messages[p.id]||[],start=Math.max(0,msgs.length-(state.modal?.chatVisible||50));
- return drawer('Biseda',`<button class="v6-breadcrumb" data-act="v6-back-inbox">← Mesazhet</button><div class="v6-chat-person">${tinyAvatar(p.ava)}<div style="flex:1">${knownPersonLink(p.id,p.name)}<small>Mesazhe lokale</small></div></div><div class="v6-chatbox" id="v6-chat-scroll"><div class="v6-bubble">${esc(initial)}<small>Shembull</small></div>${start?`<button type="button" class="button soft full" data-act="v54-chat-older" data-id="${esc(p.id)}" data-start="${start}">Ngarko mesazhet më të vjetra</button>`:''}${v54ChatRows(msgs.slice(start))}</div>${window.IllyrianGovernance?.reportButton('social','conversation',p.id,p.name)||''}<form id="v6-chat-form" class="v6-message-composer"><input class="field" id="v6-msg-input" maxlength="400" placeholder="Shkruaj një mesazh..." autocomplete="off" aria-label="Shkruaj mesazhin"><button type="submit" class="button" data-v6-chat-id="${esc(p.id)}" aria-label="Dërgo mesazhin">➤</button></form><p class="small">Dërgimi është vetëm simulim. Nuk ka marrëveshje për kontakt real.</p>`)
+ return drawer(p.name,`<div class="v6-chatbox" id="v6-chat-scroll"><div class="v6-bubble">${esc(initial)}<small>Shembull</small></div>${start?`<button type="button" class="button soft full" data-act="v54-chat-older" data-id="${esc(p.id)}" data-start="${start}">Ngarko mesazhet më të vjetra</button>`:''}${v54ChatRows(msgs.slice(start))}</div>${window.IllyrianGovernance?.reportButton('social','conversation',p.id,p.name)||''}<form id="v6-chat-form" class="v6-message-composer"><input class="field" id="v6-msg-input" maxlength="400" placeholder="Shkruaj një mesazh..." autocomplete="off" aria-label="Shkruaj mesazhin"><button type="submit" class="button" data-v6-chat-id="${esc(p.id)}" aria-label="Dërgo mesazhin">➤</button></form><p class="small">Dërgimi është vetëm simulim. Nuk ka marrëveshje për kontakt real.</p>`,{className:'ily-chat-page',back:state.modal?.fromInbox?'v6-back-inbox':'close',heading:knownPersonLink(p.id,p.name)})
 }
 function v6AlertsContent(){
  const arr=v6Notifications(),unread=a=>!state.v6ReadAlerts.includes(a.id),n=arr.filter(unread).length;
@@ -1567,11 +1568,10 @@ function v6Action(action,id,v){
  if(action==='v17-message-shop'){close();window.IllyrianShopUI?.openFromOpportunities('Të gjitha');return true}
  if(action==='v6-openchat'){
   if(!v6MarkChatRead(id,document.activeElement))return true;
-  const fromInbox=state.modal?.type==='inbox';
-  openModal('chat',id);state.modal.fromInbox=fromInbox;
+  openModal('chat',id);
   const box=$('#v6-chat-scroll');if(box)box.scrollTop=box.scrollHeight;return true;
  }
- if(action==='v6-back-inbox'){openModal('inbox');return true}
+ if(action==='v6-back-inbox'){if(!restoreDrawerOrigin())openModal('inbox');return true}
  if(action==='n17-filter'){if(['all','people','activities','jobs','system'].includes(v)){n17Filter=v;openModal('notifications')}return true}
  if(action==='n17-settings'){n17Remember('',true);openModal('v6-settings-alerts');return true}
  if(action==='n17-back'){n17Back();return true}
@@ -1640,7 +1640,10 @@ function close(){
  if(state.reelOpen&&reelFromInbox){reelFromInbox=false;openModal('inbox');return}
  state.modal=null;state.story=0;state.reelOpen=false;render({scroll:true});
 }
-function openModal(type,id){state.story=0;state.reelOpen=false;state.modal={type,id};render({scroll:true})}
+function openModal(type,id){
+ const fromInbox=type==='chat'&&(state.modal?.type==='inbox'||state.modal?.type==='chat'&&state.modal.fromInbox);
+ state.story=0;state.reelOpen=false;state.modal=fromInbox?{type,id,fromInbox}:{type,id};render({scroll:true});
+}
 const screenTrail=[];
 let resetProfileSection=()=>{};
 let restoreDrawerOrigin=()=>false;
@@ -1701,7 +1704,7 @@ function openMainSection(button){
  if(key==='explore'){
   discoverOrder.length=0;peopleView.filter='for-you';
   state.category='Të gjitha';state.search='';explorePostOrder='recent';
-  Object.assign(workView,{type:'all',field:'',city:'',mode:'',schedule:'',saved:false,filters:false});
+  Object.assign(workView,{type:'all',field:'',city:'',mode:'',schedule:'',saved:false,applied:false,filters:false});
   Object.assign(communityView,{tab:'all',category:'',showCategories:false});
  }
  if(key==='profile'){state.profileTab='posts';resetProfileSection()}
@@ -1722,8 +1725,7 @@ if(b.closest('#navbar')){openMainSection(b);return}
 if(action==='screen-back'){goBackScreen();return}
 if(action==='tab'&&v==='events'&&b.closest('.head,.v17-messages-top')){openCalendar(b);return}
 if(action==='close'&&b.classList.contains('ily-drawer-back')&&!hasVisitorReturn()){
- const contextual=$('#layer [data-act="n17-back"],#layer [data-act="v14-back"],#layer [data-act="v15-back"],#layer [data-act="v16-back"],#layer [data-act="v16-reel-back"],#layer [data-act="v6-settings-home"]')
-  ||(state.modal?.fromInbox&&$('#layer [data-act="v6-back-inbox"]'));
+ const contextual=$('#layer [data-act="n17-back"],#layer [data-act="v14-back"],#layer [data-act="v15-back"],#layer [data-act="v16-back"],#layer [data-act="v16-reel-back"],#layer [data-act="v6-settings-home"]');
  if(contextual){contextual.click();return}
  if(restoreDrawerOrigin())return;
 }
@@ -1825,9 +1827,9 @@ function updateExploreFinder(source){
  if(start!==null&&end!==null)try{finder?.setSelectionRange(start,end,direction)}catch{}
 }
 document.addEventListener('change',event=>{
- const input=event.target,fields={'work-city':'city','work-mode':'mode','work-schedule':'schedule','work-saved':'saved'};
+ const input=event.target,fields={'work-city':'city','work-mode':'mode','work-schedule':'schedule','work-saved':'saved','work-applied':'applied'};
  if(state.tab!=='explore'||state.category!=='Punë'||!Object.hasOwn(fields,input.id))return;
- workView[fields[input.id]]=input.id==='work-saved'?input.checked:input.value;
+ workView[fields[input.id]]=input.type==='checkbox'?input.checked:input.value;
  render({scroll:true});document.getElementById(input.id)?.focus({preventScroll:true});
 });
 document.addEventListener('change',e=>{
@@ -3539,7 +3541,7 @@ let v16SavedOwnReels=()=>[];
   const backdropSelectors=['#screen','#navbar','.head','.statusbar','.homebar','.island'];
   let returnFocus=null;
   function activeDialog(){if(document.getElementById('ig6-root'))return null;return document.querySelector('#layer [role="dialog"][aria-modal="true"]');}
-  const dockedViews=new Set(['inbox','chat','group-chat','user-profile','v11-community','event','notifications','settings']);
+  const dockedViews=new Set(['inbox','chat','group-chat','user-profile','v11-community','event','job-detail','notifications','settings']);
   function usesDock(root){
     return !!root&&(root.matches('.ily-docked-page,.story-overlay,.v4-reel-overlay,.v16-viewer')||dockedViews.has(state.modal?.type));
   }
