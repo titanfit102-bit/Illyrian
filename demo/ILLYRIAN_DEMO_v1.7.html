@@ -298,13 +298,13 @@
 </defs></svg>
 <script src="./ILLYRIAN_NEARBY_V17.js"></script><script>
 (()=>{'use strict';
-const IMAGES={"a1":"./assets/profiles/owner.webp","a2":"./assets/profiles/arta.webp","a3":"./assets/profiles/leon.webp","a4":"./assets/profiles/besa.webp","a5":"./assets/profiles/dion.webp","arta":"./assets/profiles/arta.webp","cafe":"./assets/profiles/leon.webp","besa":"./assets/profiles/besa.webp"};
+const IMAGES={"a1":"./assets/profiles/owner.webp","a2":"./assets/profiles/arta.webp","a3":"./assets/profiles/leon.webp","a4":"./assets/profiles/besa.webp","a5":"./assets/profiles/dion.webp","arta":"./assets/profiles/arta.webp","cafe":"./assets/profiles/leon.webp","besa":"./assets/profiles/besa.webp","cityScene":"./assets/profiles/sample-cover.webp","coffeeScene":"./assets/profiles/sample-coffee.webp","coastScene":"./assets/profiles/sample-coast.webp","fieldScene":"./assets/calendar/football.webp"};
 const backLabel=()=>window.IllyrianI18n?.t('common:back')||'Kthehu';
 const backIcon=()=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
 const backButton=(action,extra='')=>`<button type="button" class="icon-button ily-back ${extra}" data-act="${action}" aria-label="${esc(backLabel())}" data-ily-back-label data-i18n-direct>${backIcon()}</button>`;
 const svg=(name,n=22,filled=false)=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="${filled?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#${name}"></use></svg>`;
 const $=sel=>document.querySelector(sel), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const seedPosts=[{id:'p1',name:'Arta K.',ava:'a2',city:'Tiranë',when:'2 orë më parë',text:'Një tjetër ditë e bukur në Tiranë ❤️',img:'arta',likes:1200,comments:48,share:12,verified:true},{id:'p2',name:'Leon M.',ava:'a3',city:'Milano',when:'4 orë më parë',text:'Kafe, miq të mirë dhe plane të reja ☕✨',img:'cafe',likes:326,comments:21,share:7,verified:true},{id:'p3',name:'Besa H.',ava:'a4',city:'Romë',when:'Dje',text:'Po organizojmë një takim të vogël këtë fundjavë. Kush dëshiron të bashkohet? 🤍',img:null,likes:98,comments:14,share:3,verified:false}];
+const seedPosts=[{id:'p1',name:'Arta K.',ava:'a2',city:'Tiranë',when:'2 orë më parë',text:'Një tjetër ditë e bukur në Tiranë ❤️',img:'cityScene',likes:1200,comments:48,share:12,verified:true},{id:'p2',name:'Leon M.',ava:'a3',city:'Milano',when:'4 orë më parë',text:'Kafe, miq të mirë dhe plane të reja ☕✨',img:'coffeeScene',likes:326,comments:21,share:7,verified:true},{id:'p3',name:'Besa H.',ava:'a4',city:'Romë',when:'Dje',text:'Po organizojmë një takim të vogël këtë fundjavë. Kush dëshiron të bashkohet? 🤍',img:null,likes:98,comments:14,share:3,verified:false}];
 const people=[{id:'arta',name:'Arta K.',type:'Njerëz',sub:'Tiranë · Art dhe kulturë',ava:'a2'},{id:'leon',name:'Leon M.',type:'Njerëz',sub:'Milano · Teknologji',ava:'a3'},{id:'besa',name:'Besa H.',type:'Njerëz',sub:'Romë · Komunitete',ava:'a4'},{id:'dion',name:'Dion A.',type:'Njerëz',sub:'Berlin · Sport',ava:'a5'}];
 const businesses=[
  {id:'b1',name:'Alba Coffee',type:'Biznese',city:'Milano',sub:'Kafe, takime dhe evente',emoji:'☕'},
@@ -487,7 +487,7 @@ if(k==='event'){const e=events.find(x=>x.id===m.id)||events[0], requested=state.
 if(k==='detail'){let job=jobs.find(x=>x.id===m.id)||jobs[0];return drawer(job.name,`<p class="small">${esc(job.sub)}</p><p style="font-size:13px;line-height:1.6">Ky pozicion pune është pjesë e demonstrimit. Në aplikacionin real do të mund të shikosh kushtet dhe të aplikosh.</p><button class="button full" data-act="demo-job">Provo aplikimin</button>`)}
 if(k==='postmenu'){return drawer('Opsionet e postimit',`<button class="button soft full" data-act="save" data-id="${esc(m.id)}">${state.bookmarks.includes(m.id)?'Hiq nga të ruajturat':'Ruaj postimin'}</button><button class="button soft full" data-act="report" style="margin-top:10px">Raporto përmbajtjen </button>`)}
 return ''}
-function storyContent(){if(!state.story)return '';const i=state.story,peopleStory=[null,['Arta','a2','arta','Tirana vibes ❤️'],['Leon','a3',null,'Ciao Milano ☕'],['Besa','a4',null,'Bashkë këtë fundjavë ✨'],['Dion','a5',null,'Shihemi në aktivitet ⚽']],s=peopleStory[i];return `<div class="story-overlay" role="dialog" aria-modal="true" aria-label="Story e ${s[0]}"><div class="story-progress">${(nearStoryScope||[1,2,3,4]).map(j=>`<span class="${j<=i?'complete':''}"></span>`).join('')}</div><div class="story-user">${tinyAvatar(s[1])}${knownPersonLink([null,'arta','leon','besa','dion'][i],s[0])}<small>Sot</small><button style="background:none;border:0;color:white" aria-label="Mbyll Story" data-act="closeStory">${svg('close',23)}</button></div><div class="story-main">${s[2]?`<img src="${IMAGES[s[2]]}" alt="Story ">`:`<div class="story-text">${s[3]}</div>`}</div><div class="story-arrows"><button data-act="prevStory">← Më parë</button><button data-act="nextStory">Tjetra →</button></div></div>`}
+function storyContent(){if(!state.story)return '';const i=state.story,peopleStory=[null,['Arta','a2','cityScene','Mbrëmje në qytet ❤️'],['Leon','a3','coffeeScene','Ciao Milano ☕'],['Besa','a4','coastScene','Bashkë këtë fundjavë ✨'],['Dion','a5','fieldScene','Shihemi në aktivitet ⚽']],s=peopleStory[i];return `<div class="story-overlay" role="dialog" aria-modal="true" aria-label="Story e ${s[0]}"><div class="story-progress">${(nearStoryScope||[1,2,3,4]).map(j=>`<span class="${j<=i?'complete':''}"></span>`).join('')}</div><div class="story-user">${tinyAvatar(s[1])}${knownPersonLink([null,'arta','leon','besa','dion'][i],s[0])}<small>Sot</small><button style="background:none;border:0;color:white" aria-label="Mbyll Story" data-act="closeStory">${svg('close',23)}</button></div><div class="story-main">${s[2]?`<img src="${IMAGES[s[2]]}" alt="Story ">`:`<div class="story-text">${s[3]}</div>`}</div><div class="story-arrows"><button data-act="prevStory">← Më parë</button><button data-act="nextStory">Tjetra →</button></div></div>`}
 
 // ILLYRIAN v0.3: concept demonstration, not the production system.
 // Source: ILLYRIAN 01_MASTER_BLUEPRINT and approved IL-028/029/030, V-001/002/003.
@@ -1126,9 +1126,9 @@ function v3Action(action,id,v){
 // v0.4: Realistic linked journeys with local-only mock data.
 Object.assign(state,{reelOpen:false,reelIndex:0,reelLikes:Array.isArray(saved.reelLikes)?saved.reelLikes:[],reelSaved:Array.isArray(saved.reelSaved)?saved.reelSaved:[]});
 const reels=[
-  {id:'r1',owner:'Arta K.',profileId:'arta',avatar:'a2',photo:'arta',label:'Tirana nga një kënd tjetër',caption:'Një mbrëmje e bukur në qytet. Me kë do ta ndaje këtë pamje?',likes:'1.8K',city:'Tiranë'},
-  {id:'r2',owner:'Leon M.',profileId:'leon',avatar:'a3',photo:'cafe',label:'Kafe dhe ide të reja',caption:'Një ditë në Milano. Lidhjet më të mira fillojnë me një bisedë.',likes:'845',city:'Milano',plan:'e2'},
-  {id:'r3',owner:'Besa H.',profileId:'besa',avatar:'a4',photo:'besa',label:'Njihuni në komunitet',caption:'Një postim mund të bëhet një takim. Provoje te Planet.',likes:'1.1K',city:'Romë',plan:'e2'}
+  {id:'r1',owner:'Arta K.',profileId:'arta',avatar:'a2',photo:'arta',cover:'cityScene',clip:'reel-arta',label:'Mbrëmje në qytet',caption:'Një mbrëmje e bukur në qytet. Me kë do ta ndaje këtë pamje?',likes:'1.8K',city:'Tiranë'},
+  {id:'r2',owner:'Leon M.',profileId:'leon',avatar:'a3',photo:'cafe',cover:'coffeeScene',clip:'reel-leon',label:'Kafe dhe ide të reja',caption:'Një ditë në Milano. Lidhjet më të mira fillojnë me një bisedë.',likes:'845',city:'Milano',plan:'e2'},
+  {id:'r3',owner:'Besa H.',profileId:'besa',avatar:'a4',photo:'besa',cover:'coastScene',clip:'reel-besa',label:'Njihuni në komunitet',caption:'Një postim mund të bëhet një takim. Provoje te Planet.',likes:'1.1K',city:'Romë',plan:'e2'}
 ];
 function v4FriendReelPreviews(){return reels.map((r,i)=>!nearReelAllowed(i)?'':`<button type="button" class="story-btn story-reel-preview" data-act="${nearOn()?'near-open-reel':'open-reels'}" data-id="${i}" aria-label="Reel i ${esc(r.owner)}"><div class="ring"><img class="avatar" src="${IMAGES[r.photo]}" alt="" /><span class="story-reel-indicator" aria-hidden="true">▶</span></div><span class="storyname">${esc(r.owner.split(' ')[0])} · Reel</span></button>`).join('')}
 const v4OldHome=home;
@@ -1139,8 +1139,16 @@ const v4OldPost=post;
 post=function(p){const h=v4OldPost(p);if(!h)return '';const id=postActor(p);if(!id)return h;return h.replace(/<div class="post-name">([\s\S]*?)<\/div>/,`<button type="button" class="post-name v4-person-link" data-act="user-profile" data-id="${id}">$1</button>`)};
 const v4OldProfile=profile;
 profile=function(){const html=v4OldProfile();return html.replace('<div class="v3-profile-actions">',`<button class="v4-profile-save" data-act="saved-reels">▶ Reels të ruajtura <span>${state.reelSaved.length} ›</span></button><div class="v3-profile-actions">`)};
+let pausedBuiltInClip=null;
+const reelPlaybackText=paused=>window.IllyrianI18n?.t('discover:'+(paused?'play':'pause'))||(paused?'Luaj':'Ndalo');
+document.addEventListener('visibilitychange',()=>{if(document.hidden)$('#layer video.v4-reel-cover')?.pause()});
+for(const event of ['play','pause'])document.addEventListener(event,e=>{
+ if(!e.target.matches?.('video.v4-reel-cover'))return;
+ const control=e.target.closest('.v4-reel-overlay')?.querySelector('[data-act="reel-playback"]');
+ if(control){control.textContent=e.target.paused?'▶':'Ⅱ';control.setAttribute('aria-label',reelPlaybackText(e.target.paused))}
+},true);
 function v4ReelContent(){if(!state.reelOpen)return '';const ids=reelViewIndices();if(!ids.includes(state.reelIndex))return reelUnavailable();const r=reels[state.reelIndex],liked=state.reelLikes.includes(r.id),isSaved=state.reelSaved.includes(r.id);
-return `<div class="v4-reel-overlay" role="dialog" aria-modal="true" aria-label="Reels "><div class="v4-reel-header">${backButton('reel-close')}<span>Reels</span><span class="v4-reel-counter">${ids.indexOf(state.reelIndex)+1} / ${ids.length}</span></div><div class="ily-reel-media"><img class="v4-reel-cover" draggable="false" alt="Pamje fotografike e animuar, jo video reale" src="${IMAGES[r.photo]}"></div><div class="v4-reel-side"><button class="${liked?'active':''}" data-act="reel-like" aria-label="Pëlqe Reel" aria-pressed="${liked}"><span>${liked?'♥':'♡'}</span>${esc(r.likes)}</button><button data-act="reel-chat" data-id="${r.profileId}"><span>☏</span>Mesazh</button><button class="${isSaved?'active':''}" data-act="reel-save" aria-label="Ruaj Reel" aria-pressed="${isSaved}"><span>${isSaved?'▣':'▢'}</span>Ruaj</button><button data-act="reel-share"><span>➤</span>Ndaj</button></div><div class="v4-reel-footer"><button style="background:#0007;margin-bottom:9px;padding:6px 11px" data-act="reel-person" data-id="${r.profileId}">@${esc(r.owner)} · ${esc(r.city)}</button>${window.IllyrianGovernance?.reportButton('social','reel',r.id,r.label)||''}<b>${esc(r.label)}</b><p>${esc(r.caption)}</p><small style="display:block;opacity:.75;font-size:10px;margin:-5px 0 11px">Pamje e animuar · jo video reale</small>${r.plan?`<button data-act="reel-plan" data-id="${r.plan}">Shiko planin e lidhur →</button>`:''}</div><div class="v4-reel-controls"><button data-act="reel-prev">← Më parë</button><button data-act="reel-next">Tjetri →</button></div></div>`}
+return `<div class="v4-reel-overlay" role="dialog" aria-modal="true" aria-label="Reels "><div class="v4-reel-header">${backButton('reel-close')}<span>Reels</span><span class="v4-reel-counter">${ids.indexOf(state.reelIndex)+1} / ${ids.length}</span></div><div class="ily-reel-media"><video class="v4-reel-cover" data-clip="${r.id}" muted playsinline loop preload="none" poster="${IMAGES[r.cover]}" aria-hidden="true" ${pausedBuiltInClip!==r.id&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches?'autoplay':''}><source src="./assets/discover/${r.clip}.webm" type="video/webm"><source src="./assets/discover/${r.clip}.mp4" type="video/mp4"></video></div><div class="v4-reel-side"><button class="${liked?'active':''}" data-act="reel-like" aria-label="Pëlqe Reel" aria-pressed="${liked}"><span>${liked?'♥':'♡'}</span>${esc(r.likes)}</button><button data-act="reel-chat" data-id="${r.profileId}"><span>☏</span>Mesazh</button><button class="${isSaved?'active':''}" data-act="reel-save" aria-label="Ruaj Reel" aria-pressed="${isSaved}"><span>${isSaved?'▣':'▢'}</span>Ruaj</button><button data-act="reel-share"><span>➤</span>Ndaj</button></div><div class="v4-reel-footer"><button style="background:#0007;margin-bottom:9px;padding:6px 11px" data-act="reel-person" data-id="${r.profileId}">@${esc(r.owner)} · ${esc(r.city)}</button>${window.IllyrianGovernance?.reportButton('social','reel',r.id,r.label)||''}<b>${esc(r.label)}</b><p>${esc(r.caption)}</p><button type="button" class="v4-reel-playback" data-act="reel-playback" data-i18n-direct aria-label="${esc(reelPlaybackText(true))}">▶</button>${r.plan?`<button data-act="reel-plan" data-id="${r.plan}">Shiko planin e lidhur →</button>`:''}</div><div class="v4-reel-controls"><button data-act="reel-prev">← Më parë</button><button data-act="reel-next">Tjetri →</button></div></div>`}
 function reelContent(){return v4ReelContent()}
 const v4OldModal=modalContent;
 modalContent=function(){if(!state.modal)return '';const {type,id}=state.modal;
@@ -1162,6 +1170,12 @@ function v4Action(action,id,v){
    document.querySelector('#layer .v4-reel-overlay [data-act="'+action+'"]')?.focus({preventScroll:true});
    return true;
   }
+ if(action==='reel-playback'){
+  const video=$('#layer video.v4-reel-cover');if(!video)return true;
+  if(video.paused){pausedBuiltInClip=null;video.play().catch(()=>{})}
+  else{pausedBuiltInClip=video.dataset.clip;video.pause()}
+  return true;
+ }
  if(action==='reel-share'){toast('Shpërndarja e Reels është vetëm demonstrim');return true}
  if(action==='reel-chat'||action==='reel-person'){openModal(action==='reel-chat'?'chat':'user-profile',id);return true}
  if(action==='reel-plan'){state.reelOpen=false;state.tab='events';openModal('event',id);return true}
@@ -3861,10 +3875,10 @@ function p17HighlightItems(collection){
  const referenceIdentity=()=>owner().name==="Profili yt"&&!owner().p17Handle&&!owner().photoData&&!state.posts.length;
  const displayedProfile=()=>{
   const p=owner(),reference=referenceIdentity();
-  return {name:reference?'Arta K.':clean(p.name||'Profili yt',45),bio:reference?'Udhëtime, kafe, njerëz të mirë dhe jetë e bukur':clean(p.bio||'',180),handle:typeof p.p17Handle==='string'&&/^[a-z0-9._]{3,24}$/.test(p.p17Handle)?p.p17Handle:(reference?'arta.k':'illyrian'),city:clean(p.p17City||(reference?'Prishtinë, Kosovë':'Tiranë'),45),tags:Array.isArray(p.p17Tags)?p.p17Tags.filter(x=>typeof x==='string').slice(0,3):['Udhëtime','Kafe & Food','Lifestyle']};
+  return {name:reference?'Era D.':clean(p.name||'Profili yt',45),bio:reference?'Udhëtime, kafe, njerëz të mirë dhe jetë e bukur':clean(p.bio||'',180),handle:typeof p.p17Handle==='string'&&/^[a-z0-9._]{3,24}$/.test(p.p17Handle)?p.p17Handle:(reference?'era.d':'illyrian'),city:clean(p.p17City||(reference?'Prishtinë, Kosovë':'Tiranë'),45),tags:Array.isArray(p.p17Tags)?p.p17Tags.filter(x=>typeof x==='string').slice(0,3):['Udhëtime','Kafe & Food','Lifestyle']};
  };
  const ensureEditDraft=()=>{if(!editDraft||editDraft.modal!==state.modal)editDraft={modal:state.modal,coverReset:false};return editDraft;};
- const stats=()=>'<div class="p17-stats"><div><b>'+(referenceIdentity()?62:state.posts.length)+'</b><small>'+t("posts")+'</small></div><button type="button" data-p17-action="followers" title="'+(referenceIdentity()?"":e(t("noFollowers")))+'"><b>'+(referenceIdentity()?'25.1K':'0')+'</b><small>'+t("followers")+'</small></button><button type="button" data-p17-action="following"><b>'+(referenceIdentity()?611:following().length)+'</b><small>'+t("following")+'</small></button></div>';
+ const stats=()=>'<div class="p17-stats"><div><b>'+(referenceIdentity()?samplePhotos.length:state.posts.length)+'</b><small>'+t("posts")+'</small></div><button type="button" data-p17-action="followers" title="'+e(t("noFollowers"))+'"><b>'+'0'+'</b><small>'+t("followers")+'</small></button><button type="button" data-p17-action="following"><b>'+following().length+'</b><small>'+t("following")+'</small></button></div>';
  const tabs=[["posts","grid"],["reels","play"],["saved","save"],["liked","heart"],["opportunities","activity"]];
  const ownedListings=()=>Object.entries(window.IllyrianShopTargets||{}).filter(([source])=>['shop','shopPlus'].includes(source)).flatMap(([source,adapter])=>{try{return (adapter.listings()||[]).filter(row=>row&&row.owned===true&&typeof row.id==='string'&&typeof row.name==='string').map(row=>({source,row}))}catch{return []}});
  function opportunityCards(){
@@ -4302,16 +4316,15 @@ function discoverCatalog(){
   const image=workFields.some(([id])=>id===job.workField)?'./assets/work/'+job.workField+'.webp':'./assets/work/tech.webp';
   add('job',job.id,job.name,jobFacts(job).city||job.store,image,'job-detail',job.id,job.workField||'work',{city:job.city,preferred:workSaved(job)});
  }
- const reelMedia=[['reel-arta','arta','city'],['reel-leon','sample-coffee','social'],['reel-besa','besa','creative']];
+ const reelTopics=['city','social','creative'];
  reels.forEach((reel,index)=>{
   if(!nearActorAllowed(reel.profileId))return;
-  const [clip,image,topic]=reelMedia[index];
-  add('reel',reel.id,reel.label,reel.city,'./assets/profiles/'+image+'.webp','open-reels',index,topic,{clip,duration:'0:06',city:reel.city,preferred:state.reelSaved.includes(reel.id)});
+  add('reel',reel.id,reel.label,reel.city,IMAGES[reel.cover],'open-reels',index,reelTopics[index],{clip:reel.clip,duration:'0:06',city:reel.city,preferred:state.reelSaved.includes(reel.id)});
  });
  for(const community of [...communities].sort((a,b)=>Number(b.id==='c-travel')-Number(a.id==='c-travel'))){
   add('community',community.id,communityTitle(community),community.city,communityCover(community),'v11-community-open',community.id,community.category,{city:community.city,preferred:state.joinedCommunities.includes(community.id)});
  }
- const photoSources={p1:'arta',p2:'sample-cafe',p3:'sample-coast',p4:'dion'};
+ const photoSources={p1:'sample-cover',p2:'sample-coffee',p3:'sample-coast',p4:'sample-mountains'};
  for(const post of allPosts().filter(p=>homePostVisible(p)&&(!p.audience||p.audience==='Publik'||String(p.id).startsWith('my'))).slice(0,18)){
   const fixture=photoSources[post.id];
   const image=fixture?'./assets/profiles/'+fixture+'.webp':v5PhotoSrc(post);

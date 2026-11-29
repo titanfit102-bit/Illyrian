@@ -849,7 +849,7 @@ test('Photorealistic seeded profiles use distinct bundled portraits across Stori
  })),expected);
  for(const item of images){expect(item.status).toBe(200);expect(item.type).toContain('webp');expect(item.size).toBeGreaterThan(1000)}
  await previews.nth(2).click();
- await expect(page.locator('#layer .v4-reel-cover')).toHaveAttribute('src','./assets/profiles/besa.webp');
+ await expect(page.locator('#layer video.v4-reel-cover')).toHaveAttribute('poster','./assets/profiles/sample-coast.webp');
  await expect(page.locator('#layer .v4-reel-counter')).toHaveText('3 / 3');
  await page.locator('#layer [data-act="reel-close"]').click();
  await page.locator('#navbar [data-val="profile"]').click();
@@ -1470,7 +1470,7 @@ for(const mode of ['light','dark'])test('Reference profile positions actions bes
  await page.emulateMedia({colorScheme:mode,reducedMotion:'reduce'});await openDemo(page,390,844);
  await page.evaluate(()=>window.IllyrianI18n.changeLanguage('sq'));
  await page.locator('#navbar [data-val="profile"]').click();
- await expect(page.locator('.p17-person-name')).toContainText('Arta K.');
+ await expect(page.locator('.p17-person-name')).toContainText('Era D.');
  const name=await page.locator('.p17-person-name').boundingBox(),actions=await page.locator('.p17-actions').boundingBox();
  expect(Math.abs(name.y-actions.y)).toBeLessThan(5);expect(actions.x).toBeGreaterThan(name.x+name.width-1);
  const cover=await page.locator('.p17-cover').boundingBox();expect(cover.height).toBeLessThan(125);
@@ -1670,8 +1670,8 @@ test('Profile corrections: saved personal Reel appears once, survives reload and
 
 for(const lang of ['sq','en','it'])test('Profile corrections: initial form matches presentation and unchanged save is read-only '+lang,async({page})=>{
  await openDemo(page,390,844);await page.evaluate(l=>window.IllyrianI18n.changeLanguage(l),lang);await page.locator('#navbar [data-val="profile"]').click();const raw=await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'));const bio=await page.locator('.p17-bio').innerText();
- await page.locator('.p17-edit').click();await expect(page.locator('#edit-name')).toHaveValue('Arta K.');await expect(page.locator('#edit-bio')).toHaveValue(bio);await expect(page.locator('#p17-handle')).toHaveValue('arta.k');await expect(page.locator('#p17-city')).toHaveValue('Prishtinë, Kosovë');await expect(page.locator('#p17-tags')).toHaveValue('Udhëtime, Kafe & Food, Lifestyle');
- await page.locator('[data-p17-action="profile-save"]').click();await expect(page.locator('.p17-person-name')).toContainText('Arta K.');await expect(page.locator('.p17-stats > div b')).toHaveText('62');expect(await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'))).toBe(raw);
+ await page.locator('.p17-edit').click();await expect(page.locator('#edit-name')).toHaveValue('Era D.');await expect(page.locator('#edit-bio')).toHaveValue(bio);await expect(page.locator('#p17-handle')).toHaveValue('era.d');await expect(page.locator('#p17-city')).toHaveValue('Prishtinë, Kosovë');await expect(page.locator('#p17-tags')).toHaveValue('Udhëtime, Kafe & Food, Lifestyle');
+ await page.locator('[data-p17-action="profile-save"]').click();await expect(page.locator('.p17-person-name')).toContainText('Era D.');await expect(page.locator('.p17-stats > div b')).toHaveText('6');expect(await page.evaluate(()=>localStorage.getItem('illyrian_demo_v09_state'))).toBe(raw);
 });
 
 test('Profile corrections: personalized empty profile counts zero while examples remain available',async({page})=>{
@@ -1702,7 +1702,7 @@ test('Profile corrections: collection ordering is staged with title and retries 
 test('Profile corrections: avatar Save keeps displayed identity and pending cover reset through locale changes',async({page})=>{
  await openDemo(page,320,568);await page.locator('#navbar [data-val="profile"]').click();await page.locator('.p17-edit').click();await page.locator('#edit-name').fill('Unsaved chosen name');await page.locator('[data-p17-action="cover-reset"]').click();
  const image=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=c.height=50;const x=c.getContext('2d');x.fillStyle='blue';x.fillRect(0,0,50,50);return c.toDataURL('image/png').split(',')[1]});await page.locator('#v12-photo-file').setInputFiles({name:'avatar.png',mimeType:'image/png',buffer:Buffer.from(image,'base64')});await page.locator('[data-p17-action="photo-save"]').click();await expect(page.locator('#edit-name')).toHaveValue('Unsaved chosen name');await expect(page.locator('[data-p17-action="cover-reset"]')).toBeDisabled();
- let stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('illyrian_demo_v09_state')).profile);expect(stored.name).toBe('Arta K.');expect(stored.p17Handle).toBe('arta.k');expect(stored.p17Cover).toBeUndefined();
+ let stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('illyrian_demo_v09_state')).profile);expect(stored.name).toBe('Era D.');expect(stored.p17Handle).toBe('era.d');expect(stored.p17Cover).toBeUndefined();
  await page.evaluate(()=>window.IllyrianI18n.changeLanguage('it'));await expect(page.locator('#edit-name')).toHaveValue('Unsaved chosen name');await expect(page.locator('#p17-cover-reset-note')).toContainText('Salva');await page.locator('[data-p17-action="profile-save"]').click();stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('illyrian_demo_v09_state')).profile);expect(stored).toMatchObject({name:'Unsaved chosen name',p17Cover:''});expect(stored.photoData).toMatch(/^data:image\/jpeg;base64,/);
 });
 
@@ -3315,12 +3315,17 @@ test('Reels audit: saved and liked galleries hide blocked/muted creators without
 });
 
 
-test('Reels audit: simulated media disclosure appears once for every built-in Reel',async({page})=>{
+test('Reels use a context poster and playable media with reduced motion respected',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
  await openDemo(page,390,844);
  await openReels(page);
  for(let i=0;i<3;i++){
-  const footer=page.locator('#layer .v4-reel-footer');
-  await expect(footer.locator('small').filter({hasText:'Pamje e animuar · jo video reale'})).toHaveCount(1);
+  const clip=page.locator('#layer video.v4-reel-cover');
+  const play=page.locator('#layer [data-act="reel-playback"]');
+  await expect(clip.locator('source')).toHaveCount(2);
+  await expect(clip).toHaveJSProperty('paused',true);
+  await play.click();
+  await expect.poll(()=>clip.evaluate(video=>video.currentTime>0&&!video.paused)).toBe(true);
   if(i<2)await page.keyboard.press("ArrowDown");
  }
 });

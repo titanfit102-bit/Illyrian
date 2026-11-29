@@ -1162,7 +1162,7 @@ window.ILLYRIAN_LOCALES.sq={
   "profile": {
     "coverResetPending": "Kopertina do të rikthehet kur të shtypësh Ruaj ndryshimet.",
     "highlightOrderPending": "Renditja zbatohet kur shtyp Ruaj.",
-    "noFollowerList": "Nuk ka listë ndjekësish të regjistruar në këtë pajisje. Numrat e personazhit fillestar janë ilustrues.",
+    "noFollowerList": "Nuk ka listë ndjekësish të regjistruar në këtë pajisje.",
     "noFollowing": "Nuk ndjek ende persona.",
     "myCommunities": "Komunitetet e mia",
     "communitiesSub": "Anëtarësimet e tua",

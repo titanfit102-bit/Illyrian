@@ -756,3 +756,6 @@
 #phone #layer .ily-chat-page .modalhead h2{min-width:0}
 #phone #layer .ily-chat-page .v6-chatbox{flex:1;min-height:0;max-height:none;overflow:auto}
 #phone #layer .ily-chat-page{display:flex;flex-direction:column}
+
+#phone .ily-reel-media video.v4-reel-cover{animation:none;object-fit:cover}
+#phone .v4-reel-footer .v4-reel-playback{min-width:44px;min-height:44px;background:#ffffff18}
