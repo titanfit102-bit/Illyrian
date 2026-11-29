@@ -753,12 +753,13 @@
 /* A conversation uses the same full-height surface and dock as the inbox. */
 #phone #layer .ily-chat-page{box-sizing:border-box;width:100%;height:100%;max-height:100%;border-radius:0}
 #phone #layer .ily-chat-page>.drag{display:none}
-#phone #layer .ily-chat-page .modalhead h2{min-width:0}
+#phone #layer .ily-chat-page .modalhead h2{min-width:0;flex:1}
+#phone #layer .ily-chat-page .modalhead [data-ig6-report]{width:auto;flex:none;margin:0}
 #phone #layer .ily-chat-page .v6-chatbox{flex:1;min-height:0;max-height:none;overflow:auto}
 #phone #layer .ily-chat-page{display:flex;flex-direction:column}
 
 #phone .ily-reel-media video.v4-reel-cover{animation:none;object-fit:cover}
-#phone .v4-reel-footer .v4-reel-playback{min-width:44px;min-height:44px;background:#ffffff18}
+#phone .v4-reel-side .v4-reel-playback{font-size:16px;background:#ffffff18}
 
 /* Keep the inbox palette in step with the phone theme. */
 #phone:not(.dark) #layer .v17-messages-layer{
@@ -797,3 +798,8 @@
  border-radius:10px;background:var(--card2);color:var(--ink);font:inherit;font-size:12px;font-weight:700
 }
 #phone #layer .v5-create-modes span{border-color:var(--red);color:var(--ink)}
+
+@media(max-width:350px){
+ #phone #layer .v17-messages-brand{font-size:15px;letter-spacing:.07em}
+ #phone #layer .v17-messages-tools{gap:3px}
+}
