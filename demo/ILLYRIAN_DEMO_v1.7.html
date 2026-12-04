@@ -803,7 +803,7 @@ const peopleLinks=[
 const peopleFilters=[['for-you','personSuggestForYou'],['near','personSuggestNear'],['groups','personSuggestGroups']];
 const peopleView={filter:'for-you'};
 const peopleHidden=new Set(),peopleLess=new Map();
-const peopleNormalize=value=>String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('sq');
+const exploreSearchKey=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('sq');
 const peopleText=(key,vars={})=>window.IllyrianI18n?.t('discover:personSuggest'+key,vars)||({
  Title:'Sugjerime për ty', Search:'Kërko njerëz në ILLYRIAN…', City:'Qyteti',
  CityReason:'Në qytetin tënd', GroupReason:'Jeni të dy te '+(vars.name||''),
@@ -850,11 +850,11 @@ function peopleCard(row){
  </article>`;
 }
 function peopleBoard(){
- const search=peopleNormalize(state.search.trim());
+ const search=exploreSearchKey(state.search.trim());
  const list=people.filter(person=>nearActorAllowed(person.id)&&!peopleHidden.has(person.id))
   .map(peopleSuggestion).filter(row=>row.reason&&
    (peopleView.filter!=='groups'||row.group)&&
-   peopleNormalize(row.person.name+' '+row.city).includes(search))
+   exploreSearchKey(row.person.name+' '+row.city).includes(search))
   .sort((a,b)=>b.score-a.score);
  const empty=search?'SearchEmpty':peopleView.filter==='near'?'NearEmpty':peopleView.filter==='groups'?'GroupsEmpty':'Empty';
  const cityOptions=window.IllyrianNearby.cities.map(city=>`<option value="${esc(city)}"${city===state.v9NearCity?' selected':''}>${esc(city)}</option>`).join('');
@@ -876,10 +876,10 @@ function v3Explore(){
  if(state.category==='Njerëz')return peopleBoard();
  if(state.category==='Punë')return workBoard();
  if(state.category==='Komunitete')return communityBoard();
- const query=state.search.trim().toLocaleLowerCase('sq');
+ const query=state.search.trim(),searchKey=exploreSearchKey(query);
  const category=state.category;
  const includes=type=>category==='Të gjitha'||category===type;
- const matches=(...parts)=>parts.join(' ').toLocaleLowerCase('sq').includes(query);
+ const matches=(...parts)=>!query||Boolean(searchKey&&exploreSearchKey(parts.join(' ')).includes(searchKey));
  const directory=[];
  if(includes('Njerëz'))directory.push(...people.filter(p=>matches(p.name,p.sub)).map(v3ResultItem));
  if(includes('Punë'))directory.push(...jobs.filter(j=>matches(j.name,j.sub)).map(v3ResultItem));
@@ -1927,13 +1927,26 @@ function v7ResetSocialStore(fullTrial=false){
 }
 
 const v7Logo=()=>document.querySelector('.side-logo')?.getAttribute('src')||'';
-const v7LogoImg=()=>`<img src="${v7Logo()}" alt="Logo zyrtare ILLYRIAN" />`;
-function v7Layout(head,inside){return `<div class="v7-mini-top">${v7LogoImg()}<strong>ILLYRIAN</strong><button type="button" data-v7="welcome">Kthehu ↩</button></div><div class="v7-main">${head}${inside}</div>`}
+const v7Copy=(key,fallback)=>window.IllyrianI18n?.t('onboarding:'+key)||fallback;
+const v7Label=(key,fallback)=>`<span data-v7-copy="${key}" data-i18n-direct>${esc(v7Copy(key,fallback))}</span>`;
+const v7LogoImg=(cssClass='')=>`<img class="${cssClass}" src="${v7Logo()}" alt="${esc(v7Copy('entryLogo','Logo zyrtare ILLYRIAN'))}" data-v7-logo data-i18n-direct>`;
+function v7SyncLocale(){
+ const auth=$('#v7-auth');
+ if(!auth?.classList.contains('visible')||!window.IllyrianI18n)return;
+ for(const node of auth.querySelectorAll('[data-v7-copy]')){
+  node.textContent=v7Copy(node.dataset.v7Copy,node.textContent);
+ }
+ for(const logo of auth.querySelectorAll('[data-v7-logo]'))logo.alt=v7Copy('entryLogo','Logo zyrtare ILLYRIAN');
+ auth.setAttribute('aria-label',v7Copy('entryDialog','Hyrja dhe prezantimi i ILLYRIAN'));
+}
+document.addEventListener('DOMContentLoaded',v7SyncLocale,{once:true});
+window.addEventListener('illyrian:language-changed',v7SyncLocale);
+function v7Layout(head,inside){return `<div class="v7-mini-top">${v7LogoImg()}<strong>ILLYRIAN</strong><button type="button" data-v7="welcome">${v7Label('back','Kthehu ↩')}</button></div><div class="v7-main">${head}${inside}</div>`}
 function v7Render(){const el=$('#v7-auth');if(!el)return;
  if(v7.stage==='closed'){el.classList.remove('visible');el.innerHTML='';el.setAttribute('hidden','');return}
  el.removeAttribute('hidden');el.classList.add('visible');let html='';
  if(v7.stage==='welcome'){
- html=`<div class="v7-hero"><div class="v7-glow"></div><div class="v7-glow two"></div><img class="v7-hero-logo" src="${v7Logo()}" alt="Logo zyrtare ILLYRIAN" /><div class="v7-word">ILLYRIAN</div><h1>Njerëzit tanë.<br>Mundësi pa kufij.</h1><p>Rrjeti social dhe komunitar që lidh shqiptarët, kudo që janë.</p></div><div class="v7-main"><button type="button" class="v7-btn" data-v7="guest">Shiko aplikacionin si vizitor</button><button type="button" class="v7-btn secondary" data-v7="signup">Krijo profil →</button><button type="button" class="v7-btn plain" data-v7="login">Hyr në llogarinë </button><p class="v7-guest">Nuk krijohen llogari reale. Nuk kërkohen ose transmetohen të dhëna personale.</p></div>`;
+ html=`<div class="v7-hero"><div class="v7-glow"></div><div class="v7-glow two"></div>${v7LogoImg('v7-hero-logo')}<div class="v7-word">ILLYRIAN</div><h1>${v7Label('welcome','Njerëzit tanë.')}<br>${v7Label('opportunities','Mundësi pa kufij.')}</h1><p>${v7Label('community','Rrjeti social dhe komunitar që lidh shqiptarët, kudo që janë.')}</p></div><div class="v7-main"><button type="button" class="v7-btn" data-v7="guest">${v7Label('guest','Shiko aplikacionin si vizitor')}</button><button type="button" class="v7-btn secondary" data-v7="signup">${v7Label('signup','Krijo profil →')}</button><button type="button" class="v7-btn plain" data-v7="login">${v7Label('login','Hyr në llogari')}</button><p class="v7-guest">${v7Label('entryDisclaimer','Nuk krijohen llogari reale. Nuk kërkohen ose transmetohen të dhëna personale.')}</p></div>`;
  }
  if(v7.stage==='signup'){
  html=v7Layout(`<h1 class="v7-h2">Krijo profil prove</h1><p class="v7-p">Mjafton një emër dhe qytet. Pa email dhe pa fjalëkalim.</p>`, `<div class="v7-field"><label for="v7-name">Emri që do të shfaqet</label><input id="v7-name" maxlength="35" autocomplete="off" placeholder="P.sh. Ardi K." value="${esc(v7.name)}"></div><div class="v7-field"><label for="v7-city">Qyteti</label><select id="v7-city">${['Tiranë','Prishtinë','Milano','Romë','Londër','Berlin','Tjetër'].map(c=>`<option ${v7.city===c?'selected':''}>${c}</option>`).join('')}</select></div><div class="v7-note">✦ Gjithçka mbetet në shfletuesin tënd, nëse ruajtja lokale lejohet. Mos vendos të dhëna të ndjeshme.</div><button class="v7-btn" data-v7="start-onboarding">Vazhdo →</button><button class="v7-btn plain" data-v7="welcome">Anulo</button>`);
@@ -1956,7 +1969,8 @@ function v7Render(){const el=$('#v7-auth');if(!el)return;
  }
  if(v7.stage==='tour'){
  const data=[['👥','Njerëzit dhe përmbajtja','Ndiq profile, shiko Stories dhe Reels, krijo postime, komento dhe komuniko në një vend.','Kryefaqja'],['⚽','Komunitete që lëvizin','Zbulo aktivitete, kërko pjesëmarrje dhe provo bisedën e një grupi pas pranimit.','Evente'],['💼','Mundësi reale','Zbulo biznese shqiptare, shërbime dhe oferta pune, në një ekosistem të vetëm.','Zbulo']];
- const x=data[v7.tour];html=v7Layout(`<div class="v7-topline"><span>Përvoja e parë</span><span>${v7.tour+1} / 3</span></div><div class="v7-stepbar">${data.map((_,i)=>`<i class="${i<=v7.tour?'active':''}"></i>`).join('')}</div>`, `<div class="v7-tour"><div class="v7-tour-art">${x[0]}</div><h1 class="v7-h2">${x[1]}</h1><p class="v7-p">${x[2]}</p><div class="v7-previewrow"><span class="v7-visual-pill">${x[3]}</span><span>Gjithçka e lidhur me ILLYRIAN</span></div><div class="v7-duo"><button class="v7-btn secondary" data-v7="skip-tour">Kalo</button><button class="v7-btn" data-v7="next-tour">${v7.tour===2?'Hap ILLYRIAN ✓':'Tjetra →'}</button></div></div>`);
+ const x=data[v7.tour],key='tour'+(v7.tour+1);
+ html=v7Layout(`<div class="v7-topline">${v7Label('tourTitle','Përvoja e parë')}<span>${v7.tour+1} / 3</span></div><div class="v7-stepbar">${data.map((_,i)=>`<i class="${i<=v7.tour?'active':''}"></i>`).join('')}</div>`, `<div class="v7-tour"><div class="v7-tour-art" aria-hidden="true">${x[0]}</div><h1 class="v7-h2">${v7Label(key+'Title',x[1])}</h1><p class="v7-p">${v7Label(key+'Body',x[2])}</p><div class="v7-previewrow"><span class="v7-visual-pill">${v7Label(key+'Pill',x[3])}</span>${v7Label('tourConnected','Gjithçka e lidhur me ILLYRIAN')}</div><div class="v7-duo"><button class="v7-btn secondary" data-v7="skip-tour">${v7Label('skip','Kalo')}</button><button class="v7-btn" data-v7="next-tour">${v7.tour===2?v7Label('open','Hap ILLYRIAN ✓'):v7Label('tourNext','Tjetra →')}</button></div></div>`);
  }
  el.innerHTML=html;el.scrollTop=0;
 }
@@ -3700,7 +3714,7 @@ let v16SavedOwnReels=()=>[];
    if(visible){
      auth.setAttribute('role','dialog');
      auth.setAttribute('aria-modal','true');
-     auth.setAttribute('aria-label','Hyrja dhe prezantimi i ILLYRIAN');
+     auth.setAttribute('aria-label',v7Copy('entryDialog','Hyrja dhe prezantimi i ILLYRIAN'));
      moveInside(findKey(previouslyInside,auth)||first());
    }else{
      auth.removeAttribute('role');

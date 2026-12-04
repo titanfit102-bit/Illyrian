@@ -16,6 +16,8 @@ DEMO është HTML + JavaScript statik (pa React, TypeScript ose `tsconfig`). Tek
 
 **Katalogët:** 290 çelësa semantikë **në secilën gjuhë** dhe 15 namespace: `common`, `navigation`, `settings`, `home`, `discover`, `reels`, `messages`, `plans`, `shop`, `shopPlus`, `connections`, `privacy`, `governance`, `onboarding`, `profile`. Katalogët janë të ndarë nga komponentët/logjika. Identifikuesit, `data-act`, vlerat e filtrave, të dhënat e llogarisë dhe postimet/komentet/mesazhet e përdoruesve **nuk janë çelësa lokalizimi**.
 
+**Hyrja si vizitor:** ekrani fillestar dhe tri faqet e prezantimit përdorin çelësa të drejtpërdrejtë nga `onboarding`. Ndërrimi i gjuhës përditëson tekstin dhe etiketat e aksesueshme në vend, pa rindërtuar faqen ose ndryshuar fokusin.
+
 ## API për zhvilluesit
 
 ```js

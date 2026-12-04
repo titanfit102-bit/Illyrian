@@ -43,6 +43,64 @@ test('Welcome presents entry choices and explains local account behavior when op
   await expect(entry.getByText(/Nuk ka autentikim real/)).toBeVisible();
 });
 
+for(const [lang,guest,next,skip,open,headings,section] of [
+ ['sq','Shiko aplikacionin si vizitor','Tjetra →','Kalo','Hap ILLYRIAN ✓',['Njerëzit dhe përmbajtja','Komunitete që lëvizin','Mundësi reale'],'Përvoja e parë'],
+ ['en','Explore as guest','Next →','Skip','Open ILLYRIAN ✓',['People and content','Active communities','Real opportunities'],'First experience'],
+ ['it','Esplora come ospite','Avanti →','Salta','Apri ILLYRIAN ✓',['Persone e contenuti','Comunità attive','Opportunità concrete'],'Prima esperienza']
+]){
+ test('Guest entry: first-run tour uses one language ('+lang+')',async({page})=>{
+  await page.addInitScript(locale=>localStorage.setItem('illyrian_demo_ui_language_v1',locale),lang);
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/ILLYRIAN_DEMO_v1.7.html');
+  const dialog=page.locator('#v7-auth');
+  const start=dialog.locator('[data-v7="guest"]'),nextButton=dialog.locator('[data-v7="next-tour"]');
+  await expect(start).toHaveText(guest);
+  await expect(dialog.locator('.v7-guest')).toContainText({sq:'Nuk krijohen llogari reale',en:'No real accounts are created',it:'Non vengono creati account reali'}[lang]);
+  await start.click();
+  for(let i=0;i<3;i++){
+   await expect(dialog.locator('h1')).toHaveText(headings[i]);
+   await expect(dialog.locator('.v7-topline')).toContainText(section);
+   await expect(dialog.locator('.v7-topline')).toContainText((i+1)+' / 3');
+   await expect(dialog.locator('[data-v7="skip-tour"]')).toHaveText(skip);
+   await expect(nextButton).toHaveText(i===2?open:next);
+   await nextButton.click();
+  }
+  await expect(dialog).toBeHidden();
+ });
+}
+test('Guest entry: changing language during the tour keeps slide and focus',async({page})=>{
+ await page.addInitScript(()=>localStorage.setItem('illyrian_demo_ui_language_v1','sq'));
+ await page.goto('/ILLYRIAN_DEMO_v1.7.html');
+ const dialog=page.locator('#v7-auth');
+ await dialog.locator('[data-v7="guest"]').click();
+ const next=dialog.locator('[data-v7="next-tour"]');
+ await next.click();await next.focus();
+ await page.evaluate(()=>window.IllyrianI18n.changeLanguage('it'));
+ await expect(dialog.locator('h1')).toHaveText('Comunità attive');
+ await expect(dialog.locator('.v7-topline')).toContainText('2 / 3');
+ await expect(next).toBeFocused();
+});
+test('Discover search matches ë and ç without rewriting input or displayed content',async({page})=>{
+ await page.addInitScript(()=>{
+  localStorage.setItem('illyrian_demo_ui_language_v1','sq');
+  localStorage.setItem('illyrian_demo_v09_state',JSON.stringify({posts:[{id:'my-accent-qa',name:'Era D.',text:'Çiklizëm në mëngjes',ava:'a1',likes:0,comments:0,share:0,city:'Tiranë',when:'Tani'}]}));
+ });
+ await openDemo(page,390,844);
+ await page.locator('#navbar [data-val="explore"]').click();
+ const finder=page.locator('#finder'),results=page.locator('#screen .explore-results');
+ for(const [accented,plain] of [['Tiranë','Tirane'],['Durrës','Durres'],['Çiklizëm','ciklizem']]){
+  await finder.fill(accented);
+  await expect(results.locator('h3').first()).not.toHaveText(/^0 /);
+  const original=await results.innerText();
+  await finder.fill(plain);
+  await expect(finder).toHaveValue(plain);
+  await expect.poll(()=>results.innerText()).toBe(original);
+ }
+ await expect(results).toContainText('Çiklizëm në mëngjes');
+ await finder.fill('qaz-no-results-987');
+ await expect(results.locator('h3').first()).toHaveText(/^0 /);
+});
+
 test('Phone Back returns to Home then asks for a second press to leave',async({page})=>{
  await page.goto('/ILLYRIAN_DEMO_v1.6.html');
  await openDemo(page,390,844);
